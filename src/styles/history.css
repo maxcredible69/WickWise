@@ -15,19 +15,19 @@
 
 /* Rows share one grid so the columns line up across day groups */
 .wh-scroll { overflow-x: auto; }
-.wh-inner { min-width: 820px; }
-.wh-cols, .wh-row { display: grid; grid-template-columns: minmax(170px, 1.5fr) 112px 84px 88px 88px 104px 108px 18px; align-items: center; column-gap: 12px; }
+.wh-inner { min-width: 900px; }
+.wh-cols, .wh-row { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 120px) minmax(0, 110px) minmax(0, 120px) minmax(0, 120px) minmax(0, 110px) minmax(0, 130px) 18px; justify-content: start; align-items: center; column-gap: 8px; }
 .wh-cols > span { white-space: nowrap; }
 .wh-cols { padding: 10px 12px; font-size: 13px; font-weight: 600; color: var(--wd-body); border-bottom: 1px solid var(--wd-hair); }
 .wh-r { text-align: right; }
 .wh-group h2 { margin: 20px 0 4px 12px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--wd-body); }
 .wh-group ul { margin: 0; padding: 0; list-style: none; }
 .wh-group li + li { border-top: 1px solid var(--wd-hair); }
-.wh-row { padding: 10px 12px; margin: 0 -0px; border-radius: 14px; font-size: 15px; color: var(--wd-ink); transition: background-color 120ms; }
+.wh-row { box-sizing: border-box; min-height: 72px; padding: 0 12px; margin: 0 -0px; border-radius: 14px; font-size: 15px; color: var(--wd-ink); transition: background-color 120ms; }
 .wh-group li + li .wh-row { border-radius: 14px; }
 .wh-row:hover, .wh-row:focus-visible { background: var(--wd-active); }
 .wh-c1 { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.wh-thumb { flex: none; width: 56px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid var(--wd-hair); background: #0f1b33; }
+.wh-thumb { flex: none; width: 48px; height: 34px; border-radius: 8px; object-fit: cover; border: 1px solid var(--wd-hair); background: #0f1b33; }
 .wh-thumb--empty { display: grid; place-items: center; background: #eef2fb; }
 .wh-thumb--empty svg { width: 22px; height: 22px; fill: none; stroke: var(--wd-blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .wh-pair { display: flex; flex-direction: column; min-width: 0; line-height: 20px; }

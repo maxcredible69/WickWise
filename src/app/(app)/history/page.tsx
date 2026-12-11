@@ -154,9 +154,11 @@ export default function HistoryPage() {
                   </option>
                 ))}
               </select>
-              <button type="button" className="wh-reset" onClick={reset} disabled={!active}>
-                Reset
-              </button>
+              {active && (
+                <button type="button" className="wh-reset" onClick={reset}>
+                  Reset
+                </button>
+              )}
               <span className="wh-count" role="status">
                 {filtered.length} {filtered.length === 1 ? "analysis" : "analyses"}
               </span>
@@ -174,7 +176,7 @@ export default function HistoryPage() {
                 <div className="wh-scroll">
                 <div className="wh-inner">
                 <div className="wh-cols" aria-hidden="true">
-                  <span>Chart</span>
+                  <span>Analysis</span>
                   <span>Verdict</span>
                   <span className="wh-r">Confidence</span>
                   <span className="wh-r">Entry</span>
