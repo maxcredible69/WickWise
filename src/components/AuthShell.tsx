@@ -21,10 +21,10 @@ export { ErrorLine as AuthError };
 /** Example result shown beside the form. Illustrative values only, labelled as such. */
 function ExampleResult() {
   const levels: Array<[string, string, string]> = [
-    ["Take profit 2", "1.09120", "var(--wa-buy)"],
-    ["Take profit 1", "1.08870", "var(--wa-buy)"],
-    ["Entry", "1.08420", "var(--wa-blue)"],
-    ["Stop loss", "1.08150", "var(--wa-sell)"],
+    ["Take profit 2", "1.0912", "var(--wa-buy)"],
+    ["Take profit 1", "1.0887", "var(--wa-buy)"],
+    ["Entry", "1.0842", "var(--wa-blue)"],
+    ["Stop loss", "1.0815", "var(--wa-sell)"],
   ];
   return (
     <div className="wa-result" role="img" aria-label="Example result: Buy EURUSD H1, 72 percent confidence, with entry, stop loss and two take profits">
@@ -105,6 +105,7 @@ export function PasswordField({
   hint,
   aside,
   autoComplete,
+  placeholder,
   ...rest
 }: { error?: string | null; hint?: string; aside?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
@@ -117,7 +118,7 @@ export function PasswordField({
         {aside}
       </div>
       <div className="wa-input-wrap">
-        <input id={id} className="wa-input wa-input--pw" type={shown ? "text" : "password"} autoComplete={autoComplete} aria-invalid={error ? true : undefined} aria-describedby={described} {...rest} />
+        <input id={id} className="wa-input wa-input--pw" type={shown ? "text" : "password"} autoComplete={autoComplete} placeholder={placeholder ?? "Your password"} aria-invalid={error ? true : undefined} aria-describedby={described} {...rest} />
         <button type="button" className="wa-toggle" onClick={() => setShown((s) => !s)} aria-pressed={shown} aria-label={shown ? "Hide password" : "Show password"}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
             {shown ? (

@@ -51,7 +51,7 @@ export default function SignupPage() {
           <h2>Create your account</h2>
           <form onSubmit={submit} noValidate>
             <EmailField value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
-            <PasswordField autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />
+            <PasswordField autoComplete="new-password" placeholder="Create a password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />
             <div className="wa-check">
               <label>
                 <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} aria-describedby="wa-terms-note" />
