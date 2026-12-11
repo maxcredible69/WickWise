@@ -2,8 +2,11 @@
 .wk { display: flex; flex-direction: column; gap: 1.5rem; }
 .wk-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.5rem); align-items: start; }
 .wk-inputs { display: flex; flex-direction: column; gap: 1.25rem; }
-.wk-result { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+.wk-side { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.wk-fine { margin: 0; padding-inline: 0.5rem; font-size: 0.875rem; color: var(--wd-body); }
+.wk-result { display: flex; flex-direction: column; gap: 1rem; }
 .wk-result h2 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 700; color: var(--wd-body); }
+.wk-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
 .wk-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
 .wk-field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
 .wk-field > label, .wk-lbl { font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); }
@@ -26,9 +29,11 @@
 .wk-seg button.is-sell { background: var(--sell-soft); color: var(--sell); }
 .wk-seg button:focus-visible, .wk-chips button:focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 1px; }
 
-.wk-riskrow { display: flex; flex-direction: column; gap: 0.5rem; }
-.wk-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem; }
-.wk-chips button { height: 2.5rem; padding: 0 0.5rem; border: 1px solid var(--wd-hair); border-radius: 0.875rem; background: var(--surface); font: inherit; font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); cursor: pointer; white-space: nowrap; }
+.wk-row--end { align-items: end; }
+.wk-labelrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; min-height: 1.5rem; }
+.wk-labelrow > label { font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); white-space: nowrap; }
+.wk-chips { display: flex; gap: 0.25rem; }
+.wk-chips button { height: 1.75rem; padding: 0 0.5rem; border: 1px solid var(--wd-hair); border-radius: 999px; background: var(--surface); font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--wd-ink); cursor: pointer; white-space: nowrap; }
 .wk-chips button:hover { background: #f3f6ff; }
 .wk-chips button.is-on { background: var(--wd-active); border-color: var(--wd-blue); color: var(--wd-blue-dark); }
 
@@ -61,9 +66,21 @@
 
 @media (max-width: 1000px) {
   .wk-grid { grid-template-columns: minmax(0, 1fr); }
-  .wk-result { position: static; }
+  .wk-side { position: static; }
 }
 @media (max-width: 560px) {
-  .wk-row2 { grid-template-columns: minmax(0, 1fr); }
+  .wk-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
+.wk-row2 { grid-template-columns: minmax(0, 1fr); }
   .wk-big { font-size: 3rem; }
 }
+
+/* Prefix and suffix inside the input */
+.wk-affix { position: relative; }
+.wk-affix::before, .wk-affix::after { position: absolute; top: 50%; transform: translateY(-50%); font-size: 1rem; font-weight: 600; color: var(--wd-body); pointer-events: none; }
+.wk-affix[data-pre]::before { content: attr(data-pre); left: 1rem; }
+.wk-affix[data-suf]::after { content: attr(data-suf); right: 1rem; }
+.wk-input--pre { padding-left: 2.25rem; }
+.wk-input--suf { padding-right: 2.25rem; }
+.wk-list small { display: block; margin-top: 0.125rem; font-size: 0.8125rem; font-weight: 400; color: var(--wd-body); }
+.wk-btn--primary { background: #2457f5; }
+.wk-btn--primary:hover:not(:disabled) { background: #1a44cc; }

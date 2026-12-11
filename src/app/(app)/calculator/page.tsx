@@ -13,6 +13,7 @@ import "../../../styles/calculator.css";
 const num = (v: string) => (v.trim() === "" ? NaN : Number(v.replace(",", ".")));
 /** Prefill value at the instrument's own precision (no float noise like 1.0869300000000002). */
 const fmtPrice = (pair: string, v: number | null | undefined) => (v === null || v === undefined ? "" : formatPrice(pair, v));
+const SYMBOL: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", CHF: "CHF" };
 const CHIPS = ["0.5", "1", "2"];
 const P = { up: "M12 19V5M5 12l7-7 7 7", down: "M12 5v14M19 12l-7 7-7-7", alert: "M12 8v5M12 16.5h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z", chevron: "M9 5l7 7-7 7" };
 
@@ -130,6 +131,15 @@ function Calculator() {
   const rr = hasTp ? Math.abs(tpN - e) / Math.abs(e - sl) : null;
   const profit = out && hasTp ? out.size * (Math.abs(tpN - e) / inst.step) * unitValue : null;
   const riskHigh = num(risk) > 2;
+  // Notional in account currency (USD): forex from units and price, futures from contracts times point value.
+  let notional: number | null = null;
+  if (out && out.size > 0) {
+    if (forex) {
+      const units = out.size * 100000;
+      notional = inst.symbol.endsWith("USD") ? units * e : inst.symbol.startsWith("USD") ? units : null; // other crosses: needs a conversion rate
+    } else notional = out.size * e * ((inst.tickValue ?? 0) / inst.step);
+  }
+  const leverage = notional !== null && num(account) > 0 ? notional / num(account) : null;
   const sizeText = out ? (forex ? formatNumber(out.size, 2) : String(out.size)) : "";
 
   async function copy() {
@@ -221,22 +231,33 @@ function Calculator() {
             </div>
           </div>
 
-          <div className="wk-row2">
-            <Field id={ids.acc} label={`Account size (${currency})`}>
-              <input id={ids.acc} className="wk-input" inputMode="decimal" autoComplete="off" value={group(account)} onChange={(ev) => setAccount(ev.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"))} />
+          <div className="wk-row2 wk-row--end">
+            <Field id={ids.acc} label="Account size">
+              <div className="wk-affix" data-pre={SYMBOL[currency] ?? currency}>
+                <input id={ids.acc} className="wk-input wk-input--pre" inputMode="decimal" autoComplete="off" value={group(account)} onChange={(ev) => setAccount(ev.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"))} />
+              </div>
             </Field>
-            <Field id={ids.risk} label="Risk per trade (%)" error={riskError}>
-              <div className="wk-riskrow">
-                <input id={ids.risk} className="wk-input" inputMode="decimal" autoComplete="off" value={risk} onChange={(ev) => setRisk(ev.target.value)} aria-invalid={riskError ? true : undefined} aria-describedby={riskError ? `${ids.risk}-msg` : undefined} />
+            <div className="wk-field">
+              <div className="wk-labelrow">
+                <label htmlFor={ids.risk}>Risk per trade</label>
                 <div className="wk-chips" role="group" aria-label="Risk presets">
                   {CHIPS.map((c) => (
                     <button key={c} type="button" className={num(risk) === Number(c) ? "is-on" : ""} aria-pressed={num(risk) === Number(c)} onClick={() => setRisk(c)}>
-                      {c} %
+                      {c}%
                     </button>
                   ))}
                 </div>
               </div>
-            </Field>
+              <div className="wk-affix wk-affix--suf" data-suf="%">
+                <input id={ids.risk} className="wk-input wk-input--suf" inputMode="decimal" autoComplete="off" value={risk} onChange={(ev) => setRisk(ev.target.value)} aria-invalid={riskError ? true : undefined} aria-describedby={riskError ? `${ids.risk}-msg` : undefined} />
+              </div>
+              {riskError && (
+                <p className="wk-error" id={`${ids.risk}-msg`}>
+                  <Icon d={P.alert} />
+                  {riskError}
+                </p>
+              )}
+            </div>
           </div>
           {riskHigh && (
             <p className="wk-warn" role="status">
@@ -245,10 +266,10 @@ function Calculator() {
             </p>
           )}
 
-          <NumInput id={ids.entry} label="Entry" value={entry} onChange={setEntry} placeholder={forex ? "1.08420" : "6042.25"} />
-          <div className="wk-row2">
+          <div className="wk-row3">
+            <NumInput id={ids.entry} label="Entry" value={entry} onChange={setEntry} placeholder={forex ? "1.08420" : "6042.25"} />
             <NumInput id={ids.stop} label="Stop loss" value={stop} onChange={setStop} error={stopError} />
-            <NumInput id={ids.tp} label="Take profit (optional)" value={tp} onChange={setTp} error={tpError} />
+            <NumInput id={ids.tp} label="Take profit" value={tp} onChange={setTp} error={tpError} hint="Optional" />
           </div>
 
           <details className="wk-adv" open={showAdvanced} onToggle={(ev) => setAdvanced((ev.target as HTMLDetailsElement).open)}>
@@ -272,6 +293,7 @@ function Calculator() {
           </details>
         </section>
 
+        <div className="wk-side">
         <aside className="wd-panel wk-result" aria-label="Result" aria-live="polite">
           <h2>Position size</h2>
           {out ? (
@@ -288,7 +310,10 @@ function Calculator() {
               <dl className="wk-list">
                 <div>
                   <dt>Risk amount</dt>
-                  <dd>{formatMoney(out.riskAmount, currency)}</dd>
+                  <dd>
+                    {formatMoney(out.actualRisk, currency)}
+                    <small>{forex ? "Rounded down to 0.01 lot" : "Rounded down to whole contracts"}</small>
+                  </dd>
                 </div>
                 <div>
                   <dt>Stop distance</dt>
@@ -297,6 +322,14 @@ function Calculator() {
                 <div>
                   <dt>{forex ? "Units" : "Contracts"}</dt>
                   <dd>{forex ? formatNumber(out.size * 100000, 0) : out.size}</dd>
+                </div>
+                <div>
+                  <dt>Notional value</dt>
+                  <dd>{notional === null ? "–" : formatMoney(notional, currency)}</dd>
+                </div>
+                <div>
+                  <dt>Leverage</dt>
+                  <dd>{leverage === null ? "–" : `${leverage.toFixed(1)}x`}</dd>
                 </div>
                 {rr !== null && (
                   <div>
@@ -311,6 +344,12 @@ function Calculator() {
                   </div>
                 )}
               </dl>
+              {leverage !== null && leverage > 30 && (
+                <p className="wk-warn">
+                  <Icon d={P.alert} />
+                  High leverage: check your broker&apos;s margin requirements.
+                </p>
+              )}
               <p className="wk-hint">
                 Entry {formatPrice(symbol, e)} · Stop {formatPrice(symbol, sl)}
                 {hasTp ? ` · Target ${formatPrice(symbol, tpN)}` : ""}
@@ -330,6 +369,8 @@ function Calculator() {
           </div>
           {out && !hasTp && <p className="wk-hint">Set a take profit to add this trade to your journal.</p>}
         </aside>
+        <p className="wk-fine">Spread and commissions are not included.</p>
+        </div>
       </div>
     </div>
   );
