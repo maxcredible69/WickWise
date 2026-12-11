@@ -22,7 +22,7 @@
 .wb-low { margin: 0.25rem 0 0 !important; font-size: 0.9375rem; font-weight: 600; color: var(--wd-ink) !important; }
 .wb-low a { color: var(--wd-blue-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 0.1875rem; }
 
-.wb-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); align-items: stretch; }
+.wb-plans { margin-top: 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); align-items: stretch; }
 .wb-plan { display: flex; flex-direction: column; padding: 1.75rem 2rem; }
 .wb-plan.is-rec { border-color: var(--wd-blue); box-shadow: 0 1.5rem 3.75rem rgba(36, 87, 245, 0.2), 0 0 0 1px var(--wd-blue); }
 .wb-plan__top { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-height: 2rem; }
@@ -54,7 +54,7 @@
 @media (prefers-reduced-motion: reduce) { .wb-spin { animation-duration: 2.4s; } }
 
 .wb-faq { margin-top: clamp(1rem, 2vw, 1.5rem); }
-.wb-faq h2 { margin: 0 0 0.75rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; color: var(--wd-body); }
+.wb-faq h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.035em; color: var(--wd-ink); }
 .wb-faqcard { padding: 0.75rem 2rem; }
 .wb-qa + .wb-qa { border-top: 1px solid var(--wd-hair); }
 .wb-qa h3 { margin: 0; }
