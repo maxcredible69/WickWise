@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { useStore, type AnalyzeError } from "@/lib/store";
 import { fileToThumbnail } from "@/lib/mock-analysis";
@@ -45,9 +45,8 @@ function LockedResult({ image }: { image: string }) {
 
 export default function AnalyzePage() {
   const store = useStore();
-  const pathname = usePathname();
+  const router = useRouter();
   const [result, setResult] = useState<Analysis | null>(null);
-  const swapped = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
@@ -120,23 +119,12 @@ export default function AnalyzePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingRun, hasPlan]);
 
-  // After the reveal the URL becomes /analyze/[id] without a reload. Coming back to /analyze starts fresh.
+  // After the reveal the URL becomes /analyze/[id]. router.replace keeps Next's router and the browser history in sync
+  // (a bare history.replaceState left Back on /analyze/[id] with the upload page showing). The saved result renders
+  // in its final state, so the swap is not visible.
   function revealed() {
-    if (!result) return;
-    window.history.replaceState(null, "", `/analyze/${result.id}`);
-    swapped.current = true;
+    if (result) router.replace(`/analyze/${result.id}`, { scroll: false });
   }
-
-  useEffect(() => {
-    if (swapped.current && pathname === "/analyze") {
-      swapped.current = false;
-      setResult(null);
-      setPreview(null);
-      setFileName("");
-      setContext("");
-      setPhase("idle");
-    }
-  }, [pathname]);
 
   function reset() {
     setPreview(null);
