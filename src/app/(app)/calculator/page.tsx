@@ -315,24 +315,11 @@ function Calculator() {
                   <dt>Risk amount</dt>
                   <dd>
                     {formatMoney(out.actualRisk, currency)}
-                    <small>{forex ? "Rounded down to 0.01 lot" : "Rounded down to whole contracts"}</small>
                   </dd>
                 </div>
                 <div>
                   <dt>Stop distance</dt>
                   <dd>{forex ? `${formatNumber(out.distance, 1)} pips` : `${formatNumber(Math.abs(e - sl), 2)} points`}</dd>
-                </div>
-                <div>
-                  <dt>{forex ? "Units" : "Contracts"}</dt>
-                  <dd>{forex ? formatNumber(out.size * 100000, 0) : out.size}</dd>
-                </div>
-                <div>
-                  <dt>Notional value</dt>
-                  <dd>{notional === null ? "–" : formatMoney(notional, currency)}</dd>
-                </div>
-                <div>
-                  <dt>Leverage</dt>
-                  <dd>{leverage === null ? "–" : `${leverage.toFixed(1)}x`}</dd>
                 </div>
                 {rr !== null && (
                   <div>

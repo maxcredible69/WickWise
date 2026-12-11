@@ -80,7 +80,6 @@
 .wk-affix[data-suf]::after { content: attr(data-suf); right: 1rem; }
 .wk-input--pre { padding-left: 2.25rem; }
 .wk-input--suf { padding-right: 2.25rem; }
-.wk-list small { display: block; margin-top: 0.125rem; font-size: 0.8125rem; font-weight: 400; color: var(--wd-body); }
 .wk-btn--primary { background: #2457f5; }
 .wk-btn--primary:hover:not(:disabled) { background: #1a44cc; }
 
