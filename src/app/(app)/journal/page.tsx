@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { useStore } from "@/lib/store";
 import { computeStats, downloadCsv, formatR, journalToCsv, realizedR } from "@/lib/journal";
 import { formatMoney, formatPrice, formatRR, formatShortDate, riskReward } from "@/lib/format";
@@ -78,20 +79,77 @@ function sortValue(e: JournalEntry, k: SortKey): string | number {
   }
 }
 
-function Drawer({ entry, currency, onClose }: { entry: JournalEntry; currency: string; onClose: () => void }) {
+const OUT_MS = 180; // exit duration; handed to the stylesheet as --wj-out-ms, so it exists only here
+const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
+function Drawer({ entryId, currency, onClose }: { entryId: string; currency: string; onClose: () => void }) {
   const store = useStore();
+  const live = store.journal.find((e) => e.id === entryId);
+  // Keep a copy: after "Delete" the entry leaves the store, but the drawer must stay readable while it slides out.
+  const snap = useRef<JournalEntry | null>(live ?? null);
+  if (live) snap.current = live;
+  const entry = snap.current!;
+
   const [notes, setNotes] = useState(entry.notes);
   const [confirm, setConfirm] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const doneRef = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const r = realizedR(entry);
   const rr = riskReward(entry.entry, entry.stopLoss, entry.takeProfit);
 
+  function finish() {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    window.clearTimeout(timer.current);
+    onClose();
+  }
+
+  function requestClose() {
+    if (closing || doneRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finish();
+    setClosing(true);
+    timer.current = window.setTimeout(finish, OUT_MS + 50); // safety net if animationend never fires
+  }
+  const requestCloseRef = useRef(requestClose);
+  requestCloseRef.current = requestClose;
+
   useEffect(() => {
     closeRef.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // Lock body scroll while the drawer is visible (also during the exit), without shifting the layout.
+    const root = document.documentElement;
+    const prev = { overflow: root.style.overflow, gutter: root.style.scrollbarGutter };
+    root.style.scrollbarGutter = "stable";
+    root.style.overflow = "hidden";
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        requestCloseRef.current();
+      } else if (e.key === "Tab" && panelRef.current) {
+        // Focus trap
+        const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !panelRef.current.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.clearTimeout(timer.current);
+      root.style.overflow = prev.overflow;
+      root.style.scrollbarGutter = prev.gutter;
+    };
+  }, []);
 
   const fields: Array<[string, string]> = [
     ["Date", formatShortDate(entry.date)],
@@ -104,19 +162,28 @@ function Drawer({ entry, currency, onClose }: { entry: JournalEntry; currency: s
     ["Source", entry.analysisId ? "From an analysis" : "Logged by hand"],
   ];
 
-  return (
-    <div className="wj-drawer-wrap">
-      <div className="wj-scrim" onClick={onClose} />
-      <aside className="wj-drawer" role="dialog" aria-modal="true" aria-label={`${entry.pair} trade`}>
+  return createPortal(
+    <div className={`wj-drawer-wrap ${closing ? "is-closing" : ""}`} style={{ "--wj-out-ms": `${OUT_MS}ms` } as CSSProperties} inert={closing}>
+      <div className="wj-scrim" onClick={requestClose} />
+      <aside
+        ref={panelRef}
+        className="wj-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="wj-drawer-title"
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && closing) finish();
+        }}
+      >
         <header>
           <div>
-            <h2>{entry.pair}</h2>
+            <h2 id="wj-drawer-title">{entry.pair}</h2>
             <div className="wj-drawer__badges">
               <DirectionBadge direction={entry.direction} />
               <ResultBadge result={entry.result} />
             </div>
           </div>
-          <button ref={closeRef} type="button" className="wj-x" onClick={onClose} aria-label="Close">
+          <button ref={closeRef} type="button" className="wj-x" onClick={requestClose} aria-label="Close">
             <Icon d={P.close} />
           </button>
         </header>
@@ -133,7 +200,15 @@ function Drawer({ entry, currency, onClose }: { entry: JournalEntry; currency: s
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What did you see, what did you do?" rows={5} />
         </label>
         <div className="wj-drawer__actions">
-          <button type="button" className="wh-more" disabled={notes === entry.notes} onClick={() => store.updateJournalEntry(entry.id, { notes })}>
+          <button
+            type="button"
+            className="wh-more"
+            disabled={notes === entry.notes}
+            onClick={() => {
+              store.updateJournalEntry(entry.id, { notes });
+              requestClose();
+            }}
+          >
             Save notes
           </button>
           {entry.analysisId && (
@@ -157,7 +232,7 @@ function Drawer({ entry, currency, onClose }: { entry: JournalEntry; currency: s
                 className="wj-danger"
                 onClick={() => {
                   store.deleteJournalEntry(entry.id);
-                  onClose();
+                  requestClose();
                 }}
               >
                 Delete
@@ -170,7 +245,8 @@ function Drawer({ entry, currency, onClose }: { entry: JournalEntry; currency: s
           )}
         </footer>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -184,6 +260,8 @@ export default function JournalPage() {
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "date", dir: "desc" });
   const [shown, setShown] = useState(PAGE);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
 
   const filtered = useMemo(() => {
     const days = RANGES.find((r) => r.id === range)?.days ?? 0;
@@ -204,8 +282,20 @@ export default function JournalPage() {
   const rows = filtered.slice(0, shown);
   const active = !!(query || direction || result || range !== "all");
   const none = store.journal.length === 0;
-  const open = store.journal.find((e) => e.id === openId) ?? null;
   const decided = stats.wins + stats.losses;
+
+  // A click on another row while the drawer slides out is remembered and opens once the drawer is gone.
+  function openRow(id: string, el: HTMLElement) {
+    trigger.current = el;
+    if (openId) setPendingId(id);
+    else setOpenId(id);
+  }
+  function drawerClosed() {
+    const next = pendingId;
+    setOpenId(next);
+    setPendingId(null);
+    if (!next) requestAnimationFrame(() => trigger.current?.isConnected && trigger.current.focus());
+  }
 
   const touch = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
@@ -343,7 +433,7 @@ export default function JournalPage() {
                     <ul className="wj-list">
                       {rows.map((e) => (
                         <li key={e.id}>
-                          <button type="button" className="wj-row" onClick={() => setOpenId(e.id)} aria-label={`${e.pair} ${e.direction} trade, ${e.result}. Open details`}>
+                          <button type="button" className="wj-row" onClick={(ev) => openRow(e.id, ev.currentTarget)} aria-label={`${e.pair} ${e.direction} trade, ${e.result}. Open details`}>
                             <span className="wj-date">{formatShortDate(e.date)}</span>
                             <span className="wj-pair">
                               <b>{e.pair}</b>
@@ -386,7 +476,7 @@ export default function JournalPage() {
         </>
       )}
 
-      {open && <Drawer key={open.id} entry={open} currency={currency} onClose={() => setOpenId(null)} />}
+      {openId && <Drawer key={openId} entryId={openId} currency={currency} onClose={drawerClosed} />}
     </div>
   );
 }
