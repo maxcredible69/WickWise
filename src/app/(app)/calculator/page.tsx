@@ -334,7 +334,7 @@ function Calculator() {
                   </div>
                 )}
               </dl>
-              {leverage !== null && leverage > 30 && (
+              {leverage !== null && leverage > 50 && (
                 <p className="wk-warn">
                   <Icon d={P.alert} />
                   High leverage: check your broker&apos;s margin requirements.

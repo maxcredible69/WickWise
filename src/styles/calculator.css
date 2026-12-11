@@ -1,15 +1,17 @@
 /* /calculator in the app look. Prefix wk-. Spacing in rem/clamp. */
 .wk { display: flex; flex-direction: column; gap: 1.5rem; }
 .wk-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.5rem); align-items: start; }
-.wk-inputs { container-type: inline-size; display: flex; flex-direction: column; gap: 1.25rem; }
+.wk { --wk-gap: 1.5rem; --wk-pad: 1.75rem; }
+.wk-inputs.wd-panel { container-type: inline-size; display: flex; flex-direction: column; gap: var(--wk-gap); padding: var(--wk-pad) 2rem; }
 .wk-side { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .wk-fine { margin: 0; padding-inline: 0.5rem; font-size: 0.875rem; color: var(--wd-body); }
 .wk-result { display: flex; flex-direction: column; gap: 1rem; }
 .wk-result h2 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 700; color: var(--wd-body); }
-.wk-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
-.wk-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
-.wk-field { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
-.wk-field > label, .wk-lbl { font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); }
+.wk-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wk-gap) clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
+.wk-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wk-gap) clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
+.wk-field { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.wk-field > :is(.wk-error, .wk-hint) { margin-top: 0.5rem; }
+.wk-field > label, .wk-lbl { display: flex; align-items: center; min-height: 2rem; font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); }
 .wk-input { box-sizing: border-box; width: 100%; height: 3rem; padding: 0 1rem; font: inherit; font-size: 1rem; color: var(--wd-ink); background: var(--surface); border: 1px solid #7d8aa6; border-radius: 0.875rem; }
 .wk-input::placeholder { color: #66738f; }
 .wk-input:focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 1px; border-color: var(--wd-blue); }
@@ -36,12 +38,12 @@
 .wk-chips button:hover { background: #f3f6ff; }
 .wk-chips button.is-on { background: var(--wd-active); border-color: var(--wd-blue); color: var(--wd-blue-dark); }
 
-.wk-adv { border-top: 1px solid var(--wd-hair); padding-top: 1rem; }
+.wk-adv { border-top: 1px solid var(--wd-hair); padding-top: var(--wk-pad); }
 .wk-adv summary { cursor: pointer; font-size: 0.9375rem; font-weight: 700; color: var(--wd-blue-dark); list-style: none; display: inline-flex; align-items: center; gap: 0.375rem; }
 .wk-adv summary::-webkit-details-marker { display: none; }
 .wk-adv summary::before { content: ""; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 140ms; }
 .wk-adv[open] summary::before { transform: rotate(45deg); }
-.wk-adv > :not(summary) { margin-top: 1rem; }
+.wk-adv > :not(summary) { margin-top: var(--wk-gap); }
 
 .wk-tag { display: inline-flex; align-items: center; gap: 0.375rem; height: 2.25rem; padding: 0 0.875rem; border-radius: 999px; background: var(--wd-active); color: var(--wd-blue-dark); font-size: 0.9375rem; font-weight: 700; }
 .wk-tag:hover { background: #d6e2ff; }
@@ -68,8 +70,7 @@
   .wk-side { position: static; }
 }
 @media (max-width: 560px) {
-  .wk-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
-.wk-row2 { grid-template-columns: minmax(0, 1fr); }
+  .wk-row2, .wk-row3 { grid-template-columns: minmax(0, 1fr); }
   .wk-big { font-size: 3rem; }
 }
 
@@ -85,3 +86,5 @@
 
 /* Narrow input panel: account and risk stack, so the chips never get squeezed */
 @container (max-width: 32rem) { .wk-row--acc { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 860px) { .wk { --wk-pad: 1.25rem; } .wk-inputs.wd-panel { padding-inline: 1rem; } }
