@@ -90,7 +90,7 @@
 .wz-tag--strong { color: #0b1630; font-weight: 800; }
 .wz-main2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: start; }
 .wz-chartpanel { padding: 16px; }
-.wz-ctx { margin: 0 0 12px; }
+.wz-ctx { margin: 0 0 16px; }
 .wz-side { position: sticky; top: 16px; padding: 24px; }
 .wz-side__levels { margin-top: 20px; padding-top: 20px; border-top: 1px solid #dbe3f4; }
 .wz-side .wz-rows { margin-top: 8px; }
@@ -157,3 +157,6 @@
 @media (max-width: 1100px) {
   .wz-chart__frame img { max-height: 70vh; }
 }
+
+/* Long context text wraps inside the tag instead of overflowing its fixed height */
+.wz-ctx .wz-tag { display: inline-block; height: auto; min-height: 32px; padding: 6px 14px; line-height: 20px; border-radius: 16px; white-space: normal; overflow-wrap: anywhere; }
