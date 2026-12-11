@@ -210,7 +210,7 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
             </div>
           )}
         </div>
-        <div className={`wz-top__buttons wz-rv ${done ? "is-on" : ""}`}>
+        <div className={`wz-top__buttons wz-fade ${!pending && elapsed >= T.verdict + 250 ? "is-on" : ""}`}>
           <Link className="wz-btn wz-btn--ghost" href="/analyze">
             New analysis
           </Link>

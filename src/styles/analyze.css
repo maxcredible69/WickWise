@@ -204,3 +204,9 @@
   .wz-skel li span, .wz-ph, .wz-sk::before, .wz-dots i, .wz-scan::after { animation: none; }
   .wz-scan { display: none; }
 }
+
+/* Header buttons: plain fade, no blur or movement (blur smears the shadow and border) */
+.wz-fade { opacity: 0; transition: opacity 400ms ease-out; }
+.wz-fade.is-on { opacity: 1; }
+.wz-fade:not(.is-on) { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .wz-fade { transition: none; } }
