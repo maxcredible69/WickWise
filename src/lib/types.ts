@@ -1,0 +1,97 @@
+// Domain types. They mirror the future Supabase tables so the mock store can be swapped out later.
+
+export type Plan = "pro" | "ultra";
+export type Direction = "buy" | "sell";
+export type Verdict = Direction | "none";
+export type TradeResult = "win" | "loss" | "breakeven" | "open";
+export type InstrumentKind = "forex" | "futures";
+export type Currency = "USD" | "EUR" | "CHF" | "GBP";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  isAdmin: boolean;
+  createdAt: string;
+}
+
+export interface Subscription {
+  plan: Plan;
+  status: "active" | "past_due" | "canceled" | "none";
+  periodStart: string;
+  periodEnd: string;
+}
+
+export interface Settings {
+  accountSize: number;
+  defaultRiskPct: number;
+  timezone: string;
+  currency: Currency;
+  language: "en";
+}
+
+export interface Zone {
+  kind: "support" | "resistance" | "other";
+  label: string;
+  from: number;
+  to: number;
+}
+
+export interface Analysis {
+  id: string;
+  createdAt: string;
+  imageUrl: string | null;
+  context: string;
+  pair: string;
+  timeframe: string;
+  verdict: Verdict;
+  confidence: number;
+  entry: number | null;
+  stopLoss: number | null;
+  tp1: number | null;
+  tp2: number | null;
+  zones: Zone[];
+  reasons: string[];
+  invalidation: string;
+  mode: "standard" | "deep";
+  journalEntryId: string | null;
+}
+
+export interface JournalEntry {
+  id: string;
+  date: string;
+  pair: string;
+  direction: Direction;
+  entry: number;
+  stopLoss: number;
+  takeProfit: number;
+  result: TradeResult;
+  pnl: number | null;
+  notes: string;
+  analysisId: string | null;
+}
+
+export interface Usage {
+  month: number;
+  today: number;
+}
+
+export interface AdminUserRow {
+  id: string;
+  name: string;
+  email: string;
+  plan: Plan | null;
+  status: Subscription["status"];
+  createdAt: string;
+  analysesThisMonth: number;
+  aiCostThisMonth: number;
+  suspended: boolean;
+}
+
+export const PLAN_LIMITS: Record<Plan, { monthly: number; price: number; label: string }> = {
+  pro: { monthly: 100, price: 29, label: "Pro" },
+  ultra: { monthly: 200, price: 49, label: "Ultra" },
+};
+
+/** Fair-use daily cap (working value from the PRD). */
+export const DAILY_CAP = 15;

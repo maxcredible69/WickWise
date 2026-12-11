@@ -1,0 +1,98 @@
+// Demo data for the frontend-only phase. All names and numbers are fictional.
+import type { AdminUserRow, Analysis, JournalEntry, Settings, Subscription, Usage, User } from "./types";
+import { generateMockAnalysis } from "./mock-analysis";
+
+function daysAgo(n: number, hour = 14): string {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  d.setHours(hour, 12, 0, 0);
+  return d.toISOString();
+}
+
+function monthStart(): string {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
+}
+
+function nextMonthStart(): string {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth() + 1, 1).toISOString();
+}
+
+export const seedUser = (): User => ({
+  id: "u_demo",
+  name: "Alex Morgan",
+  email: "alex@example.com",
+  isAdmin: true,
+  createdAt: daysAgo(64),
+});
+
+export const seedSubscription = (): Subscription => ({
+  plan: "pro",
+  status: "active",
+  periodStart: monthStart(),
+  periodEnd: nextMonthStart(),
+});
+
+export const seedSettings = (): Settings => ({
+  accountSize: 25000,
+  defaultRiskPct: 1,
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+  currency: "USD",
+  language: "en",
+});
+
+export const seedUsage = (): Usage => ({ month: 37, today: 3 });
+
+export function seedAnalyses(): Analysis[] {
+  const specs: Array<[string, "buy" | "sell" | "none", number, string]> = [
+    ["EURUSD", "buy", 0, "Intraday, London session"],
+    ["NQ", "sell", 0, "Scalping, NY open"],
+    ["GBPJPY", "none", 1, ""],
+    ["ES", "buy", 2, "Swing"],
+    ["USDJPY", "sell", 3, ""],
+    ["GBPUSD", "buy", 5, "Day trading"],
+  ];
+  return specs.map(([pair, verdict, ago, context], i) =>
+    generateMockAnalysis({ id: `a_seed_${i}`, imageUrl: null, context, mode: "standard", pair, verdict, createdAt: daysAgo(ago, 15 - i) }),
+  );
+}
+
+export function seedJournal(): JournalEntry[] {
+  const rows: Array<Omit<JournalEntry, "id" | "analysisId">> = [
+    { date: daysAgo(1), pair: "EURUSD", direction: "buy", entry: 1.0851, stopLoss: 1.0822, takeProfit: 1.092, result: "win", pnl: 412, notes: "Clean sweep of the Asian low." },
+    { date: daysAgo(2), pair: "NQ", direction: "sell", entry: 21480.25, stopLoss: 21512, takeProfit: 21402.5, result: "loss", pnl: -318, notes: "Entered before confirmation." },
+    { date: daysAgo(3), pair: "GBPJPY", direction: "buy", entry: 191.42, stopLoss: 190.98, takeProfit: 192.3, result: "breakeven", pnl: 0, notes: "" },
+    { date: daysAgo(6), pair: "ES", direction: "buy", entry: 6031.5, stopLoss: 6024, takeProfit: 6050, result: "win", pnl: 925, notes: "Held through the news candle." },
+    { date: daysAgo(8), pair: "GBPUSD", direction: "sell", entry: 1.2741, stopLoss: 1.2768, takeProfit: 1.2689, result: "win", pnl: 520, notes: "" },
+    { date: daysAgo(9), pair: "USDJPY", direction: "sell", entry: 151.84, stopLoss: 152.21, takeProfit: 151.02, result: "loss", pnl: -250, notes: "Stopped by a spike." },
+    { date: daysAgo(12), pair: "MNQ", direction: "buy", entry: 21210, stopLoss: 21180, takeProfit: 21290, result: "win", pnl: 160, notes: "" },
+    { date: daysAgo(0), pair: "EURUSD", direction: "sell", entry: 1.0874, stopLoss: 1.0896, takeProfit: 1.083, result: "open", pnl: null, notes: "Waiting for London close." },
+  ];
+  return rows.map((r, i) => ({ ...r, id: `j_seed_${i}`, analysisId: null }));
+}
+
+export function seedAdminUsers(): AdminUserRow[] {
+  const names: Array<[string, "pro" | "ultra" | null, AdminUserRow["status"], number, number]> = [
+    ["Alex Morgan", "pro", "active", 64, 37],
+    ["Jamie Fischer", "ultra", "active", 41, 152],
+    ["Sam Okafor", "pro", "active", 33, 88],
+    ["Robin Keller", "ultra", "past_due", 29, 12],
+    ["Taylor Brandt", "pro", "canceled", 90, 0],
+    ["Noa Lindqvist", "ultra", "active", 12, 61],
+    ["Chris Daniels", "pro", "active", 7, 19],
+    ["Mika Rossi", null, "none", 2, 0],
+  ];
+  return names.map(([name, plan, status, ago, used], i) => ({
+    id: `u_${i}`,
+    name,
+    email: `${name.split(" ")[0].toLowerCase()}@example.com`,
+    plan,
+    status,
+    createdAt: daysAgo(ago),
+    analysesThisMonth: used,
+    // Rough working value: about $0.018 per standard analysis, $0.026 per deep analysis.
+    aiCostThisMonth: used * (plan === "ultra" ? 0.026 : 0.018),
+    suspended: false,
+  }));
+}

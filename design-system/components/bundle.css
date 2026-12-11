@@ -1,0 +1,96 @@
+/* Wickwise component styles. Values come from tokens.css; type comes from the token classes (display, headline, title, subtitle, body, body-sm, label, caption, verdict, figure, figure-sm). */
+.ww-stage { background: var(--canvas); color: var(--ink); font-family: var(--font-sans); padding: var(--space-5); box-sizing: border-box; min-height: 100%; }
+.ww-stage *, .ww-stage *::before, .ww-stage *::after { box-sizing: border-box; }
+.ww-stage p, .ww-stage h1, .ww-stage h2, .ww-stage h3, .ww-stage ul, .ww-stage ol { margin: 0; }
+.ww-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.ww-muted { color: var(--muted); }
+.ww-subtle { color: var(--subtle); }
+.ww-icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Button */
+.ww-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-4); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--ink); font-family: var(--font-sans); cursor: pointer; text-decoration: none; transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out; }
+.ww-button:focus-visible, .ww-tab:focus-visible, .ww-input:focus-visible, .ww-table a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ww-button--primary { background: var(--accent); color: var(--on-accent); }
+.ww-button--primary:hover { background: var(--accent-strong); }
+.ww-button--secondary { border-color: var(--line-strong); color: var(--ink); }
+.ww-button--secondary:hover { background: var(--surface); }
+.ww-button--ghost { color: var(--muted); }
+.ww-button--ghost:hover { color: var(--ink); background: var(--surface); }
+.ww-button--sm { height: var(--control-sm); padding: 0 var(--space-3); }
+.ww-button--lg { height: var(--control-lg); padding: 0 var(--space-5); }
+.ww-button--block { width: 100%; }
+.ww-button:disabled, .ww-button[aria-disabled="true"] { background: var(--surface); border-color: var(--line); color: var(--subtle); cursor: not-allowed; }
+
+/* Field */
+.ww-field { display: flex; flex-direction: column; gap: var(--space-2); max-width: 360px; }
+.ww-input { height: var(--control-md); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font-family: var(--font-sans); font-size: 16px; transition: border-color 140ms ease-out; }
+.ww-input::placeholder { color: var(--subtle); }
+.ww-input:hover { border-color: var(--muted); }
+.ww-input:focus { border-color: var(--accent); }
+.ww-input[aria-invalid="true"] { border-color: var(--sell); }
+.ww-field__hint { color: var(--muted); }
+.ww-field__error { display: flex; align-items: center; gap: var(--space-1); color: var(--sell); }
+
+/* Verdict */
+.ww-verdict { padding: var(--space-6) 0; border-bottom: 1px solid var(--line); }
+.ww-verdict__call { display: flex; align-items: center; gap: var(--space-3); }
+.ww-verdict__call .ww-icon { width: 0.62em; height: 0.62em; stroke-width: 2.5; }
+.ww-verdict--buy .ww-verdict__call { color: var(--buy); }
+.ww-verdict--sell .ww-verdict__call { color: var(--sell); }
+.ww-verdict--none .ww-verdict__call { color: var(--muted); }
+.ww-verdict__meta { margin-top: var(--space-2); color: var(--muted); }
+.ww-confidence { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-4); color: var(--muted); }
+.ww-confidence__track { width: 200px; height: var(--space-1); border-radius: var(--radius-full); background: var(--line-strong); overflow: hidden; }
+.ww-confidence__fill { height: 100%; border-radius: var(--radius-full); background: var(--accent); }
+
+/* Levels: the price ladder */
+.ww-levels { position: relative; list-style: none; padding: 0; max-width: 420px; }
+.ww-levels::before { content: ""; position: absolute; left: calc(var(--space-3) / 2 - 0.5px); top: var(--space-4); bottom: var(--space-4); width: 1px; background: var(--line-strong); }
+.ww-levels__row { position: relative; display: grid; grid-template-columns: var(--space-3) 1fr auto; align-items: center; column-gap: var(--space-4); padding: var(--space-3) 0; }
+.ww-levels__dot { width: var(--space-3); height: var(--space-3); border-radius: var(--radius-full); background: var(--ink); border: 2px solid var(--canvas); box-sizing: content-box; margin: -2px; }
+.ww-levels__row--tp .ww-levels__dot { background: var(--buy); }
+.ww-levels__row--entry .ww-levels__dot { background: var(--accent); }
+.ww-levels__row--sl .ww-levels__dot { background: var(--sell); }
+.ww-levels__name { color: var(--muted); }
+.ww-levels__value { color: var(--ink); }
+.ww-levels__rr { margin-top: var(--space-3); padding-left: calc(var(--space-3) + var(--space-4)); color: var(--muted); }
+
+/* DataTable */
+.ww-table { width: 100%; border-collapse: collapse; color: var(--ink); }
+.ww-table th { padding: var(--space-3) var(--space-4); text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+.ww-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ww-table .is-num { text-align: right; }
+.ww-table tbody tr:hover { background: var(--surface); }
+.ww-result { display: inline-flex; align-items: center; gap: var(--space-1); }
+.ww-result--win { color: var(--buy); }
+.ww-result--loss { color: var(--sell); }
+.ww-result--be { color: var(--muted); }
+.ww-dir { display: inline-flex; align-items: center; gap: var(--space-1); }
+.ww-dir--buy { color: var(--buy); }
+.ww-dir--sell { color: var(--sell); }
+
+/* UsageMeter */
+.ww-meter { max-width: 360px; }
+.ww-meter__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-2); }
+.ww-meter__track { height: var(--space-2); border-radius: var(--radius-full); background: var(--line-strong); overflow: hidden; }
+.ww-meter__fill { height: 100%; border-radius: var(--radius-full); background: var(--accent); }
+.ww-meter__note { margin-top: var(--space-2); color: var(--muted); }
+.ww-meter--near .ww-meter__fill { background: var(--caution); }
+.ww-meter--near .ww-meter__note { color: var(--caution); }
+
+/* Tabs */
+.ww-tabs { display: flex; gap: var(--space-5); border-bottom: 1px solid var(--line); }
+.ww-tab { position: relative; display: inline-flex; align-items: center; height: var(--control-lg); color: var(--muted); text-decoration: none; transition: color 140ms ease-out; }
+.ww-tab:hover { color: var(--ink); }
+.ww-tab[aria-selected="true"] { color: var(--ink); }
+.ww-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+
+/* PricingTier: the one place a card is allowed */
+.ww-tier { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); color: var(--ink); }
+.ww-tier--featured { border-color: var(--accent); }
+.ww-tier__price { display: flex; align-items: baseline; gap: var(--space-2); }
+.ww-tier__lead { color: var(--muted); }
+.ww-tier__list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.ww-tier__list li { display: flex; align-items: flex-start; gap: var(--space-3); }
+.ww-tier__list .ww-icon { margin-top: 2px; color: var(--accent); stroke-width: 2.25; }
+.ww-tier__cta { margin-top: auto; padding-top: var(--space-2); }

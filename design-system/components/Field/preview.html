@@ -1,0 +1,15 @@
+<!-- @dsCard group="Forms" height=300 subtitle="Label, input, hint and error" -->
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0}</style></head><body>
+<div class="ww-stage" style="display:flex;gap:48px;flex-wrap:wrap">
+  <div class="ww-field">
+    <label class="label" for="f1">Account size</label>
+    <input id="f1" class="ww-input ww-num" value="25000" inputmode="decimal">
+    <span class="ww-field__hint caption">Used by the risk calculator. Change it any time in Settings.</span>
+  </div>
+  <div class="ww-field">
+    <label class="label" for="f2">Email</label>
+    <input id="f2" class="ww-input" value="max@example" aria-invalid="true" aria-describedby="f2e">
+    <span id="f2e" class="ww-field__error caption"><svg class="ww-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Enter a valid email address.</span>
+  </div>
+</div>
+</body></html>
