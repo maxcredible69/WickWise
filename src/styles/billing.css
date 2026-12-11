@@ -32,14 +32,14 @@
 .wb-price { margin: 1.25rem 0 0; display: flex; align-items: baseline; gap: 0.5rem; }
 .wb-price strong { font-size: 2.5rem; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
 .wb-price span { font-size: 1rem; color: var(--wd-body); }
-.wb-per { margin: 0.375rem 0 0; font-size: 0.9375rem; color: var(--wd-body); }
+.wb-per { margin: 0.25rem 0 0; font-size: 0.8125rem; color: var(--wd-body); }
 .wb-plan hr { width: 100%; margin: 1.25rem 0; border: 0; border-top: 1px solid var(--wd-hair); }
 .wb-head { margin: 0 0 0.75rem; font-size: 0.9375rem; font-weight: 700; }
 .wb-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
 .wb-list li { display: flex; align-items: flex-start; gap: 0.625rem; font-size: 1rem; line-height: 1.5rem; }
 .wb-list svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; fill: none; stroke: var(--wd-blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .wb-plan__cta { margin-top: auto; padding-top: 1.5rem; }
-.wb-note { margin: 0.625rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--wd-body); }
+.wb-note { margin: 0.625rem 0 0; font-size: 0.8125rem; line-height: 1.125rem; color: var(--wd-body); }
 
 .wb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; height: 3rem; padding: 0 1.5rem; border: 1px solid transparent; border-radius: 0.875rem; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .wb-status .wb-btn { width: auto; }
@@ -53,13 +53,27 @@
 @keyframes wb-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .wb-spin { animation-duration: 2.4s; } }
 
-.wb-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 3rem); padding: 0.5rem 0.25rem; }
-.wb-faq h3 { margin: 0 0 0.375rem; font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; }
-.wb-faq p { margin: 0; font-size: 0.9375rem; line-height: 1.5rem; color: var(--wd-body); }
+.wb-faq h2 { margin: 0 0 0.25rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; color: var(--wd-body); }
+.wb-qa { border-top: 1px solid var(--wd-hair); }
+.wb-qa:last-child { border-bottom: 1px solid var(--wd-hair); }
+.wb-qa h3 { margin: 0; }
+.wb-qa button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.5rem; padding: 0.75rem 0; border: 0; border-radius: 0.5rem; background: none; font: inherit; font-size: 1.0625rem; font-weight: 700; color: var(--wd-ink); text-align: left; cursor: pointer; }
+.wb-qa button:hover span { text-decoration: underline; text-underline-offset: 0.25rem; }
+.wb-qa button:focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 2px; }
+.wb-qa svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--wd-body); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 220ms ease-out; }
+.wb-qa.is-open svg { transform: rotate(180deg); }
+.wb-qa__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms ease-out; }
+.wb-qa.is-open .wb-qa__body { grid-template-rows: 1fr; }
+.wb-qa__body > div { overflow: hidden; min-height: 0; }
+.wb-qa__body p { margin: 0; padding: 0 0 1.25rem; max-width: 65ch; font-size: 0.9375rem; line-height: 1.5rem; color: var(--wd-body); opacity: 0; transition: opacity 220ms ease-out; }
+.wb-qa.is-open .wb-qa__body p { opacity: 1; }
+/* Closed answers stay out of the tab order and the accessibility tree */
+.wb-qa:not(.is-open) .wb-qa__body { visibility: hidden; transition: grid-template-rows 220ms ease-out, visibility 0s linear 220ms; }
+@media (prefers-reduced-motion: reduce) { .wb-qa svg, .wb-qa__body, .wb-qa__body p { transition: none !important; } }
 .wb-fine { margin: 0; font-size: 0.875rem; color: var(--wd-body); }
 
 @media (max-width: 800px) {
-  .wb-plans, .wb-faq { grid-template-columns: minmax(0, 1fr); }
+  .wb-plans { grid-template-columns: minmax(0, 1fr); }
   .wb-plan { padding: 1.5rem 1.25rem; }
   .wb-status { padding: 1.25rem; }
   .wb-status .wb-btn { width: 100%; }

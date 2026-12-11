@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { formatDate } from "@/lib/format";
 import { DAILY_CAP, PLAN_LIMITS, type Plan } from "@/lib/types";
@@ -26,6 +26,28 @@ const perAnalysis = (plan: Plan) => (Math.round((PLAN_LIMITS[plan].price * 100) 
 const showDemoNote = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_STRIPE_MODE === "test";
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
+
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className={`wb-qa ${open ? "is-open" : ""}`}>
+      <h3>
+        <button type="button" aria-expanded={open} aria-controls={`${id}-a`} id={`${id}-q`} onClick={() => setOpen((o) => !o)}>
+          <span>{q}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+      </h3>
+      <div className="wb-qa__body" id={`${id}-a`} role="region" aria-labelledby={`${id}-q`}>
+        <div>
+          <p>{a}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function BillingPage() {
   const store = useStore();
@@ -147,16 +169,13 @@ export default function BillingPage() {
             <section key={p.plan} className={`wd-panel wb-plan ${p.recommended ? "is-rec" : ""}`} aria-labelledby={`plan-${p.plan}-name`}>
               <div className="wb-plan__top">
                 <h2 id={`plan-${p.plan}-name`}>{label}</h2>
-                {current === p.plan && <span className="wb-pill">Current plan</span>}
                 {p.recommended && <span className="wb-pill wb-pill--rec">Recommended</span>}
               </div>
               <p className="wb-plan__lead">{p.lead}</p>
               <p className="wb-price">
                 <strong>${PLAN_LIMITS[p.plan].price}</strong> <span>per month</span>
               </p>
-              <p className="wb-per">
-                ${perAnalysis(p.plan)} per analysis{p.recommended ? " · Best value" : ""}
-              </p>
+              {p.recommended && <p className="wb-per">${perAnalysis(p.plan)} per analysis</p>}
               <hr />
               {p.head && <p className="wb-head">{p.head}</p>}
               <ul className="wb-list">
@@ -181,12 +200,10 @@ export default function BillingPage() {
         })}
       </div>
 
-      <section className="wb-faq" aria-label="Questions">
+      <section className="wb-faq" aria-labelledby="wb-faq-title">
+        <h2 id="wb-faq-title">Questions</h2>
         {faq.map((f) => (
-          <div key={f.q}>
-            <h3>{f.q}</h3>
-            <p>{f.a}</p>
-          </div>
+          <FaqItem key={f.q} q={f.q} a={f.a} />
         ))}
       </section>
 
