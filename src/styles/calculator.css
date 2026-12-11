@@ -11,7 +11,7 @@
 .wk-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wk-gap) clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
 .wk-field { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .wk-field > :is(.wk-error, .wk-hint) { margin-top: 0.5rem; }
-.wk-field > label, .wk-lbl { display: flex; align-items: center; min-height: 2rem; font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); }
+.wk-field > label, .wk-lbl { display: flex; align-items: center; min-height: 1.5rem; margin-bottom: 0.5rem; font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); }
 .wk-input { box-sizing: border-box; width: 100%; height: 3rem; padding: 0 1rem; font: inherit; font-size: 1rem; color: var(--wd-ink); background: var(--surface); border: 1px solid #7d8aa6; border-radius: 0.875rem; }
 .wk-input::placeholder { color: #66738f; }
 .wk-input:focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 1px; border-color: var(--wd-blue); }
@@ -31,7 +31,7 @@
 .wk-seg button.is-sell { background: var(--sell-soft); color: var(--sell); }
 .wk-seg button:focus-visible, .wk-chips button:focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 1px; }
 
-.wk-labelrow { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2rem; }
+.wk-labelrow { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2rem; margin-bottom: 0.5rem; }
 .wk-labelrow > label { font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); white-space: nowrap; }
 .wk-chips { display: flex; gap: 0.25rem; }
 .wk-chips button { height: 1.75rem; padding: 0 0.5rem; border: 1px solid var(--wd-hair); border-radius: 999px; background: var(--surface); font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--wd-ink); cursor: pointer; white-space: nowrap; }
