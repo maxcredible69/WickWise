@@ -1,35 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
+import { useTheme } from "./ThemeProvider";
 
-type Theme = "dark" | "light";
-
+/** Quick switch for the public pages: flips between light and dark. */
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("dark");
-
-  useEffect(() => {
-    setTheme((document.documentElement.dataset.theme as Theme) || "dark");
-  }, []);
-
-  function toggle() {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("wickwise:theme", next);
-    } catch {
-      /* ignore */
-    }
-    setTheme(next);
-  }
-
+  const { resolved, setPref } = useTheme();
+  const dark = resolved === "dark";
   return (
-    <button type="button" className="ww-button ww-button--ghost ww-button--sm label" onClick={toggle}>
-      <Icon name={theme === "dark" ? "sun" : "moon"} />
-      {theme === "dark" ? "Light" : "Dark"}
+    <button type="button" className="ww-button ww-button--ghost ww-button--sm label" onClick={() => setPref(dark ? "light" : "dark")}>
+      <Icon name={dark ? "sun" : "moon"} />
+      {dark ? "Light" : "Dark"}
     </button>
   );
 }
-
-/** Runs before paint so the stored theme applies without a flash. Dark is the default. */
-export const themeScript = `try{var t=localStorage.getItem("wickwise:theme");if(!t&&/^\\/(login|signup|forgot-password|verify-email)/.test(location.pathname))t="light";document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;

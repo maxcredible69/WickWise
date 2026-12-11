@@ -21,7 +21,7 @@ interface Point {
 
 const H = 260;
 const PAD = { top: 12, right: 12, bottom: 28, left: 64 };
-const BLUE = "#2457f5";
+const BLUE = "var(--wd-blue)";
 
 /** Round tick step: 1, 2, 2.5 or 5 times a power of ten. */
 function niceTicks(min: number, max: number, count = 4): number[] {
@@ -135,7 +135,7 @@ export function EquityCurve({ entries, currency, range, onRangeChange }: { entri
             <svg width={width} height={H} role="img" aria-label={`Equity curve from ${formatDate(series[0].date)} to ${formatDate(last.date)}, ending at ${formatMoney(last.equity, currency, true)}.`}>
               {ticks.map((t) => (
                 <g key={t}>
-                  <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke="#e3e9f6" strokeWidth="1" />
+                  <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} style={{ stroke: "var(--wd-grid)" }} strokeWidth="1" />
                   <text x={PAD.left - 12} y={y(t)} dy="0.32em" textAnchor="end" className="wd-eq__tick">
                     {formatMoney(t, currency).replace(".00", "")}
                   </text>
@@ -146,12 +146,12 @@ export function EquityCurve({ entries, currency, range, onRangeChange }: { entri
                   {formatShortDate(p.date)}
                 </text>
               ))}
-              <path d={area} fill={BLUE} fillOpacity="0.12" />
-              <path d={path} fill="none" stroke={BLUE} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={area} style={{ fill: BLUE }} fillOpacity="0.12" />
+              <path d={path} fill="none" style={{ stroke: BLUE }} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
               {hp && (
                 <g pointerEvents="none">
-                  <line x1={x(hp.date)} x2={x(hp.date)} y1={PAD.top} y2={PAD.top + plotH} stroke="#b9c5e2" strokeWidth="1" />
-                  <circle cx={x(hp.date)} cy={y(hp.equity)} r="5" fill={BLUE} stroke="#fff" strokeWidth="2.5" />
+                  <line x1={x(hp.date)} x2={x(hp.date)} y1={PAD.top} y2={PAD.top + plotH} style={{ stroke: "var(--wd-cursor)" }} strokeWidth="1" />
+                  <circle cx={x(hp.date)} cy={y(hp.equity)} r="5" style={{ fill: BLUE, stroke: "var(--wd-glass-solid)" }} strokeWidth="2.5" />
                 </g>
               )}
               <rect x={PAD.left} y={PAD.top} width={plotW} height={plotH} fill="transparent" onPointerMove={onMove} onPointerLeave={() => setHover(null)} />

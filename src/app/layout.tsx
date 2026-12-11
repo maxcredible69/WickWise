@@ -5,7 +5,7 @@ import "../../design-system/components/bundle.css";
 import "../styles/app.css";
 import "../styles/ui.css";
 import { StoreProvider } from "@/lib/store";
-import { themeScript } from "@/components/ThemeToggle";
+import { ThemeProvider, themeScript } from "@/components/ThemeProvider";
 
 export const metadata: Metadata = {
   title: { default: "Wickwise", template: "%s · Wickwise" },
@@ -14,12 +14,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
+        <meta name="color-scheme" content="light dark" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </StoreProvider>
       </body>
     </html>
   );

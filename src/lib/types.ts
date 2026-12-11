@@ -30,7 +30,15 @@ export interface Settings {
   timezone: string;
   currency: Currency;
   language: "en";
+  theme: ThemePref;
+  timeFormat: "24h" | "12h";
+  numberFormat: NumberFormat;
+  defaultInstrument: string;
 }
+
+export type ThemePref = "light" | "dark" | "system";
+/** 1,234.56 | 1'234.56 | 1.234,56 */
+export type NumberFormat = "en" | "ch" | "de";
 
 export interface Zone {
   kind: "support" | "resistance" | "other";

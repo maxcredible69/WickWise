@@ -1,0 +1,17 @@
+/* /settings: form styles come from calculator.css (wk-). Prefix ws-. */
+.ws { display: flex; flex-direction: column; gap: 1.5rem; max-width: 52rem; padding-bottom: 3rem; }
+.ws-form { display: flex; flex-direction: column; gap: 1.5rem; }
+.ws-card { padding: 1.75rem 2rem; }
+.ws-card h2 { margin: 0; font-size: 1.25rem; line-height: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+.ws-sub { margin: 0.25rem 0 1.5rem; font-size: 0.9375rem; color: var(--wd-body); }
+.ws-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
+.ws-seg { max-width: 24rem; grid-template-columns: repeat(3, 1fr); }
+.ws-seg2 { max-width: none; grid-template-columns: 1fr 1fr; }
+.ws-seg button.is-on { background: var(--wd-active); color: var(--wd-ink); }
+.ws-save { display: flex; align-items: center; gap: 1rem; }
+.ws-save .wk-btn { width: auto; flex: none; }
+.ws-dirty { font-size: 0.9375rem; font-weight: 600; color: var(--wd-body); }
+@media (max-width: 800px) {
+  .ws-card { padding: 1.25rem; }
+  .ws-grid { grid-template-columns: minmax(0, 1fr); }
+}

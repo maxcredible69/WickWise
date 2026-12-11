@@ -6,7 +6,7 @@ import { Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode }
 import { useStore } from "@/lib/store";
 import { INSTRUMENTS, findInstrument } from "@/lib/instruments";
 import { calculatePosition, defaultPipValueUsd } from "@/lib/risk";
-import { formatMoney, formatNumber, formatPrice } from "@/lib/format";
+import { fixed, formatMoney, formatNumber, formatPrice, formatRR, groupDigits, parseLocalized } from "@/lib/format";
 import type { Direction } from "@/lib/types";
 import "../../../styles/calculator.css";
 
@@ -23,13 +23,6 @@ function Icon({ d }: { d: string }) {
       <path d={d} />
     </svg>
   );
-}
-
-/** 25000.5 -> "25,000.5" while typing (digits and one dot only). */
-function group(raw: string): string {
-  const [i, f] = raw.split(".");
-  const g = i.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return f === undefined ? g : `${g}.${f}`;
 }
 
 function Field({ label, error, hint, children, id }: { label: string; error?: string | null; hint?: ReactNode; children: ReactNode; id: string }) {
@@ -66,7 +59,7 @@ function Calculator() {
   const analysis = store.analyses.find((a) => a.id === params.get("analysis"));
   const ids = { inst: useId(), acc: useId(), risk: useId(), entry: useId(), stop: useId(), tp: useId(), pip: useId() };
 
-  const [symbol, setSymbol] = useState(findInstrument(analysis?.pair ?? "")?.symbol ?? "EURUSD");
+  const [symbol, setSymbol] = useState(findInstrument(analysis?.pair ?? "")?.symbol ?? store.settings.defaultInstrument ?? "EURUSD");
   const [direction, setDirection] = useState<Direction>(analysis && analysis.verdict !== "none" ? analysis.verdict : "buy");
   const [account, setAccount] = useState(String(store.settings.accountSize));
   const [risk, setRisk] = useState(String(store.settings.defaultRiskPct));
@@ -77,6 +70,16 @@ function Calculator() {
   const [pipTouched, setPipTouched] = useState(false);
   const [advanced, setAdvanced] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Defaults come from Settings and follow them, until the field is edited by hand.
+  const touched = useRef({ account: false, risk: false, symbol: false });
+  const { accountSize, defaultRiskPct, defaultInstrument } = store.settings;
+  useEffect(() => {
+    if (!touched.current.account) setAccount(String(accountSize));
+    if (!touched.current.risk) setRisk(String(defaultRiskPct));
+    if (!touched.current.symbol && !analysis) setSymbol(defaultInstrument);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountSize, defaultRiskPct, defaultInstrument]);
 
   // If the store finishes loading after the first render, prefill once from the analysis.
   const prefilled = useRef(!!analysis);
@@ -99,7 +102,7 @@ function Calculator() {
   const autoPip = useMemo(() => defaultPipValueUsd(inst, e), [inst, e]);
 
   useEffect(() => {
-    if (!pipTouched) setPipValue(autoPip ? autoPip.toFixed(2) : "");
+    if (!pipTouched) setPipValue(autoPip ? fixed(autoPip, 2) : "");
   }, [autoPip, pipTouched]);
 
   const buy = direction === "buy";
@@ -196,6 +199,7 @@ function Calculator() {
                 className="wk-input wk-select"
                 value={symbol}
                 onChange={(ev) => {
+                  touched.current.symbol = true;
                   setSymbol(ev.target.value);
                   setPipTouched(false);
                 }}
@@ -237,7 +241,10 @@ function Calculator() {
                 <label htmlFor={ids.acc}>Account size</label>
               </div>
               <div className="wk-affix" data-pre={SYMBOL[currency] ?? currency}>
-                <input id={ids.acc} className="wk-input wk-input--pre" inputMode="decimal" autoComplete="off" value={group(account)} onChange={(ev) => setAccount(ev.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"))} />
+                <input id={ids.acc} className="wk-input wk-input--pre" inputMode="decimal" autoComplete="off" value={groupDigits(account)} onChange={(ev) => {
+                    touched.current.account = true;
+                    setAccount(parseLocalized(ev.target.value));
+                  }} />
               </div>
             </div>
             <div className="wk-field">
@@ -245,14 +252,20 @@ function Calculator() {
                 <label htmlFor={ids.risk}>Risk per trade</label>
                 <div className="wk-chips" role="group" aria-label="Risk presets">
                   {CHIPS.map((c) => (
-                    <button key={c} type="button" className={num(risk) === Number(c) ? "is-on" : ""} aria-pressed={num(risk) === Number(c)} onClick={() => setRisk(c)}>
+                    <button key={c} type="button" className={num(risk) === Number(c) ? "is-on" : ""} aria-pressed={num(risk) === Number(c)} onClick={() => {
+                        touched.current.risk = true;
+                        setRisk(c);
+                      }}>
                       {c}%
                     </button>
                   ))}
                 </div>
               </div>
               <div className="wk-affix wk-affix--suf" data-suf="%">
-                <input id={ids.risk} className="wk-input wk-input--suf" inputMode="decimal" autoComplete="off" value={risk} onChange={(ev) => setRisk(ev.target.value)} aria-invalid={riskError ? true : undefined} aria-describedby={riskError ? `${ids.risk}-msg` : undefined} />
+                <input id={ids.risk} className="wk-input wk-input--suf" inputMode="decimal" autoComplete="off" value={risk} onChange={(ev) => {
+                  touched.current.risk = true;
+                  setRisk(ev.target.value);
+                }} aria-invalid={riskError ? true : undefined} aria-describedby={riskError ? `${ids.risk}-msg` : undefined} />
               </div>
               {riskError && (
                 <p className="wk-error" id={`${ids.risk}-msg`}>
@@ -324,7 +337,7 @@ function Calculator() {
                 {rr !== null && (
                   <div>
                     <dt>Risk-reward</dt>
-                    <dd>1 : {rr.toFixed(2)}</dd>
+                    <dd>{formatRR(rr)}</dd>
                   </div>
                 )}
                 {profit !== null && (

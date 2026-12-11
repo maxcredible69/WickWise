@@ -356,7 +356,7 @@ export default function JournalPage() {
               </div>
               <div>
                 <dt>Avg. risk-reward</dt>
-                <dd className="wd-stats__value">{stats.avgRR === null ? "–" : `1 : ${stats.avgRR.toFixed(2)}`}</dd>
+                <dd className="wd-stats__value">{stats.avgRR === null ? "–" : formatRR(stats.avgRR)}</dd>
                 <dd className="wd-stats__note">Planned, entry to target</dd>
               </div>
               <div>

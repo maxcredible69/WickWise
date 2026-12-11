@@ -40,6 +40,10 @@ export const seedSettings = (): Settings => ({
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
   currency: "USD",
   language: "en",
+  theme: "system",
+  timeFormat: "24h",
+  numberFormat: "en",
+  defaultInstrument: "EURUSD",
 });
 
 export const seedUsage = (): Usage => ({ month: 37, today: 3 });

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { computeStats } from "@/lib/journal";
-import { formatMoney, formatShortDate } from "@/lib/format";
+import { formatMoney, formatRR, formatShortDate } from "@/lib/format";
 import { EquityCurve, RANGES, type RangeId } from "@/components/EquityCurve";
 import type { Analysis, JournalEntry, TradeResult } from "@/lib/types";
 
@@ -132,7 +132,7 @@ export default function DashboardPage() {
           </div>
           <div>
             <dt>Avg. risk-reward</dt>
-            <dd className="wd-stats__value">{stats.avgRR === null ? "–" : `1 : ${stats.avgRR.toFixed(2)}`}</dd>
+            <dd className="wd-stats__value">{stats.avgRR === null ? "–" : formatRR(stats.avgRR)}</dd>
             <dd className="wd-stats__note">Planned, entry to target</dd>
           </div>
           <div>

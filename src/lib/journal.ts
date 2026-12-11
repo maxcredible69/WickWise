@@ -1,5 +1,5 @@
 import type { JournalEntry } from "./types";
-import { riskReward } from "./format";
+import { fixed, riskReward } from "./format";
 
 export interface JournalStats {
   total: number;
@@ -69,5 +69,5 @@ export function realizedR(e: JournalEntry): number | null {
 export function formatR(r: number | null): string {
   if (r === null) return "–";
   const v = Math.abs(r) < 0.05 ? 0 : r;
-  return `${v > 0 ? "+" : ""}${v.toFixed(1)}R`;
+  return `${v > 0 ? "+" : ""}${fixed(v, 1)}R`;
 }

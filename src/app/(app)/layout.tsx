@@ -7,6 +7,7 @@ import "../../styles/shell.css";
 import { Wordmark } from "@/components/labels";
 import { AppSidebar } from "@/components/AppSidebar";
 import { useStore } from "@/lib/store";
+import { ToastProvider } from "@/components/Toast";
 
 // Client-side guard for the demo: login required, plan not required (the paywall sits on analysis).
 // In production this moves to middleware with the Supabase session.
@@ -29,7 +30,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   if (!store.ready || redirect) return <div className="ui" />;
 
   return (
-    <div className="ui wd" data-theme="light">
+    <div className="ui wd">
+      <ToastProvider>
       <div className={`wd-shell ${open ? "is-open" : ""}`}>
         <AppSidebar />
         <div className="wd-overlay" onClick={() => setOpen(false)} />
@@ -43,6 +45,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <main className="wd-page">{children}</main>
         </div>
       </div>
+      </ToastProvider>
     </div>
   );
 }

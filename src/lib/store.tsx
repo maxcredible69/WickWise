@@ -9,6 +9,7 @@ import type { AdminUserRow, Analysis, JournalEntry, Plan, Settings, Subscription
 import { DAILY_CAP, PLAN_LIMITS } from "./types";
 import { notInFuture, seedAdminUsers, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
 import { generateMockAnalysis } from "./mock-analysis";
+import { setFormatPrefs } from "./format";
 
 const STORAGE_KEY = "wickwise:v3";
 /** How long the (fake) analysis runs. The analyze page times its step animation against this. */
@@ -96,6 +97,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     // Old demo data may contain times later than now: move them into the past.
     if (loaded) loaded = { ...loaded, analyses: loaded.analyses.map((a, i) => ({ ...a, createdAt: notInFuture(a.createdAt, i) })) };
+    // Older saved states lack newer settings: fill in defaults.
+    if (loaded) loaded = { ...loaded, settings: { ...seedSettings(), ...loaded.settings } };
     setState(loaded ?? demoState());
   }, []);
 
@@ -117,6 +120,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const update = useCallback((fn: (s: State) => State) => setState((s) => (s ? fn(s) : s)), []);
 
   const s = state ?? demoState();
+  // Display preferences reach the formatters before any child renders.
+  setFormatPrefs(s.settings);
   const limit = s.subscription ? PLAN_LIMITS[s.subscription.plan].monthly : 0;
 
   const canAnalyze: Store["canAnalyze"] =
