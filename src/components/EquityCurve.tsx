@@ -80,7 +80,7 @@ export function EquityCurve({ entries, currency, range, onRangeChange }: { entri
   // The axis ends just above the highest value, not at the next round tick.
   const yMin = lo < 0 ? lo * 1.08 : 0;
   const yMax = hi * 1.08 || 1;
-  const ticks = niceTicks(yMin, yMax).filter((t) => t >= yMin && t <= yMax);
+  const ticks = niceTicks(yMin, yMax, 6).filter((t) => t >= yMin && t <= yMax);
   const t0 = series.length ? new Date(series[0].date).getTime() : 0;
   const t1 = series.length ? new Date(series[series.length - 1].date).getTime() : 1;
   const x = (d: string) => PAD.left + (t1 === t0 ? plotW / 2 : ((new Date(d).getTime() - t0) / (t1 - t0)) * plotW);
@@ -157,14 +157,14 @@ export function EquityCurve({ entries, currency, range, onRangeChange }: { entri
               <rect x={PAD.left} y={PAD.top} width={plotW} height={plotH} fill="transparent" onPointerMove={onMove} onPointerLeave={() => setHover(null)} />
             </svg>
             {hp && (
-              <div className="wd-eq__tip" style={{ left: Math.min(Math.max(x(hp.date), 90), width - 90), top: y(hp.equity) - 96 >= 0 ? y(hp.equity) - 96 : y(hp.equity) + 16 }} role="presentation">
+              <div className="wd-eq__tip" style={{ left: Math.min(Math.max(x(hp.date), 90), width - 90), top: y(hp.equity) - 100 >= 0 ? y(hp.equity) - 100 : y(hp.equity) + 16 }} role="presentation">
                 <p>{formatDate(hp.date)}</p>
-                <p className="wd-eq__tipvalue">{formatMoney(hp.equity, currency, true)}</p>
                 {hp.trade !== null && (
                   <p>
-                    {hp.pair} {formatMoney(hp.trade, currency, true)}
+                    {hp.pair} {formatMoney(hp.trade, currency, true).replace("-", "−")}
                   </p>
                 )}
+                <p className="wd-eq__tipvalue">Equity {formatMoney(hp.equity, currency, true).replace("-", "−")}</p>
               </div>
             )}
           </>

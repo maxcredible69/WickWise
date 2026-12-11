@@ -87,7 +87,7 @@ function AnalysisRow({ a }: { a: Analysis }) {
         </Word>
         <b>{a.pair}</b>
         <span className="is-muted wd-list__tf">{a.timeframe}</span>
-        <span className="is-muted">{a.confidence}%</span>
+        <span className="is-muted wd-list__conf">{a.confidence}%</span>
       </Link>
     </li>
   );

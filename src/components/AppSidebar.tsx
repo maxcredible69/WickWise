@@ -92,6 +92,13 @@ export function AppSidebar() {
     setMenu(false);
   }, [pathname]);
 
+  // A name that is just the email prefix (set at signup) is not a real name: show the email instead.
+  const email = store.user?.email ?? "";
+  const rawName = store.user?.name ?? "";
+  const isRaw = !rawName || rawName === email.split("@")[0];
+  const displayName = isRaw ? email || "Account" : rawName;
+  const displaySub = isRaw ? "" : email;
+
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const account = store.user?.isAdmin ? [...ACCOUNT, { href: "/admin", label: "Admin" }] : ACCOUNT;
 
@@ -129,8 +136,7 @@ export function AppSidebar() {
         <div className="wd-user" ref={menuRef}>
           {menu && (
             <div className="wd-menu" role="menu">
-              <p>{store.user?.email}</p>
-              <button
+                            <button
                 role="menuitem"
                 type="button"
                 onClick={() => {
@@ -143,7 +149,13 @@ export function AppSidebar() {
             </div>
           )}
           <button type="button" className="wd-user__btn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-            {store.user?.name ?? "Account"}
+            <span className="wd-avatar" aria-hidden="true">
+              {(store.user?.name || store.user?.email || "?").charAt(0).toUpperCase()}
+            </span>
+            <span className="wd-user__text">
+              <span className="wd-user__name">{displayName}</span>
+              {displaySub && <span className="wd-user__sub">{displaySub}</span>}
+            </span>
           </button>
         </div>
       </div>
