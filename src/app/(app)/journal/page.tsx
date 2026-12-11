@@ -246,7 +246,8 @@ function Drawer({ entryId, currency, onClose }: { entryId: string; currency: str
         </footer>
       </aside>
     </div>,
-    document.body,
+    // Into the themed shell (not <body>), so the --wd-* variables apply to the drawer.
+    document.querySelector(".ui.wd") ?? document.body,
   );
 }
 
