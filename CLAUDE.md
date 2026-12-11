@@ -8,7 +8,7 @@ Next.js (TypeScript), Supabase (Auth, Postgres, Storage, RLS), Stripe, Anthropic
 ## Rules
 - Anthropic API key only server-side. A server route checks subscription, monthly limit (Pro 100, Ultra 200) and daily fair-use cap (~15) before every analysis.
 - One account = one journal. Stats only from the user's own entries.
-- No free tier, and no "free preview" wording anywhere. Without an active plan the dashboard is locked with a single request to choose a plan. An analysis without a plan plays the loading animation, then shows the paywall ("Choose a subscription to start"); picking a plan reruns the same chart.
+- No free tier, and no "free preview" wording anywhere. Without an active plan the whole app (dashboard, history, journal, calculator, settings) can be browsed; the plan is required only when generating a result. An analysis without a plan plays the loading animation, then shows the paywall ("Choose a subscription to start"); picking a plan reruns the same chart.
 - Always show "Not financial advice."
 - Log AI cost per analysis (tokens in/out) to measure real margins.
 - BUY/SELL: always word + arrow, never colour alone.

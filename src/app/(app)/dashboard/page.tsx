@@ -93,29 +93,7 @@ function AnalysisRow({ a }: { a: Analysis }) {
 
 export default function DashboardPage() {
   const store = useStore();
-  const hasPlan = store.subscription?.status === "active";
   const currency = store.settings.currency;
-
-  if (!hasPlan) {
-    // No free tier: without a plan the dashboard shows one request to choose a plan.
-    return (
-      <div className="ui-dash">
-        <header className="ui-dash__head">
-          <div>
-            <h1 className="headline">Dashboard</h1>
-            <p className="body-sm ww-muted">{today()}</p>
-          </div>
-        </header>
-        <section className="ui-dash__locked">
-          <p className="subtitle">Choose a plan to start using Wickwise.</p>
-          <p className="body ww-muted">Pro and Ultra include chart analysis, the journal with stats and the risk calculator.</p>
-          <Link href="/billing" className="ww-button ww-button--primary ww-button--lg label">
-            Choose a plan
-          </Link>
-        </section>
-      </div>
-    );
-  }
 
   const stats = computeStats(store.journal);
   const trades = [...store.journal].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
