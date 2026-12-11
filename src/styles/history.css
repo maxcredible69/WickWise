@@ -3,12 +3,12 @@
 .wh-panel { padding: 20px 28px 24px; }
 
 .wh-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 16px; }
-.wh-filters input, .wh-filters select { height: 40px; padding: 0 12px; font: inherit; font-size: 15px; color: var(--wd-ink); background: var(--surface); border: 1px solid #7d8aa6; border-radius: 12px; }
+.wh-filters input, .wh-filters select { height: 42px; padding: 0 14px; line-height: 1.2; font: inherit; font-size: 15px; color: var(--wd-ink); background: var(--surface); border: 1px solid #7d8aa6; border-radius: 12px; }
 .wh-filters input { width: 200px; }
 .wh-filters input::placeholder { color: #66738f; }
-.wh-filters select { padding-right: 8px; }
+.wh-filters select { appearance: none; -webkit-appearance: none; padding: 0 36px 0 14px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23414e68' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; }
 .wh-filters :is(input, select):focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 1px; }
-.wh-reset { height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: var(--wd-blue-dark); cursor: pointer; }
+.wh-reset { height: 42px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: var(--wd-blue-dark); cursor: pointer; }
 .wh-reset:hover:not(:disabled) { background: var(--wd-active); }
 .wh-reset:disabled { color: #66738f; cursor: default; }
 .wh-count { margin-left: auto; font-size: 15px; font-weight: 600; color: var(--wd-body); }
@@ -16,7 +16,8 @@
 /* Rows share one grid so the columns line up across day groups */
 .wh-scroll { overflow-x: auto; }
 .wh-inner { min-width: 820px; }
-.wh-cols, .wh-row { display: grid; grid-template-columns: minmax(170px, 1.5fr) 112px 84px 88px 88px 96px 108px 18px; align-items: center; column-gap: 12px; }
+.wh-cols, .wh-row { display: grid; grid-template-columns: minmax(170px, 1.5fr) 112px 84px 88px 88px 104px 108px 18px; align-items: center; column-gap: 12px; }
+.wh-cols > span { white-space: nowrap; }
 .wh-cols { padding: 10px 12px; font-size: 13px; font-weight: 600; color: var(--wd-body); border-bottom: 1px solid var(--wd-hair); }
 .wh-r { text-align: right; }
 .wh-group h2 { margin: 20px 0 4px 12px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--wd-body); }
