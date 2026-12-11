@@ -88,7 +88,7 @@
 .wz-top__tags, .wz-top__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .wz-tag--lg { height: 32px; padding: 0 14px; font-size: 15px; background: rgba(255, 255, 255, 0.85); border: 1px solid #dbe3f4; }
 .wz-tag--strong { color: #0b1630; font-weight: 800; }
-.wz-main2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+.wz-main2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: start; }
 .wz-chartpanel { padding: 16px; }
 .wz-ctx { margin: 0 0 12px; }
 .wz-side { position: sticky; top: 16px; padding: 24px; }
@@ -109,8 +109,7 @@
 }
 @media (max-width: 1100px) {
   .wz-main2, .wz-lower { grid-template-columns: minmax(0, 1fr); }
-  .wz-side { position: static; order: -1; }
-  .wz-chartpanel { order: 0; }
+  .wz-side { position: static; }
   .wz-chart__frame img { max-height: 70vh; }
 }
 @media (max-width: 700px) {
@@ -130,9 +129,9 @@
 /* Equal heights, chart fills its panel, compact warning bar */
 .wz-main2 { align-items: stretch; }
 .wz-chartpanel { display: flex; flex-direction: column; }
-.wz-chart { flex: 1; min-height: 320px; display: flex; }
-.wz-chart__frame { position: relative; flex: 1; border-radius: 14px; background: #eef2fb; overflow: hidden; }
-.wz-chart__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.wz-chart { display: flex; justify-content: center; }
+.wz-chart__frame { position: relative; max-width: 100%; line-height: 0; background: transparent; }
+.wz-chart__frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 220px); object-fit: contain; border-radius: 14px; border: 1px solid #dbe3f4; }
 .wz-lower { align-items: stretch; }
 .wz-side { align-self: start; }
 .wz-warn { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; border-radius: 16px; background: #fff3cf; border: 1px solid #ecd187; color: #4d3800; }
@@ -156,7 +155,5 @@
 .wz-fieldconf b { font-size: 30px; font-weight: 800; }
 .wz-fieldconf small { font-size: 13px; font-weight: 700; }
 @media (max-width: 1100px) {
-  .wz-chart__frame { flex: none; height: auto; background: none; overflow: visible; }
-  .wz-chart { min-height: 0; }
-  .wz-chart__frame img { position: static; height: auto; max-height: 70vh; width: 100%; }
+  .wz-chart__frame img { max-height: 70vh; }
 }

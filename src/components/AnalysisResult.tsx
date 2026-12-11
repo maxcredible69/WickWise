@@ -147,25 +147,6 @@ export function AnalysisResult({ analysis: a }: { analysis: Analysis }) {
       </header>
 
       <div className="wz-main2">
-        <section className="wd-panel wz-chartpanel" aria-label="Chart">
-          {a.context && (
-            <p className="wz-ctx">
-              <span className="wz-tag wz-tag--lg">Context: {a.context}</span>
-            </p>
-          )}
-          {a.imageUrl ? (
-            <ChartWithLevels a={a} levels={hasLevels ? levels : []} show={showLevels} />
-          ) : (
-            <div className="wz-empty">Image not stored for this demo analysis.</div>
-          )}
-          {hasOverlay && (
-            <label className="wz-toggle">
-              <input type="checkbox" checked={showLevels} onChange={(e) => setShowLevels(e.target.checked)} />
-              Show levels on chart (approximate)
-            </label>
-          )}
-        </section>
-
         <aside className="wd-panel wz-side" aria-label="Result">
           <div className={`wz-verdict__field wz-verdict--${a.verdict} ${a.verdict === "none" ? "is-long" : ""}`}>
             <h1 id="verdict-title" className="wz-verdict__word">
@@ -207,6 +188,25 @@ export function AnalysisResult({ analysis: a }: { analysis: Analysis }) {
             )}
           </div>
         </aside>
+
+        <section className="wd-panel wz-chartpanel" aria-label="Chart">
+          {a.context && (
+            <p className="wz-ctx">
+              <span className="wz-tag wz-tag--lg">Context: {a.context}</span>
+            </p>
+          )}
+          {a.imageUrl ? (
+            <ChartWithLevels a={a} levels={hasLevels ? levels : []} show={showLevels} />
+          ) : (
+            <div className="wz-empty">Image not stored for this demo analysis.</div>
+          )}
+          {hasOverlay && (
+            <label className="wz-toggle">
+              <input type="checkbox" checked={showLevels} onChange={(e) => setShowLevels(e.target.checked)} />
+              Show levels on chart (approximate)
+            </label>
+          )}
+        </section>
       </div>
 
       <div className="wz-lower">
