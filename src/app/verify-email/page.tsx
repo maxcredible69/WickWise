@@ -1,49 +1,45 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import { PublicShell } from "@/components/PublicShell";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { MailCheck } from "lucide-react";
+import { AuthLayout } from "@/components/AuthLayout";
 import { useStore } from "@/lib/store";
 
-function Verify() {
+export default function VerifyEmailPage() {
   const store = useStore();
   const router = useRouter();
-  const plan = useSearchParams().get("plan");
   const [resent, setResent] = useState(false);
 
   return (
-    <div className="ww-auth">
-      <h1 className="headline">Check your email</h1>
-      <p className="body ww-muted">
-        We sent a confirmation link to <strong style={{ color: "var(--ink)" }}>{store.user?.email ?? "your inbox"}</strong>. Open it to
-        confirm your account, then choose a plan.
-      </p>
-      <div className="ww-actions-row">
+    <AuthLayout>
+      <div className="ui-auth__head" style={{ alignItems: "center" }}>
+        <span className="ui-dropzone__icon">
+          <MailCheck />
+        </span>
+        <h1>Check your email</h1>
+        <p>
+          We sent a confirmation link to <strong style={{ color: "var(--ui-fg)" }}>{store.user?.email ?? "your inbox"}</strong>.
+        </p>
+      </div>
+      <div className="ui-stack-sm">
         <button
           type="button"
-          className="ww-button ww-button--primary label"
+          className="ui-btn ui-btn--block"
           onClick={() => {
             store.verifyEmail();
-            router.push(`/subscribe${plan ? `?plan=${plan}` : ""}`);
+            router.push("/dashboard");
           }}
         >
           Simulate confirmation
         </button>
-        <button type="button" className="ww-button ww-button--secondary label" onClick={() => setResent(true)} disabled={resent}>
+        <button type="button" className="ui-btn ui-btn--outline ui-btn--block" onClick={() => setResent(true)} disabled={resent}>
           {resent ? "Email sent again" : "Resend email"}
         </button>
       </div>
-      <p className="caption ww-subtle">Demo only. The real link comes from Supabase Auth.</p>
-    </div>
-  );
-}
-
-export default function VerifyEmailPage() {
-  return (
-    <PublicShell minimal>
-      <Suspense>
-        <Verify />
-      </Suspense>
-    </PublicShell>
+      <p className="ui-xs ui-muted" style={{ textAlign: "center" }}>
+        Demo only. The real link comes from Supabase Auth.
+      </p>
+    </AuthLayout>
   );
 }

@@ -10,7 +10,9 @@ import { DAILY_CAP, PLAN_LIMITS } from "./types";
 import { seedAdminUsers, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
 import { generateMockAnalysis } from "./mock-analysis";
 
-const STORAGE_KEY = "wickwise:v1";
+const STORAGE_KEY = "wickwise:v3";
+/** How long the (fake) analysis runs. The analyze page times its step animation against this. */
+export const ANALYSIS_MS = 4200;
 
 interface State {
   user: User | null;
@@ -24,15 +26,16 @@ interface State {
   adminUsers: AdminUserRow[];
 }
 
-function demoState(): State {
+/** Demo starts without a plan: the user can explore everything, the paywall shows on the first analysis. */
+function demoState(withPlan = false): State {
   return {
     user: seedUser(),
     session: false,
     emailVerified: true,
-    subscription: seedSubscription(),
+    subscription: withPlan ? seedSubscription() : null,
     settings: seedSettings(),
-    usage: seedUsage(),
-    analyses: seedAnalyses(),
+    usage: withPlan ? seedUsage() : { month: 0, today: 0 },
+    analyses: withPlan ? seedAnalyses() : [],
     journal: seedJournal(),
     adminUsers: seedAdminUsers(),
   };
@@ -63,7 +66,7 @@ export interface Store extends State {
   updateProfile(patch: Pick<User, "name" | "email">): void;
   deleteAccount(): void;
   toggleSuspend(userId: string): void;
-  resetDemo(): void;
+  resetDemo(withPlan: boolean): void;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -169,8 +172,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       async analyze({ imageUrl, context, looksLikeChart }) {
+        // Without a plan the request still "runs", then the paywall takes over (server returns 402 later).
+        if (!canAnalyze.ok && canAnalyze.reason !== "no_subscription") throw new Error(canAnalyze.reason);
+        await sleep(ANALYSIS_MS);
         if (!canAnalyze.ok) throw new Error(canAnalyze.reason);
-        await sleep(1800);
         if (!looksLikeChart) throw new Error("not_a_chart");
         const mode = s.subscription?.plan === "ultra" ? "deep" : "standard";
         const analysis = generateMockAnalysis({ id: uid("a"), imageUrl, context, mode });
@@ -248,8 +253,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }));
       },
 
-      resetDemo() {
-        setState({ ...demoState(), session: true });
+      resetDemo(withPlan) {
+        setState({ ...demoState(withPlan), session: true });
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

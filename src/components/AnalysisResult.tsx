@@ -2,47 +2,23 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowDown, ArrowUp, BookPlus, Calculator, ChevronRight, CircleAlert, Minus, ScanLine } from "lucide-react";
 import type { Analysis } from "@/lib/types";
 import { formatDate, formatPrice, formatRR, formatTime, riskReward } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { Icon } from "./Icon";
+import { Alert, Badge, Card, CardContent, CardHeader, Progress } from "./ui";
 import { Disclaimer } from "./labels";
 
-function VerdictBlock({ a }: { a: Analysis }) {
-  const word = a.verdict === "buy" ? "BUY" : a.verdict === "sell" ? "SELL" : "NO TRADE";
-  const icon = a.verdict === "buy" ? "up" : a.verdict === "sell" ? "down" : "minus";
-  return (
-    <section className={`ww-verdict ww-verdict--${a.verdict}`} aria-label="Verdict">
-      <h1 className="ww-verdict__call verdict">
-        <Icon name={icon} />
-        <span>{word}</span>
-      </h1>
-      <p className="ww-verdict__meta body-sm">
-        {a.pair} · {a.timeframe} · analyzed {formatDate(a.createdAt)}, {formatTime(a.createdAt)}
-        {a.mode === "deep" ? " · deep analysis" : ""}
-      </p>
-      <div className="ww-confidence body-sm">
-        <span
-          className="ww-confidence__track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={a.confidence}
-          aria-label="Confidence"
-        >
-          <span className="ww-confidence__fill" style={{ display: "block", width: `${a.confidence}%` }} />
-        </span>
-        <span className="ww-num">{a.confidence}% confidence</span>
-      </div>
-    </section>
-  );
-}
+const DOT: Record<string, string> = { tp: "var(--ui-buy)", entry: "var(--ui-info)", sl: "var(--ui-sell)" };
 
-function LevelsBlock({ a }: { a: Analysis }) {
-  if (a.entry === null || a.stopLoss === null) {
-    return <p className="body ww-muted">No levels. The chart does not show a clean setup right now.</p>;
-  }
-  const rows = [
+export function AnalysisResult({ analysis: a }: { analysis: Analysis }) {
+  const store = useStore();
+  const router = useRouter();
+  const hasLevels = a.verdict !== "none" && a.entry !== null && a.stopLoss !== null;
+  const word = a.verdict === "buy" ? "BUY" : a.verdict === "sell" ? "SELL" : "NO TRADE";
+  const VerdictIcon = a.verdict === "buy" ? ArrowUp : a.verdict === "sell" ? ArrowDown : Minus;
+
+  const levels = [
     { kind: "tp", name: "Take profit 2", value: a.tp2 },
     { kind: "tp", name: "Take profit 1", value: a.tp1 },
     { kind: "entry", name: "Entry", value: a.entry },
@@ -50,118 +26,131 @@ function LevelsBlock({ a }: { a: Analysis }) {
   ]
     .filter((r): r is { kind: string; name: string; value: number } => r.value !== null)
     .sort((x, y) => y.value - x.value);
-  const furthest = a.tp2 ?? a.tp1;
-  return (
-    <div>
-      <ol className="ww-levels">
-        {rows.map((r) => (
-          <li key={r.name} className={`ww-levels__row ww-levels__row--${r.kind}`}>
-            <span className="ww-levels__dot" aria-hidden="true" />
-            <span className="ww-levels__name body">{r.name}</span>
-            <span className="ww-levels__value figure-sm ww-num">{formatPrice(a.pair, r.value)}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="ww-levels__rr body-sm ww-num">Risk-reward {formatRR(riskReward(a.entry, a.stopLoss, furthest))}</p>
-    </div>
-  );
-}
-
-export function AnalysisResult({ analysis: a, showImage = true }: { analysis: Analysis; showImage?: boolean }) {
-  const store = useStore();
-  const router = useRouter();
-  const hasLevels = a.verdict !== "none" && a.entry !== null;
 
   function addToJournal() {
-    if (a.journalEntryId) {
-      router.push(`/journal/${a.journalEntryId}`);
-      return;
-    }
+    if (a.journalEntryId) return router.push(`/journal/${a.journalEntryId}`);
     const entry = store.journalFromAnalysis(a.id);
     if (entry) router.push(`/journal/${entry.id}?created=1`);
   }
 
   return (
-    <div className="ww-result-layout">
-      <div className="ww-result-main">
-        <VerdictBlock a={a} />
+    <div className="ui-grid-main">
+      <div className="ui-stack">
+        <Card>
+          <CardContent className="ui-stack">
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+              <Badge variant="outline">{a.pair}</Badge>
+              <Badge variant="outline">{a.timeframe}</Badge>
+              {a.mode === "deep" && <Badge variant="secondary">Deep analysis</Badge>}
+              <span className="ui-xs ui-muted ui-num">
+                {formatDate(a.createdAt)}, {formatTime(a.createdAt)}
+              </span>
+            </div>
+            <h1 className={`ui-verdict ui-verdict--${a.verdict}`}>
+              <VerdictIcon />
+              {word}
+            </h1>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, maxWidth: 360 }}>
+              <Progress value={a.confidence} label="Confidence" small />
+              <span className="ui-num ui-medium" style={{ whiteSpace: "nowrap" }}>
+                {a.confidence}% confidence
+              </span>
+            </div>
+            <div className="ui-actions" style={{ marginTop: 4 }}>
+              {hasLevels && (
+                <button type="button" className="ui-btn" onClick={addToJournal}>
+                  <BookPlus /> {a.journalEntryId ? "Open journal entry" : "Add to journal"}
+                </button>
+              )}
+              {hasLevels && (
+                <Link className="ui-btn ui-btn--outline" href={`/calculator?analysis=${a.id}`}>
+                  <Calculator /> Size this trade
+                </Link>
+              )}
+              <Link className="ui-btn ui-btn--ghost" href="/analyze">
+                <ScanLine /> New analysis
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
 
-        <section className="ww-section">
-          <h2 className="title">Levels</h2>
-          <LevelsBlock a={a} />
-        </section>
+        <div className="ui-grid-2">
+          <Card>
+            <CardHeader title="Levels" description={hasLevels ? `Risk-reward ${formatRR(riskReward(a.entry, a.stopLoss, a.tp2 ?? a.tp1))}` : "No clean setup on this chart."} />
+            <CardContent flush>
+              {hasLevels ? (
+                <ul className="ui-levels">
+                  {levels.map((l) => (
+                    <li key={l.name}>
+                      <span className="ui-levels__dot" style={{ background: DOT[l.kind] }} aria-hidden="true" />
+                      <span className="ui-levels__name">{l.name}</span>
+                      <span className="ui-levels__value">{formatPrice(a.pair, l.value)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="ui-muted" style={{ padding: "0 20px 20px" }}>
+                  Wait for structure to form, then analyze again.
+                </p>
+              )}
+            </CardContent>
+          </Card>
 
-        <section className="ww-section">
-          <h2 className="title">Key zones</h2>
-          <table className="ww-table body-sm">
-            <thead>
-              <tr className="caption">
-                <th>Zone</th>
-                <th>Type</th>
-                <th className="is-num">Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {a.zones.map((z) => (
-                <tr key={z.label}>
-                  <td>{z.label}</td>
-                  <td className="ww-muted">{z.kind === "support" ? "Support" : z.kind === "resistance" ? "Resistance" : "Reference"}</td>
-                  <td className="is-num ww-num">
-                    {z.from === z.to ? formatPrice(a.pair, z.from) : `${formatPrice(a.pair, z.from)} – ${formatPrice(a.pair, z.to)}`}
-                  </td>
-                </tr>
+          <Card>
+            <CardHeader title="Key zones" description="Support, resistance and reference levels." />
+            <CardContent flush>
+              <ul className="ui-levels">
+                {a.zones.map((z) => (
+                  <li key={z.label}>
+                    <span className="ui-levels__name">
+                      {z.label}{" "}
+                      <span className="ui-xs">· {z.kind === "support" ? "Support" : z.kind === "resistance" ? "Resistance" : "Reference"}</span>
+                    </span>
+                    <span className="ui-levels__value">
+                      {z.from === z.to ? formatPrice(a.pair, z.from) : `${formatPrice(a.pair, z.from)} – ${formatPrice(a.pair, z.to)}`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card>
+          <CardHeader title="Reasoning" />
+          <CardContent className="ui-stack">
+            <ul className="ui-reasons">
+              {a.reasons.map((r) => (
+                <li key={r}>
+                  <ChevronRight />
+                  <span>{r}</span>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section className="ww-section">
-          <h2 className="title">Reasoning</h2>
-          <ul className="ww-reasons body">
-            {a.reasons.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="ww-section">
-          <h2 className="title">Invalid if</h2>
-          <p className="body">{a.invalidation}</p>
-        </section>
-
-        <section className="ww-section ww-actions-row">
-          {hasLevels && (
-            <button type="button" className="ww-button ww-button--primary label" onClick={addToJournal}>
-              {a.journalEntryId ? "Open journal entry" : "Add to journal"}
-            </button>
-          )}
-          {hasLevels && (
-            <Link className="ww-button ww-button--secondary label" href={`/calculator?analysis=${a.id}`}>
-              Size this trade
-            </Link>
-          )}
-          <Link className="ww-button ww-button--ghost label" href="/analyze">
-            Analyze another chart
-          </Link>
-        </section>
+            </ul>
+            <Alert variant="warn" title="Invalid if">
+              {a.invalidation}
+            </Alert>
+          </CardContent>
+        </Card>
         <Disclaimer />
       </div>
 
-      {showImage && (
-        <aside className="ww-result-aside">
+      <Card>
+        <CardHeader title="Chart" description={a.context ? `Context: ${a.context}` : undefined} />
+        <CardContent>
           {a.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="ww-chart-img" src={a.imageUrl} alt={`Uploaded chart for ${a.pair}`} />
+            <img className="ui-chart-img" src={a.imageUrl} alt={`Uploaded chart for ${a.pair}`} />
           ) : (
-            <div className="ww-chart-placeholder body-sm ww-subtle">Chart image not stored for this demo analysis.</div>
+            <div className="ui-chart-empty">
+              <span>
+                <CircleAlert style={{ margin: "0 auto 8px" }} />
+                Image not stored for this demo analysis.
+              </span>
+            </div>
           )}
-          {a.context && (
-            <p className="body-sm ww-muted" style={{ marginTop: "var(--space-3)" }}>
-              Context: {a.context}
-            </p>
-          )}
-        </aside>
-      )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

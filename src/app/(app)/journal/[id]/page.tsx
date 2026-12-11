@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { JournalForm } from "@/components/JournalForm";
 import { Dialog } from "@/components/Dialog";
-import { Icon } from "@/components/Icon";
+import { Alert, Card, EmptyState, PageHeader } from "@/components/ui";
 
 function EditEntry() {
   const { id } = useParams<{ id: string }>();
@@ -18,76 +19,73 @@ function EditEntry() {
 
   if (!entry) {
     return (
-      <div className="ww-empty">
-        <p className="body">This trade no longer exists.</p>
-        <Link href="/journal" className="ww-button ww-button--secondary label">
-          Back to journal
-        </Link>
-      </div>
+      <Card>
+        <EmptyState
+          title="Trade not found"
+          description="This trade no longer exists."
+          action={
+            <Link href="/journal" className="ui-btn ui-btn--outline">
+              Back to journal
+            </Link>
+          }
+        />
+      </Card>
     );
   }
 
   return (
     <>
-      <p className="body-sm" style={{ marginBottom: "var(--space-5)" }}>
-        <Link className="ww-link" href="/journal">
-          Journal
-        </Link>
-        <span className="ww-subtle"> / {entry.pair}</span>
-      </p>
-      <div className="ww-pagehead">
-        <div>
-          <h1 className="headline">Edit trade</h1>
-          {entry.analysisId && (
-            <p className="body ww-muted">
+      <PageHeader
+        title={`Edit ${entry.pair} trade`}
+        description={
+          entry.analysisId ? (
+            <>
               Created from an{" "}
-              <Link className="ww-link" href={`/analyze/${entry.analysisId}`}>
+              <Link className="ui-link" href={`/analyze/${entry.analysisId}`}>
                 analysis
               </Link>
               .
-            </p>
-          )}
-        </div>
-        <div className="ww-pagehead__actions">
-          <button type="button" className="ww-button ww-button--secondary label" onClick={() => setConfirm(true)}>
-            Delete trade
+            </>
+          ) : (
+            "Logged by hand."
+          )
+        }
+        actions={
+          <button type="button" className="ui-btn ui-btn--outline" onClick={() => setConfirm(true)}>
+            <Trash2 /> Delete
           </button>
-        </div>
-      </div>
+        }
+      />
       {created && (
-        <p className="ww-notice ww-notice--ok body-sm" role="status">
-          <Icon name="check" /> Added to your journal. Update the result once the trade closes.
-        </p>
+        <Alert variant="success" title="Added to your journal">
+          Update the result once the trade closes.
+        </Alert>
       )}
-      <section className="ww-section">
-        <JournalForm
-          key={entry.id}
-          initial={entry}
-          submitLabel="Save changes"
-          onSubmit={(d) => {
-            store.updateJournalEntry(entry.id, d);
-            router.push("/journal");
-          }}
-          onCancel={() => router.push("/journal")}
-        />
-      </section>
+      <JournalForm
+        key={entry.id}
+        initial={entry}
+        submitLabel="Save changes"
+        onSubmit={(d) => {
+          store.updateJournalEntry(entry.id, d);
+          router.push("/journal");
+        }}
+        onCancel={() => router.push("/journal")}
+      />
       <Dialog open={confirm} onClose={() => setConfirm(false)} title="Delete this trade?">
-        <p className="body ww-muted">
-          The {entry.pair} trade is removed from your journal and your stats. This cannot be undone.
-        </p>
-        <div className="ww-actions-row">
+        <p className="ui-muted">The {entry.pair} trade is removed from your journal and your stats. This cannot be undone.</p>
+        <div className="ui-dialog__footer">
+          <button type="button" className="ui-btn ui-btn--outline" onClick={() => setConfirm(false)}>
+            Cancel
+          </button>
           <button
             type="button"
-            className="ww-button ww-button--primary label"
+            className="ui-btn ui-btn--destructive"
             onClick={() => {
               store.deleteJournalEntry(entry.id);
               router.push("/journal");
             }}
           >
             Delete trade
-          </button>
-          <button type="button" className="ww-button ww-button--ghost label" onClick={() => setConfirm(false)}>
-            Keep it
           </button>
         </div>
       </Dialog>

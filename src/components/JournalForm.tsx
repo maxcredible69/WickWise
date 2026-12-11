@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { Direction, JournalEntry, TradeResult } from "@/lib/types";
 import { formatRR, riskReward } from "@/lib/format";
 import { SelectField, TextAreaField, TextField } from "./Field";
+import { Card, CardContent, CardFooter, CardHeader } from "./ui";
 
 type Draft = Omit<JournalEntry, "id">;
 
@@ -68,36 +69,39 @@ export function JournalForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="ww-stack">
-      <div className="ww-form-grid">
-        <TextField label="Date" type="date" value={v.date} onChange={set("date")} />
-        <TextField label="Pair" placeholder="EURUSD" value={v.pair} onChange={set("pair")} error={errors.pair} />
-        <SelectField label="Direction" value={v.direction} onChange={set("direction")}>
-          <option value="buy">Buy</option>
-          <option value="sell">Sell</option>
-        </SelectField>
-        <TextField label="Entry" numeric value={v.entry} onChange={set("entry")} error={errors.entry} />
-        <TextField label="Stop loss" numeric value={v.stopLoss} onChange={set("stopLoss")} error={errors.stopLoss} />
-        <TextField label="Take profit" numeric value={v.takeProfit} onChange={set("takeProfit")} error={errors.takeProfit} hint={rr ? `Risk-reward ${formatRR(rr)}` : undefined} />
-        <SelectField label="Result" value={v.result} onChange={set("result")}>
-          <option value="open">Open</option>
-          <option value="win">Win</option>
-          <option value="loss">Loss</option>
-          <option value="breakeven">Breakeven</option>
-        </SelectField>
-        <TextField label="PnL" numeric placeholder="-120.50" value={v.pnl} onChange={set("pnl")} error={errors.pnl} hint="In your account currency. Leave empty while open." />
-        <div className="ww-span-all">
-          <TextAreaField wide label="Notes" value={v.notes} onChange={set("notes")} placeholder="What went well, what to change next time" />
-        </div>
-      </div>
-      <div className="ww-actions-row">
-        <button type="submit" className="ww-button ww-button--primary label">
-          {submitLabel}
-        </button>
-        <button type="button" className="ww-button ww-button--ghost label" onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
+    <form onSubmit={submit} noValidate>
+      <Card>
+        <CardHeader title="Trade details" description={rr ? `Planned risk-reward ${formatRR(rr)}` : "Prices at the instrument's own precision."} />
+        <CardContent>
+          <div className="ui-form-grid">
+            <TextField label="Date" type="date" value={v.date} onChange={set("date")} />
+            <TextField label="Pair" placeholder="EURUSD" value={v.pair} onChange={set("pair")} error={errors.pair} />
+            <SelectField label="Direction" value={v.direction} onChange={set("direction")}>
+              <option value="buy">Buy</option>
+              <option value="sell">Sell</option>
+            </SelectField>
+            <TextField label="Entry" numeric value={v.entry} onChange={set("entry")} error={errors.entry} />
+            <TextField label="Stop loss" numeric value={v.stopLoss} onChange={set("stopLoss")} error={errors.stopLoss} />
+            <TextField label="Take profit" numeric value={v.takeProfit} onChange={set("takeProfit")} error={errors.takeProfit} />
+            <SelectField label="Result" value={v.result} onChange={set("result")}>
+              <option value="open">Open</option>
+              <option value="win">Win</option>
+              <option value="loss">Loss</option>
+              <option value="breakeven">Breakeven</option>
+            </SelectField>
+            <TextField label="PnL" numeric placeholder="-120.50" value={v.pnl} onChange={set("pnl")} error={errors.pnl} hint="Account currency. Empty while open." />
+            <TextAreaField className="ui-span-all" label="Notes" value={v.notes} onChange={set("notes")} placeholder="What went well, what to change next time" />
+          </div>
+        </CardContent>
+        <CardFooter>
+          <button type="submit" className="ui-btn">
+            {submitLabel}
+          </button>
+          <button type="button" className="ui-btn ui-btn--ghost" onClick={onCancel}>
+            Cancel
+          </button>
+        </CardFooter>
+      </Card>
     </form>
   );
 }

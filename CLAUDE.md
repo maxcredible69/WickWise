@@ -8,12 +8,23 @@ Next.js (TypeScript), Supabase (Auth, Postgres, Storage, RLS), Stripe, Anthropic
 ## Rules
 - Anthropic API key only server-side. A server route checks subscription, monthly limit (Pro 100, Ultra 200) and daily fair-use cap (~15) before every analysis.
 - One account = one journal. Stats only from the user's own entries.
-- No free tier. Always show "Not financial advice."
+- No free tier, and no "free preview" wording anywhere. Without an active plan the dashboard is locked with a single request to choose a plan. An analysis without a plan plays the loading animation, then shows the paywall ("Choose a subscription to start"); picking a plan reruns the same chart.
+- Always show "Not financial advice."
 - Log AI cost per analysis (tokens in/out) to measure real margins.
-- UI strictly from `design-system/` (read its README.md and tokens.json). Schibsted Grotesk, no mono font.
-- No cards except PricingTier. No eyebrows, gradients, left-border accents.
-- BUY/SELL: always word + arrow, never colour alone. Dark and Light themes both required.
-- Numbers use tabular digits (`ww-num`).
+- BUY/SELL: always word + arrow, never colour alone.
+
+## UI
+- `design-system/` is the source of truth (README.md, tokens.json). Dark and Light themes both required; Schibsted Grotesk, no mono font; accent blue is the only brand colour; wordmark "Wickwise" in Schibsted Grotesk Bold, no logo square.
+- Structure from hairlines (`line`) and spacing. No cards except PricingTier. No eyebrows, gradients, left-border accents, decorative icons.
+- BUY/SELL: always word + arrow. Results: icon + word in buy/sell/muted, no pill backgrounds.
+- Numbers (deliberate exception to "one family", chosen by Mäx): inside the app, `ww-num` / `ui-num` / `is-num` render in SF Pro via the system font stack with tabular digits (`--ui-font-num`). Put the class on the number only, not on captions with words. Landing page keeps Schibsted.
+- Analysis loading state: "result builds up" (`AnalyzingView`). Chart shown unchanged beside the result outline, rows appear with opacity only. Never show invented details (candle counts, detected pair, level lines). The paywall reuses the same outline (`ResultSkeleton`).
+- Done to this standard: landing page, app shell (sidebar, topbar) and `/dashboard` (`ww-` components plus `ui-dash-*` / `ui-equity` styles).
+- Still on the earlier shadcn-like structure (cards, badges, lucide icons) in `src/styles/ui.css` / `src/components/ui.tsx`: the other app pages and the auth pages. Their colours already map to the design tokens (`--ui-*` variables, never redefine token names), but their structure still needs the same rework as the dashboard.
+- Sidebar: no group labels, Admin link only for admins, plan shown once (UsageMeter in the footer). One primary "Analyze chart" button per page.
 
 ## Workflow
 Plan first, small commits, ask before big architecture changes.
+
+## Project memory (Obsidian)
+Vault: `/Users/max/Desktop/obsidian-claude/Claude Code/Wickwise/`. At the start of every session read `Wickwise.md` and `Offene Punkte.md` there. Keep it current while working: decisions go to `Entscheidungen.md`, bugs and lessons to `Erkenntnisse.md`, backlog to `Offene Punkte.md`, and update `Design System.md` / `Regeln.md` / `Architektur.md` when those change. Notes are in German. Repo files (`PRD.md`, this file, `design-system/`) stay the source of truth.

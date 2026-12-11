@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Download, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { downloadCsv, journalToCsv } from "@/lib/journal";
 import { formatDate } from "@/lib/format";
 import { PLAN_LIMITS } from "@/lib/types";
 import { TextField } from "@/components/Field";
-import { UsageMeter } from "@/components/UsageMeter";
 import { Dialog } from "@/components/Dialog";
-import { Icon } from "@/components/Icon";
+import { Alert, Badge, Card, CardContent, CardFooter, CardHeader, PageHeader, Progress } from "@/components/ui";
+
+const EMAIL = /^\S+@\S+\.\S+$/;
 
 export default function ProfilePage() {
   const store = useStore();
@@ -24,16 +26,13 @@ export default function ProfilePage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
 
-  const sub = store.subscription;
+  const sub = store.subscription?.status === "active" ? store.subscription : null;
 
   function saveProfile(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !/^\S+@\S+\.\S+$/.test(email)) {
-      setProfileMsg(null);
-      return;
-    }
+    if (!name.trim() || !EMAIL.test(email)) return;
     store.updateProfile({ name: name.trim(), email });
-    setProfileMsg(email !== store.user?.email ? "Saved. Confirm the new email address from your inbox." : "Saved.");
+    setProfileMsg(email !== store.user?.email ? "Saved. Confirm the new email address from your inbox." : "Profile saved.");
   }
 
   function changePassword(e: FormEvent) {
@@ -49,137 +48,103 @@ export default function ProfilePage() {
 
   return (
     <>
-      <div className="ww-pagehead">
-        <div>
-          <h1 className="headline">Profile</h1>
-          <p className="body ww-muted">Account, subscription and usage.</p>
-        </div>
-      </div>
+      <PageHeader title="Profile" description="Account, subscription and your data." />
 
-      <section className="ww-section">
-        <h2 className="title">Subscription</h2>
-        <div className="ww-grid-2">
-          <div className="ww-stack" style={{ gap: "var(--space-3)" }}>
-            {sub ? (
-              <>
-                <p className="body">
-                  <strong>{PLAN_LIMITS[sub.plan].label}</strong> · <span className="ww-num">${PLAN_LIMITS[sub.plan].price}</span> per month
-                </p>
-                <p className="body-sm ww-muted">
-                  {sub.status === "active" && `Active. Renews ${formatDate(sub.periodEnd)}.`}
-                  {sub.status === "canceled" && `Canceled. Access ends ${formatDate(sub.periodEnd)}.`}
-                  {sub.status === "past_due" && "Payment failed. Update your card in the billing portal."}
-                </p>
-              </>
-            ) : (
-              <p className="body ww-muted">No active plan.</p>
-            )}
-            <div className="ww-actions-row">
-              {sub ? (
-                <button
-                  type="button"
-                  className="ww-button ww-button--secondary label"
-                  onClick={() => alert("Demo: this opens the Stripe customer portal for plan, invoices and cancellation.")}
-                >
-                  Manage billing
-                </button>
-              ) : (
-                <Link href="/subscribe" className="ww-button ww-button--primary label">
-                  Choose a plan
-                </Link>
-              )}
-              {sub?.status === "active" && (
-                <Link href="/subscribe" className="ww-button ww-button--ghost label">
-                  Compare plans
-                </Link>
-              )}
+      <Card>
+        <CardHeader
+          title="Subscription"
+          description={sub ? `Renews ${formatDate(sub.periodEnd)}` : "Chart analysis needs a plan."}
+          action={sub ? <Badge variant="buy">{PLAN_LIMITS[sub.plan].label}</Badge> : <Badge variant="secondary">No plan</Badge>}
+        />
+        <CardContent className="ui-stack-sm">
+          {sub ? (
+            <>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span className="ui-muted">Analyses this month</span>
+                <span className="ui-num ui-medium">
+                  {store.usage.month} of {store.limit}
+                </span>
+              </div>
+              <Progress value={store.usage.month} max={store.limit} label="Analyses used this month" />
+            </>
+          ) : (
+            <p className="ui-muted">Journal and risk calculator work without a plan.</p>
+          )}
+        </CardContent>
+        <CardFooter>
+          <Link href="/billing" className={`ui-btn ${sub ? "ui-btn--outline" : ""}`}>
+            {sub ? "Manage billing" : "See plans"}
+          </Link>
+        </CardFooter>
+      </Card>
+
+      <form onSubmit={saveProfile} noValidate onChange={() => setProfileMsg(null)}>
+        <Card>
+          <CardHeader title="Account" description="Your name and login email." />
+          <CardContent className="ui-stack">
+            {profileMsg && <Alert variant="success" title={profileMsg} />}
+            <div className="ui-form-grid">
+              <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} error={!name.trim() ? "Enter your name." : null} autoComplete="name" />
+              <TextField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={!EMAIL.test(email) ? "Enter a valid email address." : null} autoComplete="email" />
             </div>
-          </div>
-          {sub && <UsageMeter used={store.usage.month} limit={store.limit} resetsAt={sub.periodEnd} />}
-        </div>
-      </section>
-
-      <section className="ww-section">
-        <h2 className="title">Account</h2>
-        <form onSubmit={saveProfile} noValidate className="ww-stack" onChange={() => setProfileMsg(null)}>
-          <div className="ww-form-grid">
-            <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} error={!name.trim() ? "Enter your name." : null} autoComplete="name" />
-            <TextField
-              label="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={!/^\S+@\S+\.\S+$/.test(email) ? "Enter a valid email address." : null}
-              autoComplete="email"
-            />
-          </div>
-          <div className="ww-actions-row" style={{ alignItems: "center" }}>
-            <button type="submit" className="ww-button ww-button--primary label">
+          </CardContent>
+          <CardFooter>
+            <button type="submit" className="ui-btn">
               Save profile
             </button>
-            {profileMsg && (
-              <span className="ww-notice ww-notice--ok body-sm" role="status">
-                <Icon name="check" /> {profileMsg}
-              </span>
-            )}
-          </div>
-        </form>
-      </section>
+          </CardFooter>
+        </Card>
+      </form>
 
-      <section className="ww-section">
-        <h2 className="title">Password</h2>
-        <form onSubmit={changePassword} noValidate className="ww-stack">
-          <div className="ww-form-grid">
-            <TextField
-              label="Current password"
-              type="password"
-              autoComplete="current-password"
-              value={pwd.current}
-              onChange={(e) => setPwd((p) => ({ ...p, current: e.target.value }))}
-              error={pwdErr.current}
-            />
-            <TextField
-              label="New password"
-              type="password"
-              autoComplete="new-password"
-              value={pwd.next}
-              onChange={(e) => setPwd((p) => ({ ...p, next: e.target.value }))}
-              error={pwdErr.next}
-              hint="At least 8 characters."
-            />
-          </div>
-          <div className="ww-actions-row" style={{ alignItems: "center" }}>
-            <button type="submit" className="ww-button ww-button--secondary label">
+      <form onSubmit={changePassword} noValidate>
+        <Card>
+          <CardHeader title="Password" />
+          <CardContent className="ui-stack">
+            {pwdMsg && <Alert variant="success" title="Password changed" />}
+            <div className="ui-form-grid">
+              <TextField
+                label="Current password"
+                type="password"
+                autoComplete="current-password"
+                value={pwd.current}
+                onChange={(e) => setPwd((p) => ({ ...p, current: e.target.value }))}
+                error={pwdErr.current}
+              />
+              <TextField
+                label="New password"
+                type="password"
+                autoComplete="new-password"
+                value={pwd.next}
+                onChange={(e) => setPwd((p) => ({ ...p, next: e.target.value }))}
+                error={pwdErr.next}
+                hint="At least 8 characters."
+              />
+            </div>
+          </CardContent>
+          <CardFooter>
+            <button type="submit" className="ui-btn ui-btn--outline">
               Change password
             </button>
-            {pwdMsg && (
-              <span className="ww-notice ww-notice--ok body-sm" role="status">
-                <Icon name="check" /> Password changed.
-              </span>
-            )}
-          </div>
-        </form>
-      </section>
+          </CardFooter>
+        </Card>
+      </form>
 
-      <section className="ww-section">
-        <h2 className="title">Your data</h2>
-        <p className="body ww-muted" style={{ marginBottom: "var(--space-4)" }}>
-          Your charts and journal belong to you. Export the journal at any time, or delete your account with all data.
-        </p>
-        <div className="ww-actions-row">
+      <Card>
+        <CardHeader title="Your data" description="Charts and journal belong to you. Export any time or delete everything." />
+        <CardFooter>
           <button
             type="button"
-            className="ww-button ww-button--secondary label"
+            className="ui-btn ui-btn--outline"
             disabled={store.journal.length === 0}
             onClick={() => downloadCsv("wickwise-journal.csv", journalToCsv(store.journal))}
           >
-            Export journal as CSV
+            <Download /> Export journal (CSV)
           </button>
-          <button type="button" className="ww-button ww-button--ghost label" onClick={() => setDeleteOpen(true)}>
-            Delete account
+          <button type="button" className="ui-btn ui-btn--destructive" onClick={() => setDeleteOpen(true)}>
+            <Trash2 /> Delete account
           </button>
-        </div>
-      </section>
+        </CardFooter>
+      </Card>
 
       <Dialog
         open={deleteOpen}
@@ -189,24 +154,22 @@ export default function ProfilePage() {
         }}
         title="Delete your account?"
       >
-        <p className="body ww-muted">
-          This removes your account, all analyses, uploaded charts and your journal. Your subscription is canceled. This cannot be undone.
-        </p>
-        <TextField label='Type "delete" to confirm' wide value={confirmText} onChange={(e) => setConfirmText(e.target.value)} autoComplete="off" />
-        <div className="ww-actions-row">
+        <p className="ui-muted">This removes your account, all analyses, uploaded charts and your journal. Your subscription is canceled. This cannot be undone.</p>
+        <TextField label='Type "delete" to confirm' value={confirmText} onChange={(e) => setConfirmText(e.target.value)} autoComplete="off" />
+        <div className="ui-dialog__footer">
+          <button type="button" className="ui-btn ui-btn--outline" onClick={() => setDeleteOpen(false)}>
+            Cancel
+          </button>
           <button
             type="button"
-            className="ww-button ww-button--primary label"
+            className="ui-btn ui-btn--destructive"
             disabled={confirmText.trim().toLowerCase() !== "delete"}
             onClick={() => {
               store.deleteAccount();
               router.push("/");
             }}
           >
-            Delete account and data
-          </button>
-          <button type="button" className="ww-button ww-button--ghost label" onClick={() => setDeleteOpen(false)}>
-            Cancel
+            Delete account
           </button>
         </div>
       </Dialog>

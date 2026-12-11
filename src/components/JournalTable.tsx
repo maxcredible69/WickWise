@@ -5,10 +5,10 @@ import { DirectionLabel, ResultLabel } from "./labels";
 
 export function JournalTable({ entries, currency, compact = false }: { entries: JournalEntry[]; currency: string; compact?: boolean }) {
   return (
-    <div className="ww-table-scroll">
-      <table className="ww-table body-sm">
+    <div className="ui-table-wrap">
+      <table className="ui-table">
         <thead>
-          <tr className="caption">
+          <tr>
             <th>Date</th>
             <th>Pair</th>
             <th>Direction</th>
@@ -18,28 +18,30 @@ export function JournalTable({ entries, currency, compact = false }: { entries: 
             <th>Result</th>
             <th className="is-num">PnL</th>
             <th>
-              <span className="ww-sr-only">Actions</span>
+              <span className="ui-sr">Actions</span>
             </th>
           </tr>
         </thead>
         <tbody>
           {entries.map((e) => (
             <tr key={e.id}>
-              <td className="ww-num">{formatShortDate(e.date)}</td>
-              <td>{e.pair}</td>
+              <td className="ui-num ui-muted">{formatShortDate(e.date)}</td>
+              <td className="ui-medium">{e.pair}</td>
               <td>
                 <DirectionLabel direction={e.direction} />
               </td>
-              {!compact && <td className="is-num ww-num">{formatPrice(e.pair, e.entry)}</td>}
-              {!compact && <td className="is-num ww-num">{formatPrice(e.pair, e.stopLoss)}</td>}
-              {!compact && <td className="is-num ww-num">{formatPrice(e.pair, e.takeProfit)}</td>}
+              {!compact && <td className="is-num">{formatPrice(e.pair, e.entry)}</td>}
+              {!compact && <td className="is-num">{formatPrice(e.pair, e.stopLoss)}</td>}
+              {!compact && <td className="is-num">{formatPrice(e.pair, e.takeProfit)}</td>}
               <td>
                 <ResultLabel result={e.result} />
               </td>
-              <td className="is-num ww-num">{e.pnl === null ? "–" : formatMoney(e.pnl, currency, true)}</td>
+              <td className={`is-num ui-medium ${e.pnl && e.pnl > 0 ? "ui-buy" : e.pnl && e.pnl < 0 ? "ui-sell" : ""}`}>
+                {e.pnl === null ? "–" : formatMoney(e.pnl, currency, true)}
+              </td>
               <td className="is-num">
-                <Link className="ww-link" href={`/journal/${e.id}`}>
-                  Edit<span className="ww-sr-only"> {e.pair} trade</span>
+                <Link className="ui-btn ui-btn--ghost ui-btn--sm" href={`/journal/${e.id}`}>
+                  Edit<span className="ui-sr"> {e.pair} trade</span>
                 </Link>
               </td>
             </tr>

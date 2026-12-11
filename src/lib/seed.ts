@@ -68,6 +68,15 @@ export function seedJournal(): JournalEntry[] {
     { date: daysAgo(9), pair: "USDJPY", direction: "sell", entry: 151.84, stopLoss: 152.21, takeProfit: 151.02, result: "loss", pnl: -250, notes: "Stopped by a spike." },
     { date: daysAgo(12), pair: "MNQ", direction: "buy", entry: 21210, stopLoss: 21180, takeProfit: 21290, result: "win", pnl: 160, notes: "" },
     { date: daysAgo(0), pair: "EURUSD", direction: "sell", entry: 1.0874, stopLoss: 1.0896, takeProfit: 1.083, result: "open", pnl: null, notes: "Waiting for London close." },
+    // Older trades so the equity curve has a longer history (fictional values).
+    { date: daysAgo(18), pair: "ES", direction: "sell", entry: 6012.25, stopLoss: 6020, takeProfit: 5990, result: "loss", pnl: -388, notes: "" },
+    { date: daysAgo(24), pair: "EURUSD", direction: "buy", entry: 1.0792, stopLoss: 1.077, takeProfit: 1.0845, result: "win", pnl: 530, notes: "" },
+    { date: daysAgo(31), pair: "GBPUSD", direction: "buy", entry: 1.2655, stopLoss: 1.2631, takeProfit: 1.2712, result: "win", pnl: 410, notes: "" },
+    { date: daysAgo(39), pair: "NQ", direction: "buy", entry: 20890, stopLoss: 20850, takeProfit: 20990, result: "loss", pnl: -400, notes: "" },
+    { date: daysAgo(46), pair: "USDJPY", direction: "buy", entry: 150.12, stopLoss: 149.8, takeProfit: 150.9, result: "breakeven", pnl: 0, notes: "" },
+    { date: daysAgo(55), pair: "MES", direction: "sell", entry: 5930, stopLoss: 5942, takeProfit: 5900, result: "win", pnl: 150, notes: "" },
+    { date: daysAgo(63), pair: "EURGBP", direction: "sell", entry: 0.8561, stopLoss: 0.8579, takeProfit: 0.8512, result: "loss", pnl: -230, notes: "" },
+    { date: daysAgo(77), pair: "GBPJPY", direction: "sell", entry: 193.4, stopLoss: 193.9, takeProfit: 192.1, result: "win", pnl: 610, notes: "" },
   ];
   return rows.map((r, i) => ({ ...r, id: `j_seed_${i}`, analysisId: null }));
 }

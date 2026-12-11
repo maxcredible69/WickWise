@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useStore } from "@/lib/store";
 import { SelectField, TextField } from "@/components/Field";
-import { Icon } from "@/components/Icon";
+import { Alert, Card, CardContent, CardFooter, CardHeader, PageHeader } from "@/components/ui";
 import type { Currency } from "@/lib/types";
 
 const TIMEZONES = ["UTC", "Europe/Zurich", "Europe/London", "America/New_York", "America/Chicago", "Asia/Tokyo", "Asia/Singapore", "Australia/Sydney"];
@@ -35,44 +35,45 @@ export default function SettingsPage() {
 
   return (
     <>
-      <div className="ww-pagehead">
-        <div>
-          <h1 className="headline">Settings</h1>
-          <p className="body ww-muted">Defaults for the risk calculator and how numbers and times are shown.</p>
-        </div>
-      </div>
-      <section className="ww-section">
-        <form onSubmit={submit} noValidate className="ww-stack" onChange={() => setSaved(false)}>
-          <div className="ww-form-grid">
-            <TextField label="Account size" numeric value={account} onChange={(e) => setAccount(e.target.value)} error={errors.account} />
-            <TextField label="Default risk per trade (%)" numeric value={risk} onChange={(e) => setRisk(e.target.value)} error={errors.risk} />
-            <SelectField label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}>
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
-              <option value="CHF">CHF</option>
-              <option value="GBP">GBP</option>
-            </SelectField>
-            <SelectField label="Time zone" value={tz} onChange={(e) => setTz(e.target.value)}>
-              {zones.map((z) => (
-                <option key={z}>{z}</option>
-              ))}
-            </SelectField>
-            <SelectField label="Language" value="en" disabled hint="More languages later.">
-              <option value="en">English</option>
-            </SelectField>
-          </div>
-          <div className="ww-actions-row" style={{ alignItems: "center" }}>
-            <button type="submit" className="ww-button ww-button--primary label">
+      <PageHeader title="Settings" description="Defaults for the risk calculator and how numbers and times are shown." />
+      {saved && <Alert variant="success" title="Settings saved" />}
+      <form onSubmit={submit} noValidate onChange={() => setSaved(false)} className="ui-stack">
+        <Card>
+          <CardHeader title="Trading defaults" description="Prefilled in the risk calculator." />
+          <CardContent>
+            <div className="ui-form-grid">
+              <TextField label="Account size" numeric value={account} onChange={(e) => setAccount(e.target.value)} error={errors.account} />
+              <TextField label="Default risk per trade (%)" numeric value={risk} onChange={(e) => setRisk(e.target.value)} error={errors.risk} />
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader title="Preferences" />
+          <CardContent>
+            <div className="ui-form-grid">
+              <SelectField label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="CHF">CHF</option>
+                <option value="GBP">GBP</option>
+              </SelectField>
+              <SelectField label="Time zone" value={tz} onChange={(e) => setTz(e.target.value)}>
+                {zones.map((z) => (
+                  <option key={z}>{z}</option>
+                ))}
+              </SelectField>
+              <SelectField label="Language" value="en" disabled hint="More languages later.">
+                <option value="en">English</option>
+              </SelectField>
+            </div>
+          </CardContent>
+          <CardFooter>
+            <button type="submit" className="ui-btn">
               Save settings
             </button>
-            {saved && (
-              <span className="ww-notice ww-notice--ok body-sm" role="status">
-                <Icon name="check" /> Saved.
-              </span>
-            )}
-          </div>
-        </form>
-      </section>
+          </CardFooter>
+        </Card>
+      </form>
     </>
   );
 }

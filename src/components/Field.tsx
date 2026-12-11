@@ -1,27 +1,31 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
-import { Icon } from "./Icon";
 
 interface Common {
   label: string;
   hint?: ReactNode;
   error?: string | null;
   numeric?: boolean;
-  wide?: boolean;
+  /** Extra element right of the label, e.g. "Forgot password?" */
+  labelAside?: ReactNode;
+  className?: string;
 }
 
-function Wrap({ id, label, hint, error, wide, children }: Common & { id: string; children: ReactNode }) {
+function Wrap({ id, label, hint, error, labelAside, className = "", children }: Common & { id: string; children: ReactNode }) {
   return (
-    <div className="ww-field" style={wide ? { maxWidth: "none" } : undefined}>
-      <label className="label" htmlFor={id}>
-        {label}
-      </label>
+    <div className={`ui-field ${className}`}>
+      <div className="ui-label-row">
+        <label className="ui-label" htmlFor={id}>
+          {label}
+        </label>
+        {labelAside}
+      </div>
       {children}
       {error ? (
-        <p className="ww-field__error caption" id={`${id}-msg`}>
-          <Icon name="cross" /> {error}
+        <p className="ui-error" id={`${id}-msg`}>
+          {error}
         </p>
       ) : hint ? (
-        <p className="ww-field__hint caption" id={`${id}-msg`}>
+        <p className="ui-help" id={`${id}-msg`}>
           {hint}
         </p>
       ) : null}
@@ -29,13 +33,13 @@ function Wrap({ id, label, hint, error, wide, children }: Common & { id: string;
   );
 }
 
-export function TextField({ label, hint, error, numeric, wide, className = "", ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({ label, hint, error, numeric, labelAside, className, ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
   return (
-    <Wrap id={id} label={label} hint={hint} error={error} wide={wide}>
+    <Wrap id={id} label={label} hint={hint} error={error} labelAside={labelAside} className={className}>
       <input
         id={id}
-        className={`ww-input ${numeric ? "ww-num" : ""} ${className}`}
+        className={`ui-input ${numeric ? "ui-num" : ""}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? `${id}-msg` : undefined}
         inputMode={numeric ? "decimal" : rest.inputMode}
@@ -45,22 +49,22 @@ export function TextField({ label, hint, error, numeric, wide, className = "", .
   );
 }
 
-export function SelectField({ label, hint, error, wide, children, ...rest }: Common & SelectHTMLAttributes<HTMLSelectElement>) {
+export function SelectField({ label, hint, error, className, children, ...rest }: Common & SelectHTMLAttributes<HTMLSelectElement>) {
   const id = useId();
   return (
-    <Wrap id={id} label={label} hint={hint} error={error} wide={wide}>
-      <select id={id} className="ww-input ww-select" aria-invalid={error ? true : undefined} {...rest}>
+    <Wrap id={id} label={label} hint={hint} error={error} className={className}>
+      <select id={id} className="ui-input ui-select" aria-invalid={error ? true : undefined} {...rest}>
         {children}
       </select>
     </Wrap>
   );
 }
 
-export function TextAreaField({ label, hint, error, wide, ...rest }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function TextAreaField({ label, hint, error, className, ...rest }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const id = useId();
   return (
-    <Wrap id={id} label={label} hint={hint} error={error} wide={wide}>
-      <textarea id={id} className="ww-input ww-textarea" aria-invalid={error ? true : undefined} {...rest} />
+    <Wrap id={id} label={label} hint={hint} error={error} className={className}>
+      <textarea id={id} className="ui-input ui-textarea" aria-invalid={error ? true : undefined} {...rest} />
     </Wrap>
   );
 }

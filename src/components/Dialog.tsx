@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** Native dialog: surface-raised, radius-lg, shadow-pop. Escape and backdrop click close it. */
+/** Native dialog in shadcn style. Escape and backdrop click close it. */
 export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -16,17 +16,15 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   return (
     <dialog
       ref={ref}
-      className="ww-dialog"
+      className="ui-dialog"
       onClose={onClose}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      aria-labelledby="ww-dialog-title"
+      aria-labelledby="ui-dialog-title"
     >
-      <h2 id="ww-dialog-title" className="title">
-        {title}
-      </h2>
-      <div className="ww-dialog__body">{children}</div>
+      <h2 id="ui-dialog-title">{title}</h2>
+      <div className="ui-dialog__body">{children}</div>
     </dialog>
   );
 }

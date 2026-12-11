@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { PublicShell } from "@/components/PublicShell";
+import { Loader2 } from "lucide-react";
+import { AuthLayout } from "@/components/AuthLayout";
 import { TextField } from "@/components/Field";
-import { Icon } from "@/components/Icon";
+import { Alert } from "@/components/ui";
 import { useStore } from "@/lib/store";
 
 export default function ForgotPasswordPage() {
@@ -16,10 +17,7 @@ export default function ForgotPasswordPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setError("Enter a valid email address.");
-      return;
-    }
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Enter a valid email address.");
     setError(null);
     setBusy(true);
     await store.requestPasswordReset(email);
@@ -28,27 +26,29 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <PublicShell minimal>
-      <div className="ww-auth">
-        <h1 className="headline">Reset your password</h1>
-        {sent ? (
-          <p className="ww-notice ww-notice--ok body">
-            <Icon name="check" /> If an account exists for {email}, a reset link is on its way.
-          </p>
-        ) : (
-          <form onSubmit={submit} noValidate>
-            <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
-            <button type="submit" className="ww-button ww-button--primary ww-button--lg ww-button--block label" disabled={busy}>
-              {busy ? "Sending…" : "Send reset link"}
-            </button>
-          </form>
-        )}
-        <p className="body-sm">
-          <Link className="ww-link" href="/login">
-            Back to log in
-          </Link>
-        </p>
+    <AuthLayout>
+      <div className="ui-auth__head">
+        <h1>Reset your password</h1>
+        <p>We&apos;ll email you a link to set a new one.</p>
       </div>
-    </PublicShell>
+      {sent ? (
+        <Alert variant="success" title="Check your inbox">
+          If an account exists for {email}, a reset link is on its way.
+        </Alert>
+      ) : (
+        <form onSubmit={submit} noValidate>
+          <TextField label="Email" type="email" autoComplete="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+          <button type="submit" className="ui-btn ui-btn--block" disabled={busy}>
+            {busy && <Loader2 className="ui-spin" />}
+            Send reset link
+          </button>
+        </form>
+      )}
+      <p className="ui-auth__foot">
+        <Link href="/login" className="ui-link" style={{ color: "var(--ui-fg)" }}>
+          Back to log in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

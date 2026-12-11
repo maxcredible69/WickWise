@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { PublicShell } from "@/components/PublicShell";
+import { Loader2 } from "lucide-react";
+import { AuthLayout } from "@/components/AuthLayout";
 import { TextField } from "@/components/Field";
 import { useStore } from "@/lib/store";
 
@@ -19,7 +20,7 @@ export default function LoginPage() {
     e.preventDefault();
     const next: typeof errors = {};
     if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "Enter a valid email address.";
-    if (password.length < 1) next.password = "Enter your password.";
+    if (!password) next.password = "Enter your password.";
     setErrors(next);
     if (Object.keys(next).length) return;
     setBusy(true);
@@ -28,33 +29,40 @@ export default function LoginPage() {
   }
 
   return (
-    <PublicShell minimal>
-      <div className="ww-auth">
-        <div>
-          <h1 className="headline">Log in</h1>
-          <p className="body ww-muted" style={{ marginTop: "var(--space-2)" }}>
-            Demo mode: any email and password work.
-          </p>
-        </div>
-        <form onSubmit={submit} noValidate>
-          <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} placeholder="name@example.com" />
-          <TextField label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
-          <button type="submit" className="ww-button ww-button--primary ww-button--lg ww-button--block label" disabled={busy}>
-            {busy ? "Logging in…" : "Log in"}
-          </button>
-        </form>
-        <p className="body-sm ww-muted">
-          <Link className="ww-link" href="/forgot-password">
-            Forgot your password?
-          </Link>
-        </p>
-        <p className="body-sm ww-muted">
-          New to Wickwise?{" "}
-          <Link className="ww-link" href="/signup">
-            Create an account
-          </Link>
-        </p>
+    <AuthLayout>
+      <div className="ui-auth__head">
+        <h1>Log in to your account</h1>
+        <p>Enter your email below to log in.</p>
       </div>
-    </PublicShell>
+      <form onSubmit={submit} noValidate>
+        <TextField label="Email" type="email" autoComplete="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+          labelAside={
+            <Link href="/forgot-password" className="ui-sm ui-muted ui-link">
+              Forgot your password?
+            </Link>
+          }
+        />
+        <button type="submit" className="ui-btn ui-btn--block" disabled={busy}>
+          {busy && <Loader2 className="ui-spin" />}
+          Log in
+        </button>
+      </form>
+      <p className="ui-auth__foot">
+        Don&apos;t have an account?{" "}
+        <Link href="/signup" className="ui-link" style={{ color: "var(--ui-fg)" }}>
+          Sign up
+        </Link>
+      </p>
+      <p className="ui-xs ui-muted" style={{ textAlign: "center" }}>
+        Demo mode: any email and password work.
+      </p>
+    </AuthLayout>
   );
 }

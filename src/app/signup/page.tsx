@@ -1,17 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
-import { PublicShell } from "@/components/PublicShell";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { Loader2 } from "lucide-react";
+import { AuthLayout } from "@/components/AuthLayout";
 import { TextField } from "@/components/Field";
 import { useStore } from "@/lib/store";
 
-function SignupForm() {
+export default function SignupPage() {
   const store = useStore();
   const router = useRouter();
-  const params = useSearchParams();
-  const plan = params.get("plan");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,66 +29,47 @@ function SignupForm() {
     if (Object.keys(next).length) return;
     setBusy(true);
     await store.signup(name.trim(), email, password);
-    router.push(`/verify-email${plan ? `?plan=${plan}` : ""}`);
+    router.push("/verify-email");
   }
 
   return (
-    <div className="ww-auth">
-      <div>
-        <h1 className="headline">Create your account</h1>
-        <p className="body ww-muted" style={{ marginTop: "var(--space-2)" }}>
-          You choose a plan after confirming your email.
-        </p>
+    <AuthLayout>
+      <div className="ui-auth__head">
+        <h1>Create an account</h1>
+        <p>Look around for free. Pick a plan when you analyze your first chart.</p>
       </div>
       <form onSubmit={submit} noValidate>
         <TextField label="Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
-        <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} placeholder="name@example.com" />
-        <TextField
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
-          hint="At least 8 characters."
-        />
-        <div className="ww-field" style={{ maxWidth: "none" }}>
-          <label className="body-sm" style={{ display: "flex", gap: "var(--space-2)", alignItems: "flex-start" }}>
-            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} style={{ marginTop: 4 }} />
-            <span>
+        <TextField label="Email" type="email" autoComplete="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+        <TextField label="Password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />
+        <div className="ui-field">
+          <label className="ui-check ui-sm">
+            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+            <span className="ui-muted">
               I accept the{" "}
-              <Link className="ww-link" href="/legal/terms">
+              <Link className="ui-link" href="/legal/terms">
                 terms
               </Link>{" "}
               and have read the{" "}
-              <Link className="ww-link" href="/legal/risk">
+              <Link className="ui-link" href="/legal/risk">
                 risk disclosure
               </Link>
               .
             </span>
           </label>
-          {errors.terms && <p className="ww-field__error caption">{errors.terms}</p>}
+          {errors.terms && <p className="ui-error">{errors.terms}</p>}
         </div>
-        <button type="submit" className="ww-button ww-button--primary ww-button--lg ww-button--block label" disabled={busy}>
-          {busy ? "Creating account…" : "Create account"}
+        <button type="submit" className="ui-btn ui-btn--block" disabled={busy}>
+          {busy && <Loader2 className="ui-spin" />}
+          Create account
         </button>
       </form>
-      <p className="body-sm ww-muted">
+      <p className="ui-auth__foot">
         Already have an account?{" "}
-        <Link className="ww-link" href="/login">
+        <Link href="/login" className="ui-link" style={{ color: "var(--ui-fg)" }}>
           Log in
         </Link>
       </p>
-    </div>
-  );
-}
-
-export default function SignupPage() {
-  return (
-    <PublicShell minimal>
-      <Suspense>
-        <SignupForm />
-      </Suspense>
-    </PublicShell>
+    </AuthLayout>
   );
 }

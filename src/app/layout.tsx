@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "../styles/tokens.css";
 import "../../design-system/components/bundle.css";
 import "../styles/app.css";
+import "../styles/ui.css";
 import { StoreProvider } from "@/lib/store";
 import { themeScript } from "@/components/ThemeToggle";
 
