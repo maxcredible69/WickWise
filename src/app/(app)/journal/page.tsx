@@ -329,7 +329,7 @@ export default function JournalPage() {
                   <div className="wh-inner wj-inner">
                     <div className="wj-cols" role="row">
                       {COLS.map((c) => (
-                        <span key={c.key} className={c.num ? "wh-r" : ""} aria-sort={sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+                        <span key={c.key} className={`${c.num ? "wh-r" : ""} ${c.key === "result" ? "wj-resh" : ""}`} aria-sort={sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
                           <button type="button" className="wj-sort" onClick={() => sortBy(c.key)}>
                             {c.label}
                             <span className="wj-arrow" aria-hidden="true">

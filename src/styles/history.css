@@ -15,15 +15,16 @@
 
 /* Rows share one grid so the columns line up across day groups */
 .wh-scroll { overflow-x: auto; }
-.wh-inner { min-width: 900px; }
-.wh-cols, .wh-row { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 120px) minmax(0, 110px) minmax(0, 120px) minmax(0, 120px) minmax(0, 110px) minmax(0, 130px) 18px; justify-content: start; align-items: center; column-gap: 8px; }
+.wh-inner { min-width: 58rem; }
+.wj-inner { min-width: 62rem; }
+.wh-cols, .wh-row { display: grid; grid-template-columns: minmax(12rem, 2.2fr) minmax(7rem, 1fr) minmax(5.5rem, 1fr) minmax(6rem, 1fr) minmax(6rem, 1fr) minmax(6rem, 1fr) minmax(7rem, 1fr) 1.125rem; align-items: center; column-gap: clamp(1rem, 2vw, 2rem); }
 .wh-cols > span { white-space: nowrap; }
-.wh-cols { padding: 10px 12px; font-size: 13px; font-weight: 600; color: var(--wd-body); border-bottom: 1px solid var(--wd-hair); }
+.wh-cols { padding: 0.625rem 0.75rem; font-size: 13px; font-weight: 600; color: var(--wd-body); border-bottom: 1px solid var(--wd-hair); }
 .wh-r { text-align: right; }
 .wh-group h2 { margin: 20px 0 4px 12px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--wd-body); }
 .wh-group ul { margin: 0; padding: 0; list-style: none; }
 .wh-group li + li { border-top: 1px solid var(--wd-hair); }
-.wh-row { box-sizing: border-box; min-height: 72px; padding: 0 12px; margin: 0 -0px; border-radius: 14px; font-size: 15px; color: var(--wd-ink); transition: background-color 120ms; }
+.wh-row { box-sizing: border-box; min-height: 4.5rem; padding: 0 0.75rem; margin: 0 -0px; border-radius: 14px; font-size: 15px; color: var(--wd-ink); transition: background-color 120ms; }
 .wh-group li + li .wh-row { border-radius: 14px; }
 .wh-row:hover, .wh-row:focus-visible { background: var(--wd-active); }
 .wh-c1 { display: flex; align-items: center; gap: 14px; min-width: 0; }

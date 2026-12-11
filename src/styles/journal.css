@@ -6,8 +6,9 @@
 .wj-stats.wd-stats { border-bottom: 0; padding-bottom: 0; }
 .wh-badge--open { background: var(--wd-active); color: var(--wd-blue-dark); }
 
-.wj-cols, .wj-row { display: grid; grid-template-columns: 100px 84px 100px 96px 96px 96px 124px 72px 108px 18px; justify-content: start; align-items: center; column-gap: 8px; }
-.wj-cols { padding: 6px 12px; border-bottom: 1px solid var(--wd-hair); }
+.wj-cols, .wj-row { display: grid; grid-template-columns: minmax(5rem, 1fr) minmax(4.5rem, 1fr) minmax(6rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(5.5rem, 1fr) minmax(7.5rem, 1.2fr) minmax(4rem, 0.7fr) minmax(6rem, 1fr) 1.125rem; align-items: center; column-gap: clamp(1rem, 2vw, 2rem); }
+.wj-res, .wj-cols > .wj-resh { padding-inline-start: clamp(0.75rem, 1.5vw, 1.5rem); }
+.wj-cols { padding: 0.375rem 0.75rem; border-bottom: 1px solid var(--wd-hair); }
 .wj-cols > span { min-width: 0; }
 .wj-sort { display: inline-flex; align-items: center; gap: 4px; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--wd-body); cursor: pointer; white-space: nowrap; }
 .wj-sort:hover { color: var(--wd-ink); }
@@ -15,7 +16,7 @@
 .wh-r .wj-sort { flex-direction: row-reverse; }
 .wj-list { margin: 0; padding: 0; list-style: none; }
 .wj-list li + li { border-top: 1px solid var(--wd-hair); }
-.wj-row { box-sizing: border-box; width: 100%; min-height: 64px; padding: 0 12px; border: 0; border-radius: 14px; background: none; font: inherit; font-size: 15px; color: var(--wd-ink); text-align: left; cursor: pointer; transition: background-color 120ms; }
+.wj-row { box-sizing: border-box; width: 100%; min-height: 4rem; padding: 0 0.75rem; border: 0; border-radius: 14px; background: none; font: inherit; font-size: 15px; color: var(--wd-ink); text-align: left; cursor: pointer; transition: background-color 120ms; }
 .wj-row:hover, .wj-row:focus-visible { background: var(--wd-active); }
 .wj-row .wj-date { color: var(--wd-body); }
 .wj-pair b { font-weight: 800; }
@@ -57,7 +58,7 @@
 @media (max-width: 800px) {
   .wd-stats.wj-stats { grid-template-columns: 1fr 1fr; row-gap: 20px; }
   .wj-cols { display: none; }
-  .wj-inner { min-width: 0; }
+  .wj-inner, .wh-inner { min-width: 0; }
   .wj-list { display: flex; flex-direction: column; gap: 10px; }
   .wj-list li + li { border-top: 0; }
   .wj-row { grid-template-columns: minmax(0, 1fr) auto 18px; min-height: 0; row-gap: 8px; padding: 14px; border: 1px solid var(--wd-hair); border-radius: 16px; background: var(--surface); }
