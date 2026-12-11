@@ -20,6 +20,8 @@ export interface Subscription {
   status: "active" | "past_due" | "canceled" | "none";
   periodStart: string;
   periodEnd: string;
+  /** Downgrade that takes effect when the current period ends. */
+  pendingPlan?: Plan;
 }
 
 export interface Settings {

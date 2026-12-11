@@ -1,0 +1,66 @@
+/* /billing in the app look. Prefix wb-. Spacing in rem/clamp. */
+.wb { display: flex; flex-direction: column; gap: 1.5rem; }
+.wb-notice { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.75rem 1rem; border-radius: 0.875rem; background: var(--buy-soft); color: var(--buy); font-size: 0.9375rem; font-weight: 700; }
+.wb-notice svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.wb-choose { margin: 0; font-size: 1.0625rem; color: var(--wd-body); }
+
+.wb-pill { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 0.625rem; border-radius: 999px; background: #e8edf7; color: var(--wd-body); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
+.wb-pill--ok { background: var(--buy-soft); color: var(--buy); }
+.wb-pill--warn { background: #fff3cf; color: #4d3800; }
+.wb-pill--rec { background: var(--wd-blue); color: var(--surface); }
+
+.wb-status { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem clamp(1.5rem, 3vw, 2.5rem); padding: 1.5rem 2rem; }
+.wb-status__plan { flex: 1 1 12rem; }
+.wb-status__name { display: flex; align-items: center; gap: 0.5rem; font-size: 1.25rem; }
+.wb-status__name b { font-weight: 800; letter-spacing: -0.02em; }
+.wb-status p { margin: 0.25rem 0 0; font-size: 0.9375rem; color: var(--wd-body); }
+.wb-status__usage { flex: 1 1 14rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.wb-status__usage > div:first-child { display: flex; justify-content: space-between; font-size: 0.9375rem; color: var(--wd-body); }
+.wb-status__usage b { color: var(--wd-ink); font-weight: 700; }
+.wb-bar { height: 0.5rem; border-radius: 999px; background: #dfe7fb; overflow: hidden; }
+.wb-bar span { display: block; height: 100%; border-radius: 999px; background: var(--wd-blue); }
+.wb-low { margin: 0.25rem 0 0 !important; font-size: 0.9375rem; font-weight: 600; color: var(--wd-ink) !important; }
+.wb-low a { color: var(--wd-blue-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 0.1875rem; }
+
+.wb-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); align-items: stretch; }
+.wb-plan { display: flex; flex-direction: column; padding: 1.75rem 2rem; }
+.wb-plan.is-rec { border-color: var(--wd-blue); box-shadow: 0 1.5rem 3.75rem rgba(36, 87, 245, 0.2), 0 0 0 1px var(--wd-blue); }
+.wb-plan__top { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-height: 2rem; }
+.wb-plan__top h2 { margin: 0; font-size: 1.5rem; line-height: 2rem; font-weight: 800; letter-spacing: -0.025em; }
+.wb-plan__top .wb-pill--rec { margin-left: auto; }
+.wb-plan__lead { margin: 0.25rem 0 0; font-size: 1rem; color: var(--wd-body); }
+.wb-price { margin: 1.25rem 0 0; display: flex; align-items: baseline; gap: 0.5rem; }
+.wb-price strong { font-size: 2.5rem; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+.wb-price span { font-size: 1rem; color: var(--wd-body); }
+.wb-per { margin: 0.375rem 0 0; font-size: 0.9375rem; color: var(--wd-body); }
+.wb-plan hr { width: 100%; margin: 1.25rem 0; border: 0; border-top: 1px solid var(--wd-hair); }
+.wb-head { margin: 0 0 0.75rem; font-size: 0.9375rem; font-weight: 700; }
+.wb-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.wb-list li { display: flex; align-items: flex-start; gap: 0.625rem; font-size: 1rem; line-height: 1.5rem; }
+.wb-list svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; fill: none; stroke: var(--wd-blue); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.wb-plan__cta { margin-top: auto; padding-top: 1.5rem; }
+.wb-note { margin: 0.625rem 0 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--wd-body); }
+
+.wb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; height: 3rem; padding: 0 1.5rem; border: 1px solid transparent; border-radius: 0.875rem; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.wb-status .wb-btn { width: auto; }
+.wb-btn--primary { background: #2457f5; color: var(--surface); box-shadow: 0 0.625rem 1.5rem rgba(36, 87, 245, 0.35); }
+.wb-btn--primary:hover:not(:disabled) { background: #1a44cc; }
+.wb-btn--secondary { background: var(--surface); color: var(--wd-ink); border-color: #7d8aa6; }
+.wb-btn--secondary:hover:not(:disabled) { background: #f3f6ff; border-color: #55627f; }
+.wb-btn:disabled { cursor: not-allowed; background: #dfe5f2; color: #4d5a75; border-color: #c4cde0; box-shadow: none; }
+.wb-btn:focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 2px; }
+.wb-spin { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: wb-spin 800ms linear infinite; }
+@keyframes wb-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wb-spin { animation-duration: 2.4s; } }
+
+.wb-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 3rem); padding: 0.5rem 0.25rem; }
+.wb-faq h3 { margin: 0 0 0.375rem; font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; }
+.wb-faq p { margin: 0; font-size: 0.9375rem; line-height: 1.5rem; color: var(--wd-body); }
+.wb-fine { margin: 0; font-size: 0.875rem; color: var(--wd-body); }
+
+@media (max-width: 800px) {
+  .wb-plans, .wb-faq { grid-template-columns: minmax(0, 1fr); }
+  .wb-plan { padding: 1.5rem 1.25rem; }
+  .wb-status { padding: 1.25rem; }
+  .wb-status .wb-btn { width: 100%; }
+}

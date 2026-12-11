@@ -56,6 +56,8 @@ export interface Store extends State {
   logout(): void;
   requestPasswordReset(email: string): Promise<void>;
   choosePlan(plan: Plan): Promise<void>;
+  /** Active subscription: upgrade now (prorated, period unchanged) or schedule a downgrade for the period end. */
+  changePlan(plan: Plan): Promise<"upgraded" | "scheduled">;
   cancelSubscription(): void;
   analyze(input: { imageUrl: string; context: string; looksLikeChart: boolean }): Promise<Analysis>;
   addJournalEntry(e: Omit<JournalEntry, "id">): JournalEntry;
@@ -178,6 +180,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             periodEnd: new Date(now.getFullYear(), now.getMonth() + 1, now.getDate()).toISOString(),
           },
         }));
+      },
+
+      async changePlan(plan) {
+        await sleep(700); // Stripe subscription update in the real app
+        const current = s.subscription;
+        if (!current) return "upgraded";
+        const up = PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current.plan].monthly;
+        update((st) =>
+          st.subscription
+            ? { ...st, subscription: up ? { ...st.subscription, plan, pendingPlan: undefined } : { ...st.subscription, pendingPlan: plan === st.subscription.plan ? undefined : plan } }
+            : st,
+        );
+        return up ? "upgraded" : "scheduled";
       },
 
       cancelSubscription() {
