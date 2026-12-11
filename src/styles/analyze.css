@@ -62,7 +62,7 @@
 .wz-verdict--sell { background: var(--sell-soft); color: var(--sell); }
 .wz-verdict__field.is-long { font-size: 54px; }
 .wz-verdict--none { background: #e8edf7; color: #414e68; }
-.wz-conf { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 16px; font-weight: 700; }
+.wz-conf { display: flex; align-items: center; gap: 16px; margin-top: 8px; font-size: 16px; font-weight: 700; }
 .wz-conf > span { white-space: nowrap; }
 .wz-conf__bar { flex: 1; }
 .wz-conf__bar { min-width: 60px; height: 8px; border-radius: 999px; background: #dfe7fb; overflow: hidden; }
@@ -128,7 +128,7 @@
 
 /* Equal heights, chart fills its panel, compact warning bar */
 .wz-main2 { align-items: stretch; }
-.wz-chartpanel { display: flex; flex-direction: column; }
+.wz-chartpanel { display: flex; flex-direction: column; justify-content: center; }
 .wz-chart { display: flex; justify-content: center; }
 .wz-chart__frame { position: relative; max-width: 100%; line-height: 0; background: transparent; }
 .wz-chart__frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 220px); object-fit: contain; border-radius: 14px; border: 1px solid #dbe3f4; }
