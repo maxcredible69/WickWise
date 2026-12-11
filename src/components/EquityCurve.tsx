@@ -147,7 +147,7 @@ export function EquityCurve({ entries, currency, range, onRangeChange }: { entri
                 </text>
               ))}
               <path d={area} fill={BLUE} fillOpacity="0.12" />
-              <path d={path} fill="none" stroke={BLUE} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={path} fill="none" stroke={BLUE} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
               {hp && (
                 <g pointerEvents="none">
                   <line x1={x(hp.date)} x2={x(hp.date)} y1={PAD.top} y2={PAD.top + plotH} stroke="#b9c5e2" strokeWidth="1" />
