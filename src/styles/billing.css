@@ -1,5 +1,5 @@
 /* /billing in the app look. Prefix wb-. Spacing in rem/clamp. */
-.wb { display: flex; flex-direction: column; gap: 1.5rem; }
+.wb { display: flex; flex-direction: column; gap: 1.5rem; padding-bottom: 3rem; }
 .wb-notice { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.75rem 1rem; border-radius: 0.875rem; background: var(--buy-soft); color: var(--buy); font-size: 0.9375rem; font-weight: 700; }
 .wb-notice svg { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .wb-choose { margin: 0; font-size: 1.0625rem; color: var(--wd-body); }
@@ -53,19 +53,20 @@
 @keyframes wb-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .wb-spin { animation-duration: 2.4s; } }
 
-.wb-faq h2 { margin: 0 0 0.25rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; color: var(--wd-body); }
-.wb-qa { border-top: 1px solid var(--wd-hair); }
-.wb-qa:last-child { border-bottom: 1px solid var(--wd-hair); }
+.wb-faq { margin-top: clamp(1rem, 2vw, 1.5rem); }
+.wb-faq h2 { margin: 0 0 0.75rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 700; color: var(--wd-body); }
+.wb-faqcard { padding: 0.75rem 2rem; }
+.wb-qa + .wb-qa { border-top: 1px solid var(--wd-hair); }
 .wb-qa h3 { margin: 0; }
-.wb-qa button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.5rem; padding: 0.75rem 0; border: 0; border-radius: 0.5rem; background: none; font: inherit; font-size: 1.0625rem; font-weight: 700; color: var(--wd-ink); text-align: left; cursor: pointer; }
-.wb-qa button:hover span { text-decoration: underline; text-underline-offset: 0.25rem; }
+.wb-qa button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.5rem; padding: 0.75rem 1rem; margin-inline: -1rem; width: calc(100% + 2rem); border: 0; border-radius: 0.75rem; background: none; font: inherit; font-size: 1.0625rem; font-weight: 700; color: var(--wd-ink); text-align: left; cursor: pointer; }
+.wb-qa button:hover { background: rgba(36, 87, 245, 0.05); }
 .wb-qa button:focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 2px; }
 .wb-qa svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--wd-body); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 220ms ease-out; }
 .wb-qa.is-open svg { transform: rotate(180deg); }
 .wb-qa__body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms ease-out; }
 .wb-qa.is-open .wb-qa__body { grid-template-rows: 1fr; }
 .wb-qa__body > div { overflow: hidden; min-height: 0; }
-.wb-qa__body p { margin: 0; padding: 0 0 1.25rem; max-width: 65ch; font-size: 0.9375rem; line-height: 1.5rem; color: var(--wd-body); opacity: 0; transition: opacity 220ms ease-out; }
+.wb-qa__body p { margin: 0; padding: 0 0 1.25rem; padding-inline-end: 2.5rem; max-width: 65ch; font-size: 0.9375rem; line-height: 1.5rem; color: var(--wd-body); opacity: 0; transition: opacity 220ms ease-out; }
 .wb-qa.is-open .wb-qa__body p { opacity: 1; }
 /* Closed answers stay out of the tab order and the accessibility tree */
 .wb-qa:not(.is-open) .wb-qa__body { visibility: hidden; transition: grid-template-rows 220ms ease-out, visibility 0s linear 220ms; }
@@ -73,6 +74,7 @@
 .wb-fine { margin: 0; font-size: 0.875rem; color: var(--wd-body); }
 
 @media (max-width: 800px) {
+  .wb-faqcard { padding: 0.5rem 1.25rem; }
   .wb-plans { grid-template-columns: minmax(0, 1fr); }
   .wb-plan { padding: 1.5rem 1.25rem; }
   .wb-status { padding: 1.25rem; }

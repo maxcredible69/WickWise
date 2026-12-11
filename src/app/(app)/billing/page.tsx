@@ -202,9 +202,11 @@ export default function BillingPage() {
 
       <section className="wb-faq" aria-labelledby="wb-faq-title">
         <h2 id="wb-faq-title">Questions</h2>
-        {faq.map((f) => (
-          <FaqItem key={f.q} q={f.q} a={f.a} />
-        ))}
+        <div className="wd-panel wb-faqcard">
+          {faq.map((f) => (
+            <FaqItem key={f.q} q={f.q} a={f.a} />
+          ))}
+        </div>
       </section>
 
       <p className="wb-fine">
