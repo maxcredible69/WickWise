@@ -11,6 +11,8 @@ import "../styles/analyze.css";
 // Reveal timeline in ms after the answer arrives. Whole sequence stays under 3 s.
 const T = { tags: 0, zones: 250, levels: [500, 650, 800, 950], reasons: [1150, 1300, 1450, 1600, 1750], verdict: 1900, countMs: 700, end: 2700 };
 
+const STATUS = ["Reading your chart", "Finding key zones", "Setting levels", "Writing the reasons"];
+
 const PENDING: Analysis = {
   id: "pending", createdAt: new Date().toISOString(), imageUrl: null, context: "", pair: "", timeframe: "", verdict: "none", confidence: 0,
   entry: null, stopLoss: null, tp1: null, tp2: null, zones: [], reasons: [], invalidation: "", mode: "standard", journalEntryId: null,
@@ -63,7 +65,7 @@ function spreadLabels(ys: number[], height: number): number[] {
   return out;
 }
 
-function ChartWithLevels({ a, levels, show }: { a: Analysis; levels: Array<{ key: "tp2" | "tp1" | "entry" | "stopLoss"; kind: string; short: string; value: number }>; show: boolean }) {
+function ChartWithLevels({ a, levels, show, scanning = false }: { a: Analysis; levels: Array<{ key: "tp2" | "tp1" | "entry" | "stopLoss"; kind: string; short: string; value: number }>; show: boolean; scanning?: boolean }) {
   const imgRef = useRef<HTMLImageElement>(null);
   // Rendered picture inside the box (object-fit: contain leaves bars): offset and size in px.
   const [box, setBox] = useState({ left: 0, top: 0, w: 0, h: 0 });
@@ -99,6 +101,7 @@ function ChartWithLevels({ a, levels, show }: { a: Analysis; levels: Array<{ key
       <div className="wz-chart__frame">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img ref={imgRef} src={a.imageUrl!} alt={`Uploaded chart for ${a.pair}`} />
+        {scanning && <div className="wz-scan" aria-hidden="true" />}
         {box.h > 0 &&
           shown.map((l, i) => (
             <div key={l.key} aria-hidden="true">
@@ -123,6 +126,12 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
   const router = useRouter();
   const [showLevels, setShowLevels] = useState(false);
   const pending = analysis === null;
+  const [msg, setMsg] = useState(0);
+  useEffect(() => {
+    if (!pending) return;
+    const id = window.setInterval(() => setMsg((m) => (m + 1) % STATUS.length), 1400);
+    return () => window.clearInterval(id);
+  }, [pending]);
   const a = analysis ?? { ...PENDING, imageUrl: imageUrl ?? null };
 
   // Elapsed ms since the answer arrived. Infinity = everything visible.
@@ -219,24 +228,32 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
 
       <div className="wz-main2">
         <aside className="wd-panel wz-side" aria-label="Result" aria-busy={pending}>
-          {pending ? (
-            <div className="wz-verdict__field wz-verdict--none wz-reading">Reading your chart…</div>
-          ) : (
-            <div className={`wz-verdict__field wz-verdict--${a.verdict} ${a.verdict === "none" ? "is-long" : ""} wz-rv wz-rv--scale ${on(T.verdict)}`}>
-              <h1 id="verdict-title" className="wz-verdict__word">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={icon} />
-                </svg>
-                {word}
-              </h1>
-              <span className="wz-fieldconf" aria-hidden="true">
-                <b>{conf}%</b>
-                <small>confidence</small>
+          <div className="wz-vwrap">
+            {!pending && (
+              <div className={`wz-verdict__field wz-verdict--${a.verdict} ${a.verdict === "none" ? "is-long" : ""} wz-rv wz-rv--scale ${on(T.verdict)}`}>
+                <h1 id="verdict-title" className="wz-verdict__word">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={icon} />
+                  </svg>
+                  {word}
+                </h1>
+                <span className="wz-fieldconf" aria-hidden="true">
+                  <b>{conf}%</b>
+                  <small>confidence</small>
+                </span>
+              </div>
+            )}
+            <div className={`wz-verdict__field wz-verdict--none wz-reading ${pending ? "" : "wz-reading--over"} ${!pending && elapsed >= T.verdict ? "is-out" : ""}`} aria-live="polite">
+              <span>{pending ? STATUS[msg] : STATUS[STATUS.length - 1]}</span>
+              <span className="wz-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
               </span>
             </div>
-          )}
+          </div>
           <div className={`wz-conf wz-rv ${pending ? "" : on(T.verdict)}`} style={pending ? { opacity: 0.35 } : undefined}>
-            <span>{done || elapsed === Infinity ? a.confidence : conf}% confidence</span>
+            <span>{pending || elapsed < T.verdict ? "Confidence" : `${done || elapsed === Infinity ? a.confidence : conf}% confidence`}</span>
             <div className="wz-conf__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={conf} aria-label="Confidence">
               <span style={{ width: `${conf}%` }} />
             </div>
@@ -251,7 +268,7 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
               <>
                 <ul className="wz-rows">
                   {levels.map((l, i) => (
-                    <li key={l.name} className={`wz-rv ${on(T.levels[Math.min(i, 3)])}`}>
+                    <li key={l.name} className={`wz-sk ${on(T.levels[Math.min(i, 3)])}`}>
                       <span className="wz-dot" style={{ background: COLOR[l.kind] }} aria-hidden="true" />
                       <span className="wz-name">{l.name}</span>
                       <span className="wz-val">{formatPrice(a.pair, l.value)}</span>
@@ -273,7 +290,7 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
             </p>
           )}
           {a.imageUrl ? (
-            <ChartWithLevels a={a} levels={hasLevels ? levels : []} show={showLevels && done} />
+            <ChartWithLevels a={a} levels={hasLevels ? levels : []} show={showLevels && done} scanning={pending} />
           ) : (
             <div className="wz-empty">Image not stored for this demo analysis.</div>
           )}
@@ -294,7 +311,7 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
           ) : (
             <ul className="wz-reasons">
               {a.reasons.map((r, i) => (
-                <li key={r} className={`wz-rv ${on(T.reasons[Math.min(i, T.reasons.length - 1)])}`}>
+                <li key={r} className={`wz-sk ${on(T.reasons[Math.min(i, T.reasons.length - 1)])}`}>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
@@ -310,9 +327,9 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
           {pending ? (
             <Skel n={3} />
           ) : (
-            <ul className={`wz-rows wz-rv ${on(T.zones)}`}>
+            <ul className="wz-rows">
               {a.zones.map((z) => (
-                <li key={z.label}>
+                <li key={z.label} className={`wz-sk ${on(T.zones)}`}>
                   <span className="wz-name">{z.label}</span>
                   <span className="wz-tag">{KIND[z.kind]}</span>
                   <span className="wz-range">{z.from === z.to ? formatPrice(a.pair, z.from) : `${formatPrice(a.pair, z.from)} – ${formatPrice(a.pair, z.to)}`}</span>
@@ -323,16 +340,18 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
         </section>
       </div>
 
-      {!pending && (
-        <div className={`wz-warn wz-rv ${on(T.reasons[T.reasons.length - 1] + 150)}`} role="note">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-          </svg>
-          <p>
-            <b>Invalid if</b> {stripInvalidIf(a.invalidation)}
-          </p>
-        </div>
-      )}
+      <div className={`wz-warn wz-sk ${on(T.reasons[T.reasons.length - 1] + 150)}`} role={pending ? undefined : "note"} aria-hidden={pending || undefined}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        </svg>
+        <p>
+          {pending ? "\u00a0" : (
+            <>
+              <b>Invalid if</b> {stripInvalidIf(a.invalidation)}
+            </>
+          )}
+        </p>
+      </div>
     </div>
   );
 }

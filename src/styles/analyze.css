@@ -172,3 +172,32 @@
 .wz-skel li { display: flex; align-items: center; height: 46px; border-top: 1px solid #dbe3f4; }
 .wz-skel li span { height: 10px; border-radius: 999px; background: #e6ecf8; }
 @media (prefers-reduced-motion: reduce) { .wz-rv { transition: none; } }
+
+/* Placeholders that clearly show work in progress */
+.wz-skel li span, .wz-ph, .wz-sk::before { background: linear-gradient(90deg, #e6ecf8 0%, #f4f7fd 50%, #e6ecf8 100%); background-size: 200% 100%; animation: wz-shimmer 1.6s linear infinite; }
+@keyframes wz-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.wz-reading { gap: 10px; }
+.wz-vwrap { position: relative; }
+.wz-reading--over { position: absolute; inset: 0; transition: opacity 320ms ease-out; }
+.wz-reading--over.is-out { opacity: 0; pointer-events: none; }
+.wz-dots { display: inline-flex; gap: 5px; }
+.wz-dots i { width: 7px; height: 7px; border-radius: 50%; background: #2457f5; opacity: 0.25; animation: wz-dot 1.2s ease-in-out infinite; }
+.wz-dots i:nth-child(2) { animation-delay: 0.15s; }
+.wz-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes wz-dot { 0%, 80%, 100% { opacity: 0.25; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+.wz-scan { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; pointer-events: none; }
+.wz-scan::after { content: ""; position: absolute; left: 0; right: 0; height: 64px; top: -64px; background: linear-gradient(180deg, rgba(36, 87, 245, 0), rgba(36, 87, 245, 0.22), rgba(36, 87, 245, 0)); border-bottom: 2px solid rgba(36, 87, 245, 0.55); animation: wz-scan 2s ease-in-out infinite; }
+@keyframes wz-scan { from { top: -64px; } to { top: 100%; } }
+
+/* List rows: a placeholder bar sits under each row and crossfades into the content */
+.wz-sk { position: relative; }
+.wz-sk > * { opacity: 0; transform: translateY(4px); transition: opacity 280ms ease-out, transform 280ms ease-out; }
+.wz-sk.is-on > * { opacity: 1; transform: none; }
+.wz-sk::before { content: ""; position: absolute; left: 0; top: 50%; width: 55%; height: 10px; margin-top: -5px; border-radius: 999px; transition: opacity 280ms ease-out; }
+.wz-sk.is-on::before { opacity: 0; animation: none; }
+.wz-warn.wz-sk:not(.is-on) { background: #eef2fb; border-color: transparent; }
+.wz-warn.wz-sk::before { left: 20px; width: 40%; }
+@media (prefers-reduced-motion: reduce) {
+  .wz-skel li span, .wz-ph, .wz-sk::before, .wz-dots i, .wz-scan::after { animation: none; }
+  .wz-scan { display: none; }
+}
