@@ -1,12 +1,9 @@
 import { decimalsFor } from "./instruments";
 
-/** Price at the instrument's own precision, thin space as thousands separator. */
+/** Price at the instrument's fixed precision (forex 5, JPY 3, futures 2), no thousands separator. */
 export function formatPrice(symbol: string, value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "–";
-  const d = decimalsFor(symbol, value);
-  const [int, frac] = value.toFixed(d).split(".");
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return frac ? `${grouped}.${frac}` : grouped;
+  return value.toFixed(decimalsFor(symbol, value));
 }
 
 const SYMBOLS: Record<string, string> = { USD: "$", EUR: "€", CHF: "CHF ", GBP: "£" };

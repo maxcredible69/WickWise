@@ -24,7 +24,7 @@ export const INSTRUMENTS: Instrument[] = [
   { symbol: "NQ", kind: "futures", name: "E-mini Nasdaq-100", decimals: 2, step: 0.25, tickValue: 5 },
   { symbol: "MNQ", kind: "futures", name: "Micro E-mini Nasdaq-100", decimals: 2, step: 0.25, tickValue: 0.5 },
   { symbol: "CL", kind: "futures", name: "Crude oil", decimals: 2, step: 0.01, tickValue: 10 },
-  { symbol: "GC", kind: "futures", name: "Gold", decimals: 1, step: 0.1, tickValue: 10 },
+  { symbol: "GC", kind: "futures", name: "Gold", decimals: 2, step: 0.1, tickValue: 10 },
 ];
 
 export function findInstrument(symbol: string): Instrument | undefined {

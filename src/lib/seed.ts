@@ -44,6 +44,13 @@ export const seedSettings = (): Settings => ({
 
 export const seedUsage = (): Usage => ({ month: 37, today: 3 });
 
+/** Demo timestamps must never lie in the future: if a time is later than now, move it to a few hours ago today. */
+export function notInFuture(iso: string, slot = 0): string {
+  const now = Date.now();
+  if (new Date(iso).getTime() <= now - 60_000) return iso;
+  return new Date(now - (slot + 1) * 55 * 60_000).toISOString();
+}
+
 export function seedAnalyses(): Analysis[] {
   const specs: Array<[string, "buy" | "sell" | "none", number, string]> = [
     ["EURUSD", "buy", 0, "Intraday, London session"],
@@ -54,7 +61,7 @@ export function seedAnalyses(): Analysis[] {
     ["GBPUSD", "buy", 5, "Day trading"],
   ];
   return specs.map(([pair, verdict, ago, context], i) =>
-    generateMockAnalysis({ id: `a_seed_${i}`, imageUrl: null, context, mode: "standard", pair, verdict, createdAt: daysAgo(ago, 15 - i) }),
+    generateMockAnalysis({ id: `a_seed_${i}`, imageUrl: null, context, mode: "standard", pair, verdict, createdAt: notInFuture(daysAgo(ago, 15 - i), i) }),
   );
 }
 

@@ -7,7 +7,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { AdminUserRow, Analysis, JournalEntry, Plan, Settings, Subscription, Usage, User } from "./types";
 import { DAILY_CAP, PLAN_LIMITS } from "./types";
-import { seedAdminUsers, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
+import { notInFuture, seedAdminUsers, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
 import { generateMockAnalysis } from "./mock-analysis";
 
 const STORAGE_KEY = "wickwise:v3";
@@ -92,6 +92,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
+    // Old demo data may contain times later than now: move them into the past.
+    if (loaded) loaded = { ...loaded, analyses: loaded.analyses.map((a, i) => ({ ...a, createdAt: notInFuture(a.createdAt, i) })) };
     setState(loaded ?? demoState());
   }, []);
 
