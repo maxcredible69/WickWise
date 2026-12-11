@@ -50,71 +50,12 @@ function stripInvalidIf(text: string): string {
 }
 
 
-const LABEL_H = 26;
-
-/** Label positions in px: kept near their line, pushed apart so they never overlap. */
-function spreadLabels(ys: number[], height: number): number[] {
-  const order = ys.map((y, i) => [y, i] as const).sort((a, b) => a[0] - b[0]);
-  const out: number[] = new Array(ys.length);
-  let prev = -Infinity;
-  for (const [y, i] of order) {
-    out[i] = Math.max(y, prev + LABEL_H);
-    prev = out[i];
-  }
-  let limit = height - LABEL_H / 2;
-  for (let k = order.length - 1; k >= 0; k--) {
-    const i = order[k][1];
-    if (out[i] > limit) out[i] = limit;
-    limit = out[i] - LABEL_H;
-  }
-  return out;
-}
-
-function ChartWithLevels({ a, levels, show }: { a: Analysis; levels: Array<{ key: "tp2" | "tp1" | "entry" | "stopLoss"; kind: string; short: string; value: number }>; show: boolean }) {
-  const imgRef = useRef<HTMLImageElement>(null);
-  // Rendered picture inside the box (object-fit: contain leaves bars): offset and size in px.
-  const [box, setBox] = useState({ left: 0, top: 0, w: 0, h: 0 });
-
-  useEffect(() => {
-    const el = imgRef.current;
-    if (!el) return;
-    const measure = () => {
-      const bw = el.clientWidth;
-      const bh = el.clientHeight;
-      if (!el.naturalWidth || !bw || !bh) return;
-      const scale = Math.min(bw / el.naturalWidth, bh / el.naturalHeight);
-      const w = el.naturalWidth * scale;
-      const h = el.naturalHeight * scale;
-      setBox({ left: (bw - w) / 2, top: (bh - h) / 2, w, h });
-    };
-    measure();
-    el.addEventListener("load", measure);
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => {
-      el.removeEventListener("load", measure);
-      ro.disconnect();
-    };
-  }, [a.imageUrl]);
-
-  const shown = show && a.overlay ? levels.filter((l) => a.overlay?.[l.key] !== undefined) : [];
-  const ys = shown.map((l) => (a.overlay![l.key] as number) * box.h);
-  const labelYs = box.h ? spreadLabels(ys, box.h) : ys;
-
+function Chart({ a }: { a: Analysis }) {
   return (
     <div className="wz-chart">
       <div className="wz-chart__frame">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={imgRef} src={a.imageUrl!} alt={`Uploaded chart for ${a.pair}`} />
-        {box.h > 0 &&
-          shown.map((l, i) => (
-            <div key={l.key} aria-hidden="true">
-              <div className="wz-line" style={{ top: box.top + ys[i], left: box.left, width: box.w, color: COLOR[l.kind] }} />
-              <span className="wz-linelabel" style={{ top: box.top + labelYs[i], right: box.left + 8, color: COLOR[l.kind] }}>
-                {l.short} {formatPrice(a.pair, l.value)}
-              </span>
-            </div>
-          ))}
+        <img src={a.imageUrl!} alt={`Uploaded chart for ${a.pair}`} />
       </div>
     </div>
   );
@@ -128,7 +69,6 @@ function ChartWithLevels({ a, levels, show }: { a: Analysis; levels: Array<{ key
 export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed }: { analysis: Analysis | null; imageUrl?: string | null; reveal?: boolean; onRevealed?: () => void }) {
   const store = useStore();
   const router = useRouter();
-  const [showLevels, setShowLevels] = useState(false);
   const pending = analysis === null;
   const [msg, setMsg] = useState(0);
   useEffect(() => {
@@ -216,8 +156,6 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
     const entry = store.journalFromAnalysis(a.id);
     if (entry) router.push(`/journal/${entry.id}?created=1`);
   }
-
-  const hasOverlay = hasLevels && !!a.overlay && !!a.imageUrl && done;
 
   return (
     <div ref={rootRef} className={`wz-page2 ${visible ? "is-go" : ""} ${stage === "instant" ? "is-instant" : ""}`}>
@@ -326,15 +264,9 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
             </p>
           )}
           {a.imageUrl ? (
-            <ChartWithLevels a={a} levels={hasLevels ? levels : []} show={showLevels && done} />
+            <Chart a={a} />
           ) : (
             <div className="wz-empty">Image not stored for this demo analysis.</div>
-          )}
-          {hasOverlay && (
-            <label className="wz-toggle">
-              <input type="checkbox" checked={showLevels} onChange={(e) => setShowLevels(e.target.checked)} />
-              Show levels on chart (approximate)
-            </label>
           )}
         </section>
       </div>
