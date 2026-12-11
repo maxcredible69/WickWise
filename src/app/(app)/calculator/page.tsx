@@ -231,12 +231,15 @@ function Calculator() {
             </div>
           </div>
 
-          <div className="wk-row2 wk-row--end">
-            <Field id={ids.acc} label="Account size">
+          <div className="wk-row2 wk-row--acc">
+            <div className="wk-field">
+              <div className="wk-labelrow">
+                <label htmlFor={ids.acc}>Account size</label>
+              </div>
               <div className="wk-affix" data-pre={SYMBOL[currency] ?? currency}>
                 <input id={ids.acc} className="wk-input wk-input--pre" inputMode="decimal" autoComplete="off" value={group(account)} onChange={(ev) => setAccount(ev.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"))} />
               </div>
-            </Field>
+            </div>
             <div className="wk-field">
               <div className="wk-labelrow">
                 <label htmlFor={ids.risk}>Risk per trade</label>
@@ -269,7 +272,7 @@ function Calculator() {
           <div className="wk-row3">
             <NumInput id={ids.entry} label="Entry" value={entry} onChange={setEntry} placeholder={forex ? "1.08420" : "6042.25"} />
             <NumInput id={ids.stop} label="Stop loss" value={stop} onChange={setStop} error={stopError} />
-            <NumInput id={ids.tp} label="Take profit" value={tp} onChange={setTp} error={tpError} hint="Optional" />
+            <NumInput id={ids.tp} label="Take profit" value={tp} onChange={setTp} error={tpError} placeholder="Optional" />
           </div>
 
           <details className="wk-adv" open={showAdvanced} onToggle={(ev) => setAdvanced((ev.target as HTMLDetailsElement).open)}>

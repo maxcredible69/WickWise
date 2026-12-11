@@ -1,7 +1,7 @@
 /* /calculator in the app look. Prefix wk-. Spacing in rem/clamp. */
 .wk { display: flex; flex-direction: column; gap: 1.5rem; }
 .wk-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.5rem); align-items: start; }
-.wk-inputs { display: flex; flex-direction: column; gap: 1.25rem; }
+.wk-inputs { container-type: inline-size; display: flex; flex-direction: column; gap: 1.25rem; }
 .wk-side { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .wk-fine { margin: 0; padding-inline: 0.5rem; font-size: 0.875rem; color: var(--wd-body); }
 .wk-result { display: flex; flex-direction: column; gap: 1rem; }
@@ -29,8 +29,7 @@
 .wk-seg button.is-sell { background: var(--sell-soft); color: var(--sell); }
 .wk-seg button:focus-visible, .wk-chips button:focus-visible { outline: 3px solid rgba(36, 87, 245, 0.45); outline-offset: 1px; }
 
-.wk-row--end { align-items: end; }
-.wk-labelrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; min-height: 1.5rem; }
+.wk-labelrow { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2rem; }
 .wk-labelrow > label { font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); white-space: nowrap; }
 .wk-chips { display: flex; gap: 0.25rem; }
 .wk-chips button { height: 1.75rem; padding: 0 0.5rem; border: 1px solid var(--wd-hair); border-radius: 999px; background: var(--surface); font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--wd-ink); cursor: pointer; white-space: nowrap; }
@@ -84,3 +83,6 @@
 .wk-list small { display: block; margin-top: 0.125rem; font-size: 0.8125rem; font-weight: 400; color: var(--wd-body); }
 .wk-btn--primary { background: #2457f5; }
 .wk-btn--primary:hover:not(:disabled) { background: #1a44cc; }
+
+/* Narrow input panel: account and risk stack, so the chips never get squeezed */
+@container (max-width: 32rem) { .wk-row--acc { grid-template-columns: minmax(0, 1fr); } }
