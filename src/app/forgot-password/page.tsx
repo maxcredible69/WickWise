@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
-import { AuthLayout } from "@/components/AuthLayout";
-import { TextField } from "@/components/Field";
-import { Alert } from "@/components/ui";
+import { AuthField, AuthLayout } from "@/components/AuthLayout";
 import { useStore } from "@/lib/store";
 
 export default function ForgotPasswordPage() {
@@ -27,27 +24,20 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout>
-      <div className="ui-auth__head">
-        <h1>Reset your password</h1>
-        <p>We&apos;ll email you a link to set a new one.</p>
+      <div className="ww-authpage__head">
+        <h1 className="title">{sent ? "Check your inbox" : "Reset your password"}</h1>
+        <p className="body">{sent ? `If an account exists for ${email}, a reset link is on its way.` : "We email you a link to set a new one."}</p>
       </div>
-      {sent ? (
-        <Alert variant="success" title="Check your inbox">
-          If an account exists for {email}, a reset link is on its way.
-        </Alert>
-      ) : (
+      {!sent && (
         <form onSubmit={submit} noValidate>
-          <TextField label="Email" type="email" autoComplete="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
-          <button type="submit" className="ui-btn ui-btn--block" disabled={busy}>
-            {busy && <Loader2 className="ui-spin" />}
+          <AuthField label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+          <button type="submit" className="ww-button ww-button--primary ww-button--block label" disabled={busy}>
             Send reset link
           </button>
         </form>
       )}
-      <p className="ui-auth__foot">
-        <Link href="/login" className="ui-link" style={{ color: "var(--ui-fg)" }}>
-          Back to log in
-        </Link>
+      <p className="body-sm ww-authpage__foot">
+        <Link href="/login">Back to log in</Link>
       </p>
     </AuthLayout>
   );

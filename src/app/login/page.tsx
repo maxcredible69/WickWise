@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
-import { AuthLayout } from "@/components/AuthLayout";
-import { TextField } from "@/components/Field";
+import { AuthShell, EmailField, GoogleBtn, Or, PasswordField } from "@/components/AuthShell";
 import { useStore } from "@/lib/store";
 
 export default function LoginPage() {
@@ -28,41 +26,43 @@ export default function LoginPage() {
     router.push("/dashboard");
   }
 
+  // Mocked: stands in for Supabase OAuth with Google.
+  async function google() {
+    setBusy(true);
+    await store.login("demo@wickwise.app", "google");
+    router.push("/dashboard");
+  }
+
   return (
-    <AuthLayout>
-      <div className="ui-auth__head">
-        <h1>Log in to your account</h1>
-        <p>Enter your email below to log in.</p>
-      </div>
-      <form onSubmit={submit} noValidate>
-        <TextField label="Email" type="email" autoComplete="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
-        <TextField
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
-          labelAside={
-            <Link href="/forgot-password" className="ui-sm ui-muted ui-link">
-              Forgot your password?
-            </Link>
-          }
-        />
-        <button type="submit" className="ui-btn ui-btn--block" disabled={busy}>
-          {busy && <Loader2 className="ui-spin" />}
-          Log in
-        </button>
-      </form>
-      <p className="ui-auth__foot">
-        Don&apos;t have an account?{" "}
-        <Link href="/signup" className="ui-link" style={{ color: "var(--ui-fg)" }}>
-          Sign up
-        </Link>
-      </p>
-      <p className="ui-xs ui-muted" style={{ textAlign: "center" }}>
-        Demo mode: any email and password work.
-      </p>
-    </AuthLayout>
+    <AuthShell
+      below={
+        <>
+          New to Wickwise? <Link href="/signup">Create an account</Link>
+        </>
+      }
+      panel={
+        <>
+          <div>
+            <h2>Log in</h2>
+            <p className="wa-panel__sub">Welcome back.</p>
+          </div>
+          <form onSubmit={submit} noValidate>
+            <EmailField value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+            <PasswordField
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+              aside={<Link href="/forgot-password">Forgot password?</Link>}
+            />
+            <button type="submit" className="wa-btn wa-btn--primary" disabled={busy}>
+              Log in
+            </button>
+          </form>
+          <Or />
+          <GoogleBtn label="Continue with Google" onClick={google} disabled={busy} />
+        </>
+      }
+    />
   );
 }

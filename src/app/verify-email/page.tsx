@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { MailCheck } from "lucide-react";
 import { AuthLayout } from "@/components/AuthLayout";
 import { useStore } from "@/lib/store";
 
@@ -13,19 +12,16 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthLayout>
-      <div className="ui-auth__head" style={{ alignItems: "center" }}>
-        <span className="ui-dropzone__icon">
-          <MailCheck />
-        </span>
-        <h1>Check your email</h1>
-        <p>
-          We sent a confirmation link to <strong style={{ color: "var(--ui-fg)" }}>{store.user?.email ?? "your inbox"}</strong>.
+      <div className="ww-authpage__head">
+        <h1 className="title">Check your email</h1>
+        <p className="body">
+          We sent a confirmation link to <strong style={{ color: "var(--ink)" }}>{store.user?.email ?? "your inbox"}</strong>.
         </p>
       </div>
-      <div className="ui-stack-sm">
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
         <button
           type="button"
-          className="ui-btn ui-btn--block"
+          className="ww-button ww-button--primary ww-button--block label"
           onClick={() => {
             store.verifyEmail();
             router.push("/dashboard");
@@ -33,13 +29,11 @@ export default function VerifyEmailPage() {
         >
           Simulate confirmation
         </button>
-        <button type="button" className="ui-btn ui-btn--outline ui-btn--block" onClick={() => setResent(true)} disabled={resent}>
+        <button type="button" className="ww-button ww-button--secondary ww-button--block label" onClick={() => setResent(true)} disabled={resent}>
           {resent ? "Email sent again" : "Resend email"}
         </button>
       </div>
-      <p className="ui-xs ui-muted" style={{ textAlign: "center" }}>
-        Demo only. The real link comes from Supabase Auth.
-      </p>
+      <p className="caption ww-muted">Demo only. The real link comes from Supabase Auth.</p>
     </AuthLayout>
   );
 }

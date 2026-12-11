@@ -32,4 +32,4 @@ export function ThemeToggle() {
 }
 
 /** Runs before paint so the stored theme applies without a flash. Dark is the default. */
-export const themeScript = `try{var t=localStorage.getItem("wickwise:theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
+export const themeScript = `try{var t=localStorage.getItem("wickwise:theme");if(!t&&/^\\/(login|signup|forgot-password|verify-email)/.test(location.pathname))t="light";document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;

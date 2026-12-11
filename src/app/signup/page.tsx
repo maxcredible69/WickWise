@@ -3,73 +3,76 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
-import { AuthLayout } from "@/components/AuthLayout";
-import { TextField } from "@/components/Field";
+import { AuthShell, EmailField, GoogleBtn, Or, PasswordField } from "@/components/AuthShell";
 import { useStore } from "@/lib/store";
 
 export default function SignupPage() {
   const store = useStore();
   const router = useRouter();
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [busy, setBusy] = useState(false);
+  const locked = !accepted || busy;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const next: Record<string, string> = {};
-    if (!name.trim()) next.name = "Enter your name.";
+    if (!accepted) return;
+    const next: typeof errors = {};
     if (!/^\S+@\S+\.\S+$/.test(email)) next.email = "Enter a valid email address.";
     if (password.length < 8) next.password = "Use at least 8 characters.";
-    if (!accepted) next.terms = "Accept the terms and the risk disclosure to continue.";
     setErrors(next);
     if (Object.keys(next).length) return;
     setBusy(true);
-    await store.signup(name.trim(), email, password);
+    // The account has no name field; the profile page lets the user set one later.
+    await store.signup(email.split("@")[0], email, password);
     router.push("/verify-email");
   }
 
+  // Mocked: stands in for Supabase OAuth with Google.
+  async function google() {
+    if (!accepted) return;
+    setBusy(true);
+    await store.signup("Demo Trader", "demo@wickwise.app", "google");
+    store.verifyEmail();
+    router.push("/dashboard");
+  }
+
   return (
-    <AuthLayout>
-      <div className="ui-auth__head">
-        <h1>Create an account</h1>
-        <p>Look around for free. Pick a plan when you analyze your first chart.</p>
-      </div>
-      <form onSubmit={submit} noValidate>
-        <TextField label="Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
-        <TextField label="Email" type="email" autoComplete="email" placeholder="m@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
-        <TextField label="Password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />
-        <div className="ui-field">
-          <label className="ui-check ui-sm">
-            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-            <span className="ui-muted">
-              I accept the{" "}
-              <Link className="ui-link" href="/legal/terms">
-                terms
-              </Link>{" "}
-              and have read the{" "}
-              <Link className="ui-link" href="/legal/risk">
-                risk disclosure
-              </Link>
-              .
-            </span>
-          </label>
-          {errors.terms && <p className="ui-error">{errors.terms}</p>}
-        </div>
-        <button type="submit" className="ui-btn ui-btn--block" disabled={busy}>
-          {busy && <Loader2 className="ui-spin" />}
-          Create account
-        </button>
-      </form>
-      <p className="ui-auth__foot">
-        Already have an account?{" "}
-        <Link href="/login" className="ui-link" style={{ color: "var(--ui-fg)" }}>
-          Log in
-        </Link>
-      </p>
-    </AuthLayout>
+    <AuthShell
+      below={
+        <>
+          Already have an account? <Link href="/login">Log in</Link>
+        </>
+      }
+      panel={
+        <>
+          <h2>Create your account</h2>
+          <form onSubmit={submit} noValidate>
+            <EmailField value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+            <PasswordField autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />
+            <div className="wa-check">
+              <label>
+                <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} aria-describedby="wa-terms-note" />
+                <span>
+                  I accept the <Link href="/legal/terms">terms</Link> and have read the <Link href="/legal/risk">risk disclosure</Link>.
+                </span>
+              </label>
+              {!accepted && (
+                <p className="wa-hint" id="wa-terms-note">
+                  Accept the terms to enable sign up with email or Google.
+                </p>
+              )}
+            </div>
+            <button type="submit" className="wa-btn wa-btn--primary" disabled={locked}>
+              Create account
+            </button>
+          </form>
+          <Or />
+          <GoogleBtn label="Continue with Google" onClick={google} disabled={locked} />
+        </>
+      }
+    />
   );
 }
