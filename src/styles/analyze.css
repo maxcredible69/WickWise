@@ -100,9 +100,6 @@
 .wz-invalid-text { margin: 8px 0 0; font-size: 16px; line-height: 24px; color: #414e68; }
 .wz-toggle { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: #414e68; cursor: pointer; }
 .wz-toggle input { width: 18px; height: 18px; accent-color: #2457f5; }
-.wz-chart { display: flex; justify-content: center; }
-.wz-chart__frame { position: relative; max-width: 100%; line-height: 0; }
-.wz-chart__frame img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100vh - 220px); object-fit: contain; border-radius: 14px; border: 1px solid #dbe3f4; }
 .wz-line { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed currentColor; pointer-events: none; }
 .wz-linelabel { position: absolute; right: 8px; transform: translateY(-50%); height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 8px; background: #fff; border: 1.5px solid currentColor; font-size: 13px; line-height: 1; font-weight: 800; white-space: nowrap; pointer-events: none; }
 .wz-empty { display: grid; place-items: center; min-height: 200px; margin-top: 28px; border-radius: 14px; background: #eef2fb; color: #414e68; font-size: 15px; text-align: center; padding: 16px; }
@@ -129,3 +126,37 @@
 .wz-lower__right, .wz-lower { gap: 16px; }
 .wz-page2 { gap: 16px; }
 .wz-main2 { gap: 16px; }
+
+/* Equal heights, chart fills its panel, compact warning bar */
+.wz-main2 { align-items: stretch; }
+.wz-chartpanel { display: flex; flex-direction: column; }
+.wz-chart { flex: 1; min-height: 320px; display: flex; }
+.wz-chart__frame { position: relative; flex: 1; border-radius: 14px; background: #eef2fb; overflow: hidden; }
+.wz-chart__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.wz-lower { align-items: stretch; }
+.wz-side { align-self: start; }
+.wz-warn { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; border-radius: 16px; background: #fff3cf; border: 1px solid #ecd187; color: #4d3800; }
+.wz-warn svg { flex: none; width: 22px; height: 22px; margin-top: 1px; fill: none; stroke: #8a5a00; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wz-warn p { margin: 0; font-size: 16px; line-height: 24px; }
+.wz-warn b { font-weight: 800; margin-right: 4px; }
+
+/* Confidence number beside the verdict word when the side panel is wide enough */
+.wz-side { container-type: inline-size; container-name: wzside; }
+.wz-fieldconf { display: none; }
+.wz-verdict__word { display: inline-flex; align-items: center; gap: 16px; margin: 0; font: inherit; letter-spacing: inherit; }
+@container wzside (min-width: 360px) {
+  .wz-verdict--buy .wz-fieldconf { display: flex; }
+  .wz-verdict--buy ~ .wz-conf > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@container wzside (min-width: 410px) {
+  .wz-verdict--sell .wz-fieldconf { display: flex; }
+  .wz-verdict--sell ~ .wz-conf > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.wz-fieldconf { flex-direction: column; align-items: flex-end; margin-left: auto; line-height: 1.1; letter-spacing: 0; }
+.wz-fieldconf b { font-size: 30px; font-weight: 800; }
+.wz-fieldconf small { font-size: 13px; font-weight: 700; }
+@media (max-width: 1100px) {
+  .wz-chart__frame { flex: none; height: auto; background: none; overflow: visible; }
+  .wz-chart { min-height: 0; }
+  .wz-chart__frame img { position: static; height: auto; max-height: 70vh; width: 100%; }
+}

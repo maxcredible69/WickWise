@@ -45,32 +45,45 @@ function spreadLabels(ys: number[], height: number): number[] {
 
 function ChartWithLevels({ a, levels, show }: { a: Analysis; levels: Array<{ key: "tp2" | "tp1" | "entry" | "stopLoss"; kind: string; short: string; value: number }>; show: boolean }) {
   const imgRef = useRef<HTMLImageElement>(null);
-  const [h, setH] = useState(0);
+  // Rendered picture inside the box (object-fit: contain leaves bars): offset and size in px.
+  const [box, setBox] = useState({ left: 0, top: 0, w: 0, h: 0 });
 
   useEffect(() => {
     const el = imgRef.current;
     if (!el) return;
-    const measure = () => setH(el.clientHeight);
+    const measure = () => {
+      const bw = el.clientWidth;
+      const bh = el.clientHeight;
+      if (!el.naturalWidth || !bw || !bh) return;
+      const scale = Math.min(bw / el.naturalWidth, bh / el.naturalHeight);
+      const w = el.naturalWidth * scale;
+      const h = el.naturalHeight * scale;
+      setBox({ left: (bw - w) / 2, top: (bh - h) / 2, w, h });
+    };
     measure();
+    el.addEventListener("load", measure);
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      el.removeEventListener("load", measure);
+      ro.disconnect();
+    };
   }, [a.imageUrl]);
 
   const shown = show && a.overlay ? levels.filter((l) => a.overlay?.[l.key] !== undefined) : [];
-  const ys = shown.map((l) => (a.overlay![l.key] as number) * h);
-  const labelYs = h ? spreadLabels(ys, h) : ys;
+  const ys = shown.map((l) => (a.overlay![l.key] as number) * box.h);
+  const labelYs = box.h ? spreadLabels(ys, box.h) : ys;
 
   return (
     <div className="wz-chart">
       <div className="wz-chart__frame">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={imgRef} src={a.imageUrl!} alt={`Uploaded chart for ${a.pair}`} onLoad={(e) => setH(e.currentTarget.clientHeight)} />
-        {h > 0 &&
+        <img ref={imgRef} src={a.imageUrl!} alt={`Uploaded chart for ${a.pair}`} />
+        {box.h > 0 &&
           shown.map((l, i) => (
             <div key={l.key} aria-hidden="true">
-              <div className="wz-line" style={{ top: ys[i], color: COLOR[l.kind] }} />
-              <span className="wz-linelabel" style={{ top: labelYs[i], color: COLOR[l.kind] }}>
+              <div className="wz-line" style={{ top: box.top + ys[i], left: box.left, width: box.w, color: COLOR[l.kind] }} />
+              <span className="wz-linelabel" style={{ top: box.top + labelYs[i], right: box.left + 8, color: COLOR[l.kind] }}>
                 {l.short} {formatPrice(a.pair, l.value)}
               </span>
             </div>
@@ -154,12 +167,18 @@ export function AnalysisResult({ analysis: a }: { analysis: Analysis }) {
         </section>
 
         <aside className="wd-panel wz-side" aria-label="Result">
-          <h1 id="verdict-title" className={`wz-verdict__field wz-verdict--${a.verdict} ${a.verdict === "none" ? "is-long" : ""}`} style={{ margin: 0 }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={icon} />
-            </svg>
-            {word}
-          </h1>
+          <div className={`wz-verdict__field wz-verdict--${a.verdict} ${a.verdict === "none" ? "is-long" : ""}`}>
+            <h1 id="verdict-title" className="wz-verdict__word">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={icon} />
+              </svg>
+              {word}
+            </h1>
+            <span className="wz-fieldconf" aria-hidden="true">
+              <b>{a.confidence}%</b>
+              <small>confidence</small>
+            </span>
+          </div>
           <div className="wz-conf">
             <span>{a.confidence}% confidence</span>
             <div className="wz-conf__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.confidence} aria-label="Confidence">
@@ -205,25 +224,27 @@ export function AnalysisResult({ analysis: a }: { analysis: Analysis }) {
           </ul>
         </section>
 
-        <div className="wz-lower__right">
-          <section className="wd-panel" aria-labelledby="invalid-title">
-            <h2 id="invalid-title">Invalid if</h2>
-            <p className="wz-invalid-text">{stripInvalidIf(a.invalidation)}</p>
-          </section>
-          <section className="wd-panel" aria-labelledby="zones-title">
-            <h2 id="zones-title">Key zones</h2>
-            <ul className="wz-rows">
-              {a.zones.map((z) => (
-                <li key={z.label}>
-                  <span className="wz-name">{z.label}</span>
-                  <span className="wz-tag">{KIND[z.kind]}</span>
-                  <span className="wz-range">{z.from === z.to ? formatPrice(a.pair, z.from) : `${formatPrice(a.pair, z.from)} – ${formatPrice(a.pair, z.to)}`}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+        <section className="wd-panel" aria-labelledby="zones-title">
+          <h2 id="zones-title">Key zones</h2>
+          <ul className="wz-rows">
+            {a.zones.map((z) => (
+              <li key={z.label}>
+                <span className="wz-name">{z.label}</span>
+                <span className="wz-tag">{KIND[z.kind]}</span>
+                <span className="wz-range">{z.from === z.to ? formatPrice(a.pair, z.from) : `${formatPrice(a.pair, z.from)} – ${formatPrice(a.pair, z.to)}`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
-        </div>
+      <div className="wz-warn" role="note">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+        </svg>
+        <p>
+          <b>Invalid if</b> {stripInvalidIf(a.invalidation)}
+        </p>
       </div>
     </div>
   );
