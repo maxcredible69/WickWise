@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { useEffect } from "react";
 import { useStore } from "@/lib/store";
 import { AnalysisResult } from "@/components/AnalysisResult";
-import { Card, EmptyState } from "@/components/ui";
 
 export default function AnalysisPage() {
   const { id } = useParams<{ id: string }>();
@@ -18,17 +17,12 @@ export default function AnalysisPage() {
 
   if (!analysis) {
     return (
-      <Card>
-        <EmptyState
-          title="Analysis not found"
-          description="It may have been removed with your account data."
-          action={
-            <Link href="/history" className="ui-btn ui-btn--outline">
-              Back to history
-            </Link>
-          }
-        />
-      </Card>
+      <section className="wd-panel">
+        <h2>Analysis not found</h2>
+        <p className="wd-empty">
+          It may have been removed with your account data. <Link href="/history">Back to history</Link>
+        </p>
+      </section>
     );
   }
 

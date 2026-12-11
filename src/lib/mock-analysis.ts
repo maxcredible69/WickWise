@@ -84,11 +84,18 @@ export function generateMockAnalysis(input: {
   const dir = verdict === "buy" ? 1 : -1;
   const entry = s(base);
   const stopLoss = s(base - dir * unit);
+  const tp1 = s(base + dir * unit * 1.6);
+  const tp2 = s(base + dir * unit * 2.8);
+  // Demo only: positions follow the spacing of the levels. The real API returns positions read from the image.
+  const hi = Math.max(tp2, tp1, entry, stopLoss);
+  const lo = Math.min(tp2, tp1, entry, stopLoss);
+  const at = (p: number) => 0.14 + 0.72 * ((hi - p) / (hi - lo || 1));
   return {
     id: input.id, createdAt: input.createdAt ?? new Date().toISOString(), imageUrl: input.imageUrl,
     context: input.context, pair, timeframe: pick(TIMEFRAMES), verdict,
     confidence: 55 + Math.floor(Math.random() * 30),
-    entry, stopLoss, tp1: s(base + dir * unit * 1.6), tp2: s(base + dir * unit * 2.8),
+    entry, stopLoss, tp1, tp2,
+    overlay: { tp2: at(tp2), tp1: at(tp1), entry: at(entry), stopLoss: at(stopLoss) },
     zones, reasons,
     invalidation: verdict === "buy"
       ? "Invalid if a candle closes below the demand zone before entry triggers."

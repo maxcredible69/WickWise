@@ -55,6 +55,8 @@ export interface Analysis {
   invalidation: string;
   mode: "standard" | "deep";
   journalEntryId: string | null;
+  /** Level positions as fractions (0 top, 1 bottom) of the chart image height. Drawn as lines over the image when present. */
+  overlay?: Partial<Record<"tp2" | "tp1" | "entry" | "stopLoss", number>>;
 }
 
 export interface JournalEntry {

@@ -186,8 +186,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         // Without a plan the request still "runs", then the paywall takes over (server returns 402 later).
         if (!canAnalyze.ok && canAnalyze.reason !== "no_subscription") throw new Error(canAnalyze.reason);
         await sleep(ANALYSIS_MS);
-        if (!canAnalyze.ok) throw new Error(canAnalyze.reason);
+        // A non-chart image is rejected first and never counts against the monthly or daily limit.
         if (!looksLikeChart) throw new Error("not_a_chart");
+        if (!canAnalyze.ok) throw new Error(canAnalyze.reason);
         const mode = s.subscription?.plan === "ultra" ? "deep" : "standard";
         const analysis = generateMockAnalysis({ id: uid("a"), imageUrl, context, mode });
         update((st) => ({

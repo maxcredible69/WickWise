@@ -2,13 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
-import { ImageUp, X } from "lucide-react";
 import { ANALYSIS_MS, useStore, type AnalyzeError } from "@/lib/store";
 import { fileToThumbnail } from "@/lib/mock-analysis";
-import { TextAreaField } from "@/components/Field";
 import { PlanCards } from "@/components/PlanCards";
-import { AnalyzingView, ResultSkeleton } from "@/components/AnalyzingView";
-import { Alert, Card, CardContent, PageHeader } from "@/components/ui";
+import { AnalyzingView } from "@/components/AnalyzingView";
+import "../../../styles/analyze.css";
 import { DAILY_CAP, type Plan } from "@/lib/types";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -17,7 +15,7 @@ const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "file_size" | "read", { title: string; text: string }> = {
   monthly_limit: { title: "Monthly limit reached", text: "You used all analyses for this billing period. Upgrade or wait for the reset." },
   daily_limit: { title: "Daily cap reached", text: `You reached the fair-use cap of ${DAILY_CAP} analyses today. Try again tomorrow.` },
-  not_a_chart: { title: "This is not a chart", text: "Upload a screenshot of a candlestick or line chart." },
+  not_a_chart: { title: "Not a chart", text: "This doesn't look like a chart. Upload a screenshot of a price chart." },
   file_type: { title: "Unsupported file", text: "Upload a PNG, JPG or WebP image." },
   file_size: { title: "File too large", text: "The image is larger than 10 MB. Crop it or export a smaller screenshot." },
   read: { title: "Could not read the image", text: "Try another file." },
@@ -25,22 +23,23 @@ const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "f
 
 type Phase = "idle" | "running" | "paywall";
 
-/** The same result outline as during loading, with the request to choose a plan. Shows no verdict and no values. */
+const UploadIcon = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
+  </svg>
+);
+
+/** Shown instead of a result when there is no plan: the uploaded chart, one request, then the plans. Shows no verdict and no values. */
 function LockedResult({ image }: { image: string }) {
   return (
-    <div className="ui-build">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="ui-build__chart" src={image} alt="Your uploaded chart" />
-      <div className="ui-build__main">
-        <ResultSkeleton shown={5} verdictShown />
-        <div>
-          <h2 className="title">Choose a subscription to start</h2>
-          <p className="body ww-muted" style={{ marginTop: "var(--space-2)" }}>
-            Pick a plan below to get the verdict, levels and reasoning for this chart. It runs right after checkout.
-          </p>
-        </div>
+    <section className="wd-panel wz-locked">
+      <div>
+        <h2>Choose a subscription to start</h2>
+        <p>Pick a plan below to get the verdict, levels and reasoning for this chart. It runs right after checkout.</p>
       </div>
-    </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image} alt="Your uploaded chart" />
+    </section>
   );
 }
 
@@ -125,25 +124,26 @@ export default function AnalyzePage() {
     setError(null);
   }
 
+  const heading =
+    phase === "running"
+      ? { title: "Analyzing your chart", text: "This takes a few seconds." }
+      : phase === "paywall"
+        ? { title: "Your chart is uploaded", text: "Choose a plan to get the result." }
+        : { title: "Analyze chart", text: "Upload a screenshot. Wickwise detects the pair and timeframe on its own." };
+
   return (
-    <div className="ui-stack" style={{ maxWidth: 860, width: "100%", margin: "0 auto", gap: 28 }}>
-      <PageHeader
-        title={phase === "running" ? "Analyzing your chart" : phase === "paywall" ? "Your chart is uploaded" : "Analyze chart"}
-        description={
-          phase === "running"
-            ? "This takes a few seconds."
-            : phase === "paywall"
-              ? "Your upload is ready. Choose a plan to get the result."
-              : "Upload a screenshot. Wickwise detects the pair and timeframe on its own."
-        }
-        actions={
-          phase === "paywall" && (
-            <button type="button" className="ui-btn ui-btn--ghost" onClick={reset}>
-              <X /> Use another chart
-            </button>
-          )
-        }
-      />
+    <div className="wz-stack">
+      <header className="wd-head">
+        <div>
+          <h1>{heading.title}</h1>
+          <p>{heading.text}</p>
+        </div>
+        {phase === "paywall" && (
+          <button type="button" className="wz-btn wz-btn--ghost" onClick={reset}>
+            Use another chart
+          </button>
+        )}
+      </header>
 
       {phase === "running" && preview && <AnalyzingView image={preview} duration={ANALYSIS_MS} />}
 
@@ -151,103 +151,94 @@ export default function AnalyzePage() {
         <>
           <LockedResult image={preview} />
           <PlanCards onChoose={choose} busy={checkout} />
-          <p className="ui-xs ui-muted" style={{ textAlign: "center" }}>
+          <p className="wz-note" style={{ textAlign: "center" }}>
             Billed monthly through Stripe. Cancel any time. Demo mode: no payment is taken.
           </p>
         </>
       )}
 
       {phase === "idle" && (
-        <Card>
-          <CardContent className="ui-stack" >
-            <div
-              className={`ui-dropzone ${drag ? "is-drag" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Upload chart screenshot"
-              onClick={() => inputRef.current?.click()}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), inputRef.current?.click())}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDrag(true);
-              }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={(e: DragEvent) => {
-                e.preventDefault();
-                setDrag(false);
-                accept(e.dataTransfer.files?.[0]);
-              }}
-            >
-              {preview ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={preview} alt="Chart preview" />
-                  <p className="ui-xs ui-muted">{fileName} · click or drop to replace</p>
-                </>
-              ) : (
-                <>
-                  <span className="ui-dropzone__icon">
-                    <ImageUp />
-                  </span>
-                  <p className="ui-medium" style={{ marginTop: 4 }}>
-                    Drop a chart screenshot here
-                  </p>
-                  <p className="ui-muted">or click to browse. Paste works too (Cmd+V).</p>
-                  <p className="ui-xs ui-muted" style={{ marginTop: 8 }}>
-                    PNG, JPG or WebP · up to 10 MB
-                  </p>
-                </>
-              )}
-              <input
-                ref={inputRef}
-                type="file"
-                accept={ACCEPT.join(",")}
-                hidden
-                onChange={(e) => {
-                  accept(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-              />
-            </div>
-
-            <TextAreaField
-              label="Context (optional)"
-              placeholder="e.g. scalping NQ, London session, longs only"
-              value={context}
-              onChange={(e) => setContext(e.target.value)}
-              maxLength={300}
-            />
-
-            {error && (
-              <Alert variant="destructive" title={ERRORS[error].title}>
-                {ERRORS[error].text}
-              </Alert>
+        <section className="wd-panel wz-stack" aria-label="Upload">
+          <div
+            className={`wz-drop ${drag ? "is-drag" : ""}`}
+            role="button"
+            tabIndex={0}
+            aria-label="Upload chart screenshot"
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), inputRef.current?.click())}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDrag(true);
+            }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e: DragEvent) => {
+              e.preventDefault();
+              setDrag(false);
+              accept(e.dataTransfer.files?.[0]);
+            }}
+          >
+            {preview ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={preview} alt="Chart preview" />
+                <p className="wz-drop__small">{fileName} · Click or drop to replace</p>
+              </>
+            ) : (
+              <>
+                <span className="wz-drop__icon">{UploadIcon}</span>
+                <h2>Drop a chart screenshot here</h2>
+                <p>or click to browse. You can also paste with Cmd+V.</p>
+                <p className="wz-drop__small">PNG, JPG or WebP, up to 10 MB</p>
+              </>
             )}
+            <input
+              ref={inputRef}
+              type="file"
+              accept={ACCEPT.join(",")}
+              hidden
+              onChange={(e) => {
+                accept(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </div>
 
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <div className="ui-actions">
-                <button type="button" className="ui-btn ui-btn--lg" disabled={!preview} onClick={run}>
-                  Analyze chart
-                </button>
-                {preview && (
-                  <button type="button" className="ui-btn ui-btn--ghost ui-btn--lg" onClick={reset}>
-                    Remove
-                  </button>
-                )}
-              </div>
-              <p className="ui-xs ui-muted ui-num">
-                {hasPlan ? `${store.usage.month} of ${store.limit} this month · ` : ""}Not financial advice.
-              </p>
+          <div className="wz-field">
+            <label htmlFor="ctx">Context (optional)</label>
+            <textarea id="ctx" placeholder="e.g. scalping NQ, London session, longs only" value={context} onChange={(e) => setContext(e.target.value)} maxLength={300} />
+          </div>
+
+          {error && (
+            <div className="wz-alert" role="alert">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7.5v5M12 16h.01" />
+              </svg>
+              <span>{ERRORS[error].text}</span>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          )}
 
-      {phase === "idle" && (
-        <label className="ui-check ui-xs ui-muted" style={{ alignSelf: "center" }}>
-          <input type="checkbox" checked={simulateNonChart} onChange={(e) => setSimulateNonChart(e.target.checked)} />
-          Demo: treat the next upload as a non-chart image
-        </label>
+          <div className="wz-actions">
+            <div className="wz-actions__left">
+              <button type="button" className="wz-btn wz-btn--primary" disabled={!preview} onClick={run}>
+                {preview ? "Analyze chart" : "Upload a chart first"}
+              </button>
+              {preview && (
+                <button type="button" className="wz-btn wz-btn--ghost" onClick={reset}>
+                  Remove
+                </button>
+              )}
+            </div>
+            <p className="wz-note">{hasPlan ? `${store.usage.month} of ${store.limit} this month · ` : ""}Not financial advice.</p>
+          </div>
+
+          {process.env.NODE_ENV === "development" && (
+            <label className="wz-demo">
+              <input type="checkbox" checked={simulateNonChart} onChange={(e) => setSimulateNonChart(e.target.checked)} />
+              Dev only: treat the next upload as a non-chart image
+            </label>
+          )}
+        </section>
       )}
     </div>
   );
