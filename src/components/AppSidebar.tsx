@@ -136,7 +136,10 @@ export function AppSidebar() {
         <div className="wd-user" ref={menuRef}>
           {menu && (
             <div className="wd-menu" role="menu">
-                            <button
+              <Link role="menuitem" href="/profile" className="wd-menu__item">
+                Profile
+              </Link>
+              <button
                 role="menuitem"
                 type="button"
                 onClick={() => {
@@ -144,13 +147,13 @@ export function AppSidebar() {
                   router.push("/");
                 }}
               >
-                Log out
+                Sign out
               </button>
             </div>
           )}
           <button type="button" className="wd-user__btn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             <span className="wd-avatar" aria-hidden="true">
-              {(store.user?.name || store.user?.email || "?").charAt(0).toUpperCase()}
+              {displayName.charAt(0).toUpperCase()}
             </span>
             <span className="wd-user__text">
               <span className="wd-user__name">{displayName}</span>

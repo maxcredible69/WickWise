@@ -13,6 +13,8 @@ export interface User {
   email: string;
   isAdmin: boolean;
   createdAt: string;
+  /** New address waiting for confirmation from the mail link (Supabase email change flow). */
+  pendingEmail?: string;
 }
 
 export interface Subscription {

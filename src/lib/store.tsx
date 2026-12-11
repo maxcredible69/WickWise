@@ -66,7 +66,9 @@ export interface Store extends State {
   deleteJournalEntry(id: string): void;
   journalFromAnalysis(analysisId: string): JournalEntry | null;
   updateSettings(patch: Partial<Settings>): void;
-  updateProfile(patch: Pick<User, "name" | "email">): void;
+  updateProfile(patch: { name?: string; email?: string }): void;
+  /** Demo: a current password of "wrongpass" is rejected, so the inline error path can be seen. The real app re-authenticates with Supabase. */
+  changePassword(current: string, next: string): Promise<{ ok: true } | { ok: false; error: "wrong_password" }>;
   deleteAccount(): void;
   toggleSuspend(userId: string): void;
   resetDemo(withPlan: boolean): void;
@@ -268,7 +270,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       updateProfile(patch) {
-        update((st) => (st.user ? { ...st, user: { ...st.user, ...patch } } : st));
+        update((st) => {
+          if (!st.user) return st;
+          const user = { ...st.user };
+          if (patch.name !== undefined) user.name = patch.name;
+          // The login email only changes after the confirmation mail: until then the new address is pending.
+          if (patch.email !== undefined) user.pendingEmail = patch.email !== st.user.email ? patch.email : undefined;
+          return { ...st, user };
+        });
+      },
+
+      async changePassword(current) {
+        await sleep(600);
+        return current === "wrongpass" ? { ok: false, error: "wrong_password" } : { ok: true };
       },
 
       deleteAccount() {

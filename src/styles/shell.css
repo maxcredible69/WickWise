@@ -81,8 +81,8 @@ html[data-theme="dark"] .ui.wd {
 .wd-user__sub { font-size: 13px; font-weight: 500; color: var(--wd-body); }
 .wd-menu { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); padding: 8px; background: var(--wd-glass-solid); border: 1px solid var(--wd-hair); border-radius: 16px; box-shadow: var(--wd-shadow-pop); }
 .wd-menu p { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--wd-body); overflow: hidden; text-overflow: ellipsis; }
-.wd-menu button { width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--wd-ink); text-align: left; cursor: pointer; }
-.wd-menu button:hover { background: var(--wd-hover); }
+.wd-menu button, .wd-menu__item { display: flex; align-items: center; width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: var(--wd-ink); text-align: left; cursor: pointer; }
+.wd-menu button:hover, .wd-menu__item:hover { background: var(--wd-hover); }
 
 /* Main */
 .wd-main { flex: 1; min-width: 0; }
