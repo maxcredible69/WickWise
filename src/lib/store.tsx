@@ -82,6 +82,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch {
       loaded = null;
     }
+    // One-time: accounts created before sample data existed get it added, so the dashboard has something to show.
+    try {
+      if (loaded && !localStorage.getItem("wickwise:sample-data-v1")) {
+        localStorage.setItem("wickwise:sample-data-v1", "1");
+        if (loaded.journal.length < 5) loaded = { ...loaded, journal: [...loaded.journal, ...seedJournal().filter((e) => !loaded!.journal.some((x) => x.id === e.id))] };
+        if (loaded.analyses.length < 3) loaded = { ...loaded, analyses: [...loaded.analyses, ...seedAnalyses().filter((a) => !loaded!.analyses.some((x) => x.id === a.id))] };
+      }
+    } catch {
+      /* ignore */
+    }
     setState(loaded ?? demoState());
   }, []);
 
@@ -136,8 +146,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           emailVerified: false,
           subscription: null,
           usage: { month: 0, today: 0 },
-          analyses: [],
-          journal: [],
+          // Demo: a new account starts with sample history so the dashboard is not empty.
+          analyses: seedAnalyses(),
+          journal: seedJournal(),
         }));
       },
 
