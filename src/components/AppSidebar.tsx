@@ -6,10 +6,20 @@ import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { formatDate } from "@/lib/format";
 import { PLAN_LIMITS } from "@/lib/types";
-import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./labels";
 
-// No group labels: groups are separated by space only (design-system: no eyebrows).
+const ICONS: Record<string, string> = {
+  "/dashboard": "M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z",
+  "/analyze": "M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 15l2.5-3 2 2L16 9",
+  "/history": "M12 7v5l3 2M21 12a9 9 0 1 1-3-6.7M21 4v4h-4",
+  "/journal": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11M9 8h6",
+  "/calculator": "M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8v3H8zM8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01",
+  "/billing": "M3 6h18v12H3zM3 10h18M7 15h3",
+  "/settings": "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6",
+  "/profile": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.5 3.6-6 8-6s8 2.5 8 6",
+  "/admin": "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4",
+};
+
 const MAIN = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/analyze", label: "Analyze chart" },
@@ -24,36 +34,33 @@ const ACCOUNT = [
   { href: "/profile", label: "Profile" },
 ];
 
-/** UsageMeter from the design system. The only place the plan is shown. */
+/** Plan and monthly usage. The only place the plan is shown. */
 function SidebarUsage() {
   const store = useStore();
   const sub = store.subscription?.status === "active" ? store.subscription : null;
   if (!sub) {
     return (
-      <div className="ui-side-usage">
-        <p className="label">No active plan</p>
-        <Link href="/billing" className="ww-link body-sm">
-          Choose a plan
-        </Link>
+      <div className="wd-usage">
+        <p className="wd-usage__head">No active plan</p>
+        <Link href="/billing">Choose a plan</Link>
       </div>
     );
   }
   const used = store.usage.month;
   const limit = store.limit;
   const pct = Math.min(100, (used / limit) * 100);
-  const near = pct >= 90;
   return (
-    <div className={`ww-meter ui-side-usage ${near ? "ww-meter--near" : ""}`}>
-      <div className="ww-meter__head">
-        <span className="label">{PLAN_LIMITS[sub.plan].label}</span>
-        <span className="body-sm ww-num">
+    <div className="wd-usage">
+      <div className="wd-usage__head">
+        <span>{PLAN_LIMITS[sub.plan].label}</span>
+        <span>
           {used} of {limit}
         </span>
       </div>
-      <div className="ww-meter__track" role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used} aria-label="Analyses used this month">
-        <div className="ww-meter__fill" style={{ width: `${pct}%` }} />
+      <div className="wd-usage__track" role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={used} aria-label="Analyses used this month">
+        <div className="wd-usage__fill" style={{ width: `${pct}%` }} />
       </div>
-      <p className="ww-meter__note caption">{near ? `Almost at your limit. Resets ${formatDate(sub.periodEnd)}.` : `Resets ${formatDate(sub.periodEnd)}.`}</p>
+      <p className="wd-usage__note">{pct >= 90 ? `Almost at your limit. Resets ${formatDate(sub.periodEnd)}.` : `Resets ${formatDate(sub.periodEnd)}.`}</p>
     </div>
   );
 }
@@ -89,10 +96,13 @@ export function AppSidebar() {
   const account = store.user?.isAdmin ? [...ACCOUNT, { href: "/admin", label: "Admin" }] : ACCOUNT;
 
   const navList = (items: Array<{ href: string; label: string }>) => (
-    <ul className="ui-nav">
+    <ul className="wd-nav">
       {items.map(({ href, label }) => (
         <li key={href}>
-          <Link href={href} className={`ui-nav__item label ${isActive(href) ? "is-active" : ""}`} aria-current={isActive(href) ? "page" : undefined}>
+          <Link href={href} className={`wd-nav__item ${isActive(href) ? "is-active" : ""}`} aria-current={isActive(href) ? "page" : undefined}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={ICONS[href]} />
+            </svg>
             {label}
           </Link>
         </li>
@@ -101,44 +111,40 @@ export function AppSidebar() {
   );
 
   return (
-    <aside className="ui-sidebar" aria-label="Sidebar">
-      <div className="ui-sidebar__header">
-        <Link href="/dashboard" className="ww-wordmark-link ui-side-brand" aria-label="Wickwise dashboard">
-          <Wordmark size={22} />
-        </Link>
-      </div>
+    <aside className="wd-sidebar" aria-label="Sidebar">
+      <Link href="/dashboard" className="wd-brand ww-wordmark-link" aria-label="Wickwise dashboard">
+        <Wordmark size={24} />
+      </Link>
 
-      <nav className="ui-sidebar__content" aria-label="Main">
+      <nav className="wd-sidebar__main" aria-label="Main">
         {navList(MAIN)}
+      </nav>
+
+      <nav className="wd-sidebar__account" aria-label="Account">
         {navList(account)}
       </nav>
 
-      <div className="ui-sidebar__footer">
+      <div className="wd-sidebar__footer">
         <SidebarUsage />
-        <div className="ui-side-row">
-          <div className="ui-user" ref={menuRef}>
-            {menu && (
-              <div className="ui-menu" role="menu">
-                <p className="ui-menu__label body-sm ww-muted">{store.user?.email}</p>
-                <div className="ui-menu__sep" />
-                <button
-                  role="menuitem"
-                  type="button"
-                  className="ui-menu__item label"
-                  onClick={() => {
-                    store.logout();
-                    router.push("/");
-                  }}
-                >
-                  Log out
-                </button>
-              </div>
-            )}
-            <button type="button" className="ui-user__btn label" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-              {store.user?.name ?? "Account"}
-            </button>
-          </div>
-          <ThemeToggle />
+        <div className="wd-user" ref={menuRef}>
+          {menu && (
+            <div className="wd-menu" role="menu">
+              <p>{store.user?.email}</p>
+              <button
+                role="menuitem"
+                type="button"
+                onClick={() => {
+                  store.logout();
+                  router.push("/");
+                }}
+              >
+                Log out
+              </button>
+            </div>
+          )}
+          <button type="button" className="wd-user__btn" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+            {store.user?.name ?? "Account"}
+          </button>
         </div>
       </div>
     </aside>
