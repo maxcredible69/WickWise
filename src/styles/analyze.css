@@ -160,3 +160,15 @@
 
 /* Long context text wraps inside the tag instead of overflowing its fixed height */
 .wz-ctx .wz-tag { display: inline-block; height: auto; min-height: 32px; padding: 6px 14px; line-height: 20px; border-radius: 16px; white-space: normal; overflow-wrap: anywhere; }
+
+/* Reveal and placeholders */
+.wz-rv { opacity: 0; transform: translateY(4px); transition: opacity 280ms ease-out, transform 280ms ease-out; }
+.wz-rv.is-on { opacity: 1; transform: none; }
+.wz-rv--scale { transform: scale(0.94); transform-origin: left center; transition-duration: 420ms; }
+.wz-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.wz-ph { background: #e1e8f6; border-color: transparent; }
+.wz-reading { justify-content: center; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; color: #414e68; min-height: 100px; align-items: center; }
+.wz-skel { list-style: none; margin: 16px 0 0; padding: 0; }
+.wz-skel li { display: flex; align-items: center; height: 46px; border-top: 1px solid #dbe3f4; }
+.wz-skel li span { height: 10px; border-radius: 999px; background: #e6ecf8; }
+@media (prefers-reduced-motion: reduce) { .wz-rv { transition: none; } }

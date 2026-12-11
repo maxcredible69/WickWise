@@ -12,7 +12,7 @@ import { generateMockAnalysis } from "./mock-analysis";
 
 const STORAGE_KEY = "wickwise:v3";
 /** How long the (fake) analysis runs. The analyze page times its step animation against this. */
-export const ANALYSIS_MS = 4200;
+export const ANALYSIS_MS = 2200;
 
 interface State {
   user: User | null;

@@ -1,13 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
-import { ANALYSIS_MS, useStore, type AnalyzeError } from "@/lib/store";
+import { useStore, type AnalyzeError } from "@/lib/store";
 import { fileToThumbnail } from "@/lib/mock-analysis";
 import { PlanCards } from "@/components/PlanCards";
-import { AnalyzingView } from "@/components/AnalyzingView";
+import { AnalysisResult } from "@/components/AnalysisResult";
 import "../../../styles/analyze.css";
-import { DAILY_CAP, type Plan } from "@/lib/types";
+import { DAILY_CAP, type Analysis, type Plan } from "@/lib/types";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
@@ -21,7 +21,7 @@ const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "f
   read: { title: "Could not read the image", text: "Try another file." },
 };
 
-type Phase = "idle" | "running" | "paywall";
+type Phase = "idle" | "running" | "reveal" | "paywall";
 
 const UploadIcon = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -45,7 +45,9 @@ function LockedResult({ image }: { image: string }) {
 
 export default function AnalyzePage() {
   const store = useStore();
-  const router = useRouter();
+  const pathname = usePathname();
+  const [result, setResult] = useState<Analysis | null>(null);
+  const swapped = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
@@ -92,7 +94,8 @@ export default function AnalyzePage() {
     setPhase("running");
     try {
       const a = await store.analyze({ imageUrl: preview, context: context.trim(), looksLikeChart: !simulateNonChart });
-      router.push(`/analyze/${a.id}`);
+      setResult(a);
+      setPhase("reveal");
     } catch (err) {
       const key = (err as Error).message as AnalyzeError;
       if (key === "no_subscription") return setPhase("paywall");
@@ -117,6 +120,24 @@ export default function AnalyzePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingRun, hasPlan]);
 
+  // After the reveal the URL becomes /analyze/[id] without a reload. Coming back to /analyze starts fresh.
+  function revealed() {
+    if (!result) return;
+    window.history.replaceState(null, "", `/analyze/${result.id}`);
+    swapped.current = true;
+  }
+
+  useEffect(() => {
+    if (swapped.current && pathname === "/analyze") {
+      swapped.current = false;
+      setResult(null);
+      setPreview(null);
+      setFileName("");
+      setContext("");
+      setPhase("idle");
+    }
+  }, [pathname]);
+
   function reset() {
     setPreview(null);
     setFileName("");
@@ -125,27 +146,28 @@ export default function AnalyzePage() {
   }
 
   const heading =
-    phase === "running"
-      ? { title: "Analyzing your chart", text: "This takes a few seconds." }
-      : phase === "paywall"
-        ? { title: "Your chart is uploaded", text: "Choose a plan to get the result." }
-        : { title: "Analyze chart", text: "Upload a screenshot. Wickwise detects the pair and timeframe on its own." };
+    phase === "paywall"
+      ? { title: "Your chart is uploaded", text: "Choose a plan to get the result." }
+      : { title: "Analyze chart", text: "Upload a screenshot. Wickwise detects the pair and timeframe on its own." };
+  const showingResult = (phase === "running" || phase === "reveal") && !!preview;
 
   return (
     <div className="wz-stack">
-      <header className="wd-head">
-        <div>
-          <h1>{heading.title}</h1>
-          <p>{heading.text}</p>
-        </div>
-        {phase === "paywall" && (
-          <button type="button" className="wz-btn wz-btn--ghost" onClick={reset}>
-            Use another chart
-          </button>
-        )}
-      </header>
+      {!showingResult && (
+        <header className="wd-head">
+          <div>
+            <h1>{heading.title}</h1>
+            <p>{heading.text}</p>
+          </div>
+          {phase === "paywall" && (
+            <button type="button" className="wz-btn wz-btn--ghost" onClick={reset}>
+              Use another chart
+            </button>
+          )}
+        </header>
+      )}
 
-      {phase === "running" && preview && <AnalyzingView image={preview} duration={ANALYSIS_MS} />}
+      {showingResult && <AnalysisResult analysis={phase === "reveal" ? result : null} imageUrl={preview} reveal onRevealed={revealed} />}
 
       {phase === "paywall" && preview && (
         <>
