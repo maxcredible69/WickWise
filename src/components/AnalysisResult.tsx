@@ -9,9 +9,9 @@ import { useStore } from "@/lib/store";
 import "../styles/analyze.css";
 
 // Reveal timeline in ms after the answer arrives. Whole sequence stays under 3 s.
-const T = { tags: 0, zones: 250, levels: [500, 650, 800, 950], reasons: [1150, 1300, 1450, 1600, 1750], verdict: 1900, countMs: 700, end: 2700 };
+const T = { tags: 0, zones: 250, levels: [500, 650, 800, 950], reasons: [1150, 1300, 1450, 1600, 1750], verdict: 2000, countMs: 900, end: 3000, readOut: 1650 };
 
-const STATUS = ["Reading your chart", "Finding key zones", "Setting levels", "Writing the reasons"];
+const STATUS = ["Reading your chart", "Finding key zones", "Mapping the structure", "Weighing the setup", "Setting levels", "Writing the reasons"];
 
 const PENDING: Analysis = {
   id: "pending", createdAt: new Date().toISOString(), imageUrl: null, context: "", pair: "", timeframe: "", verdict: "none", confidence: 0,
@@ -129,7 +129,7 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
   const [msg, setMsg] = useState(0);
   useEffect(() => {
     if (!pending) return;
-    const id = window.setInterval(() => setMsg((m) => (m + 1) % STATUS.length), 1400);
+    const id = window.setInterval(() => setMsg((m) => Math.min(m + 1, STATUS.length - 1)), 1700);
     return () => window.clearInterval(id);
   }, [pending]);
   const a = analysis ?? { ...PENDING, imageUrl: imageUrl ?? null };
@@ -165,7 +165,8 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
   }, [pending, reveal]);
 
   const on = (at: number) => (!pending && elapsed >= at ? "is-on" : "");
-  const conf = pending ? 0 : Math.round(a.confidence * Math.min(1, Math.max(0, (elapsed - T.verdict) / T.countMs)));
+  const prog = Math.min(1, Math.max(0, (elapsed - T.verdict) / T.countMs));
+  const conf = pending ? 0 : Math.round(a.confidence * (1 - Math.pow(1 - prog, 3)));
   const done = !pending && elapsed >= T.verdict + T.countMs;
   const hasLevels = a.verdict !== "none" && a.entry !== null && a.stopLoss !== null;
   const word = a.verdict === "buy" ? "BUY" : a.verdict === "sell" ? "SELL" : "NO TRADE";
@@ -243,7 +244,7 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
                 </span>
               </div>
             )}
-            <div className={`wz-verdict__field wz-verdict--none wz-reading ${pending ? "" : "wz-reading--over"} ${!pending && elapsed >= T.verdict ? "is-out" : ""}`} aria-live="polite">
+            <div className={`wz-verdict__field wz-verdict--none wz-reading ${pending ? "" : "wz-reading--over"} ${!pending && elapsed >= T.readOut ? "is-out" : ""}`} aria-live="polite">
               <span>{pending ? STATUS[msg] : STATUS[STATUS.length - 1]}</span>
               <span className="wz-dots" aria-hidden="true">
                 <i />
