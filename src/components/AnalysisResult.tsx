@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import type { Analysis } from "@/lib/types";
 import { formatDate, formatPrice, formatRR, formatTime, riskReward } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { useToast } from "@/components/Toast";
 import "../styles/analyze.css";
 
 // Reveal timeline in ms after the answer arrives (about 2 s). Each element gets its time as a CSS variable
@@ -69,6 +70,7 @@ function Chart({ a }: { a: Analysis }) {
 export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed }: { analysis: Analysis | null; imageUrl?: string | null; reveal?: boolean; onRevealed?: () => void }) {
   const store = useStore();
   const router = useRouter();
+  const toast = useToast();
   const pending = analysis === null;
   const [msg, setMsg] = useState(0);
   useEffect(() => {
@@ -154,7 +156,10 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
   function addToJournal() {
     if (a.journalEntryId) return router.push(`/journal/${a.journalEntryId}`);
     const entry = store.journalFromAnalysis(a.id);
-    if (entry) router.push(`/journal/${entry.id}?created=1`);
+    if (entry) {
+      toast("Added to your journal");
+      router.push("/journal");
+    }
   }
 
   return (
