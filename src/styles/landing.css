@@ -1,0 +1,121 @@
+/* Landing page. Built on the design-system tokens (tokens.css) and ww- components; only layout lives here. Prefix wl-.
+   Flat: hairlines and spacing, no cards (except the pricing tiers), gradients, glow, blur or motion beyond 140ms colour changes. */
+.wl { background: var(--canvas); color: var(--ink); scroll-behavior: smooth; overflow-x: clip; }
+.wl a { text-decoration: none; }
+.wl :is(a, button, summary):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+.wl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wl-note { margin-top: var(--space-3); }
+.wl-note--center { text-align: center; margin-top: var(--space-5); }
+
+/* Header: hairline below, nothing else */
+.wl-header { position: sticky; top: 0; z-index: 20; background: var(--canvas); border-bottom: 1px solid var(--line); }
+.wl-header__in { display: flex; align-items: center; gap: var(--space-5); height: 64px; }
+.wl-logo { display: inline-flex; color: var(--ink); }
+.wl-nav { display: flex; gap: var(--space-5); margin-inline: auto; }
+.wl-nav a { position: relative; display: inline-flex; align-items: center; height: 64px; color: var(--muted); transition: color 140ms ease-out; }
+.wl-nav a:hover { color: var(--ink); }
+.wl-nav a[aria-current="true"] { color: var(--ink); }
+.wl-nav a[aria-current="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+.wl-header__cta { display: flex; align-items: center; gap: var(--space-2); }
+.wl-burger { display: none; }
+.wl-mobile { display: flex; flex-direction: column; padding: 0 var(--space-5) var(--space-3); border-top: 1px solid var(--line); }
+.wl-mobile a { padding: var(--space-4) 0; color: var(--ink); border-bottom: 1px solid var(--line); }
+.wl-mobile a:last-child { border-bottom: 0; }
+.wl-mobile .wl-mobile__cta { color: var(--accent); font-weight: 600; }
+
+/* Hero: text and example side by side, top aligned */
+.wl-hero { padding-block: var(--space-8) var(--space-9); }
+.wl-hero__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-8); align-items: start; }
+.wl-hero__copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.wl-display { margin: 0; font-size: clamp(2.5rem, 4.6vw, 4rem); line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; }
+.wl-display span { display: block; color: var(--accent); }
+.wl-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+
+/* Hero example: on the canvas, separated by hairlines */
+.wl-ex { margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.wl-ex__meta { padding: var(--space-3) 0; margin: 0; }
+.wl-ex__chart { display: block; width: 100%; height: auto; }
+.wl-ex__candle line { stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; }
+.wl-ex__candle.is-down rect { fill: var(--muted); stroke: var(--muted); }
+.wl-ex__candle.is-up rect { fill: var(--canvas); stroke: var(--muted); stroke-width: 1.5; }
+.wl-ex__line line { stroke-width: 1; stroke-dasharray: 4 4; }
+.wl-ex__line text { font: 600 12px/1 var(--font-sans); fill: var(--ink); }
+.wl-ex__line--tp line { stroke: var(--buy); }
+.wl-ex__line--sl line { stroke: var(--sell); }
+.wl-ex__line--entry line { stroke: var(--accent); stroke-dasharray: none; }
+.wl-ex__verdict.ww-verdict { padding: var(--space-4) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.wl-ex__verdict .verdict { font-size: 40px; line-height: 40px; }
+.wl-ex__verdict .ww-confidence { margin-top: var(--space-3); }
+.wl-ex__levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: var(--space-4) 0; list-style: none; }
+.wl-ex__levels li { display: grid; grid-template-columns: var(--space-3) 1fr; column-gap: var(--space-2); align-items: center; }
+.wl-ex__levels .ww-levels__dot { grid-row: 1; }
+.wl-ex__levels li > :nth-child(3) { grid-column: 2; }
+.wl-ex__levels .ww-levels__dot { background: var(--ink); }
+.wl-ex__levels .ww-levels__row--tp .ww-levels__dot { background: var(--buy); }
+.wl-ex__levels .ww-levels__row--entry .ww-levels__dot { background: var(--accent); }
+.wl-ex__levels .ww-levels__row--sl .ww-levels__dot { background: var(--sell); }
+.wl-ex__invalid { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-3) 0; border-top: 1px solid var(--line); color: var(--caution); }
+.wl-ex__invalid .ww-icon { width: 16px; height: 16px; }
+
+/* Sections */
+.wl-sec { padding-block: var(--space-9); border-top: 1px solid var(--line); scroll-margin-top: 64px; }
+.wl-center { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); max-width: 640px; margin-inline: auto; text-align: center; }
+.wl-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-8); align-items: start; }
+.wl-split__title { display: flex; flex-direction: column; gap: var(--space-4); position: sticky; top: calc(64px + var(--space-6)); }
+
+/* How it works: numbered rows on hairlines */
+.wl-steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.wl-steps li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-5) 0; border-bottom: 1px solid var(--line); }
+.wl-step__n { color: var(--accent); }
+.wl-steps h3 { margin: 0; }
+.wl-steps p { margin: var(--space-2) 0 0; }
+
+/* What you get: three columns split by vertical hairlines */
+.wl-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-7); border-top: 1px solid var(--line); }
+.wl-cols article { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-5) 0; }
+.wl-cols article + article { border-left: 1px solid var(--line); }
+.wl-cols article:first-child { padding-left: 0; }
+.wl-cols article:last-child { padding-right: 0; }
+.wl-cols .body { margin: 0; }
+
+/* Pricing */
+.wl-tiers { display: flex; justify-content: center; margin-top: var(--space-7); }
+.wl-tiers .ww-tiers { width: 100%; max-width: 760px; align-items: stretch; }
+.wl-tiers .ww-tier__list li { align-items: flex-start; }
+
+/* FAQ */
+.wl-faq { border-top: 1px solid var(--line); }
+.wl-faq details { border-bottom: 1px solid var(--line); }
+.wl-faq summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 64px; padding: var(--space-4) 0; font-weight: 600; cursor: pointer; list-style: none; transition: color 140ms ease-out; }
+.wl-faq summary::-webkit-details-marker { display: none; }
+.wl-faq summary:hover { color: var(--accent); }
+.wl-faq summary .ww-icon { color: var(--muted); }
+.wl-faq details[open] summary .ww-icon { transform: rotate(180deg); }
+.wl-faq p { margin: 0 0 var(--space-5); max-width: 60ch; }
+
+/* Closing: heading and button on a hairline */
+.wl-final .wl-center { gap: var(--space-5); }
+
+@media (max-width: 960px) {
+  .wl-nav { display: none; }
+  .wl-burger { display: inline-flex; }
+  .wl-header__in { justify-content: space-between; }
+  .wl-header__cta { margin-left: auto; }
+  .wl-hero { padding-block: var(--space-6) var(--space-8); }
+  .wl-hero__in { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+  .wl-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .wl-split__title { position: static; }
+  .wl-cols { grid-template-columns: minmax(0, 1fr); }
+  .wl-cols article, .wl-cols article:first-child, .wl-cols article:last-child { padding: var(--space-5) 0; border-left: 0; }
+  .wl-cols article + article { border-top: 1px solid var(--line); }
+  .wl-sec { padding-block: var(--space-8); }
+}
+@media (max-width: 520px) {
+  .wl-login, .wl-header__cta .ww-button--primary { display: none; }
+  .wl-header__in { gap: var(--space-3); }
+  .wl-ex__levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wl-steps li { grid-template-columns: 48px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl { scroll-behavior: auto; }
+}
