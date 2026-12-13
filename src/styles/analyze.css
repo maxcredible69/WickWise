@@ -133,7 +133,7 @@
 .wz-chart__frame { position: relative; max-width: 100%; line-height: 0; background: transparent; }
 .wz-chart__frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 220px); object-fit: contain; border-radius: 14px; border: 1px solid var(--wd-hair); }
 .wz-lower { align-items: stretch; }
-.wz-side { align-self: start; }
+.wz-side { align-self: stretch; }
 .wz-warn { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; border-radius: 16px; background: var(--wd-warn-bg); border: 1px solid var(--wd-warn-line); color: var(--wd-warn-ink); }
 .wz-warn svg { flex: none; width: 22px; height: 22px; margin-top: 1px; fill: none; stroke: var(--caution); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .wz-warn p { margin: 0; font-size: 16px; line-height: 24px; }
