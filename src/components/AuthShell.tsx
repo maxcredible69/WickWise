@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { Wordmark } from "@/components/labels";
 import "../styles/auth.css";
 
 function ErrorLine({ id, children }: { id: string; children: ReactNode }) {
@@ -59,12 +60,44 @@ function ExampleResult() {
   );
 }
 
+function Footer() {
+  return (
+    <footer className="wa__footer">
+      <span>Not financial advice. Trading involves risk of loss.</span>
+      <nav aria-label="Legal">
+        <Link href="/legal/terms">Terms</Link>
+        <Link href="/legal/privacy">Privacy</Link>
+      </nav>
+    </footer>
+  );
+}
+
+/** Just the panel, centred on the page: for the short follow-up screens (reset password, confirm email). */
+export function AuthCenter({ panel, below }: { panel: ReactNode; below?: ReactNode }) {
+  return (
+    <div className="wa">
+      <header className="wa__header">
+        <Link href="/" className="wa__brand" aria-label="Wickwise home">
+          <Wordmark height={36} />
+        </Link>
+      </header>
+      <main className="wa__center">
+        <div className="wa__side">
+          <div className="wa-panel">{panel}</div>
+          {below && <p className="wa__switch">{below}</p>}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 export function AuthShell({ panel, below }: { panel: ReactNode; below: ReactNode }) {
   return (
     <div className="wa">
       <header className="wa__header">
         <Link href="/" className="wa__brand" aria-label="Wickwise home">
-          Wickwise
+          <Wordmark height={36} />
         </Link>
       </header>
       <main className="wa__main">
@@ -78,13 +111,7 @@ export function AuthShell({ panel, below }: { panel: ReactNode; below: ReactNode
           <p className="wa__switch">{below}</p>
         </div>
       </main>
-      <footer className="wa__footer">
-        <span>Not financial advice. Trading involves risk of loss.</span>
-        <nav aria-label="Legal">
-          <Link href="/legal/terms">Terms</Link>
-          <Link href="/legal/privacy">Privacy</Link>
-        </nav>
-      </footer>
+      <Footer />
     </div>
   );
 }
