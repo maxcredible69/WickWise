@@ -4,25 +4,11 @@ import { useId, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { formatDate } from "@/lib/format";
 import { DAILY_CAP, PLAN_LIMITS, type Plan } from "@/lib/types";
+import { PLAN_CONFIG, perAnalysis } from "@/lib/plans";
 import "../../../styles/billing.css";
 
-// What Ultra really adds is a "Deep analysis" mode; the extra depth itself is not built in the mock yet.
-const PLANS: Array<{ plan: Plan; lead: string; head?: string; features: string[]; recommended?: boolean }> = [
-  {
-    plan: "pro",
-    lead: "For traders who analyze a few charts a day.",
-    features: ["100 analyses per month", "Verdict, levels, zones and reasoning", "Journal with win rate, risk-reward and PnL", "Risk calculator for forex and futures"],
-  },
-  {
-    plan: "ultra",
-    lead: "More analyses and a more detailed read of every chart.",
-    head: "Everything in Pro, plus:",
-    features: ["200 analyses per month", "More detailed reasoning and key zones"],
-    recommended: true,
-  },
-];
+const PLANS = PLAN_CONFIG;
 
-const perAnalysis = (plan: Plan) => (Math.round((PLAN_LIMITS[plan].price * 100) / PLAN_LIMITS[plan].monthly) / 100).toFixed(2);
 const showDemoNote = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_STRIPE_MODE === "test";
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";

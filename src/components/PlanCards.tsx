@@ -2,26 +2,10 @@
 
 import { Check, Loader2 } from "lucide-react";
 import type { Plan } from "@/lib/types";
+import { PLAN_CONFIG } from "@/lib/plans";
 import { Badge, Card, CardContent, CardFooter } from "./ui";
 
-const PLANS: Array<{ plan: Plan; name: string; price: number; lead: string; features: string[]; featured: boolean }> = [
-  {
-    plan: "pro",
-    name: "Pro",
-    price: 29,
-    lead: "For traders who analyze a few charts a day.",
-    features: ["100 analyses per month", "Verdict, levels, zones and reasoning", "Journal with win rate, risk-reward and PnL", "Risk calculator for forex and futures"],
-    featured: false,
-  },
-  {
-    plan: "ultra",
-    name: "Ultra",
-    price: 49,
-    lead: "More analyses and a deeper read of every chart.",
-    features: ["200 analyses per month", "Deep analysis with an optimized prompt", "Journal with win rate, risk-reward and PnL", "Risk calculator for forex and futures"],
-    featured: true,
-  },
-];
+const PLANS = PLAN_CONFIG.map((p) => ({ ...p, featured: !!p.recommended }));
 
 export function PlanCards({ onChoose, busy, current }: { onChoose: (plan: Plan) => void; busy?: Plan | null; current?: Plan | null }) {
   return (
@@ -32,7 +16,7 @@ export function PlanCards({ onChoose, busy, current }: { onChoose: (plan: Plan) 
             <div>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 24 }}>
                 <h3 className="ui-h2">{p.name}</h3>
-                {p.featured && <Badge>Most popular</Badge>}
+                {p.featured && <Badge>Recommended</Badge>}
               </div>
               <p className="ui-muted" style={{ marginTop: 4 }}>
                 {p.lead}
@@ -43,6 +27,7 @@ export function PlanCards({ onChoose, busy, current }: { onChoose: (plan: Plan) 
               </p>
             </div>
             <div className="ui-separator" />
+            {p.head && <p className="ui-muted" style={{ fontWeight: 600 }}>{p.head}</p>}
             <ul className="ui-plan__list">
               {p.features.map((f) => (
                 <li key={f}>
