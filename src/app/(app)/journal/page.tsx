@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useStore } from "@/lib/store";
+import { TradeForm } from "@/components/TradeForm";
+import { useToast } from "@/components/Toast";
 import { computeStats, downloadCsv, formatR, journalToCsv, realizedR } from "@/lib/journal";
-import { formatMoney, formatPrice, formatRR, formatShortDate, riskReward } from "@/lib/format";
+import { formatMoney, formatPrice, formatRR, formatShortDate } from "@/lib/format";
 import type { Direction, JournalEntry, TradeResult } from "@/lib/types";
 import "../../../styles/history.css";
 import "../../../styles/journal.css";
@@ -18,7 +20,7 @@ const RANGES = [
   { id: "7", label: "7 days", days: 7 },
 ] as const;
 
-const P = { up: "M12 19V5M5 12l7-7 7 7", down: "M12 5v14M19 12l-7 7-7-7", minus: "M6 12h12", check: "M5 12.5l4.5 4.5L19 7.5", cross: "M6 6l12 12M18 6L6 18", clock: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z", chevron: "M9 5l7 7-7 7", close: "M6 6l12 12M18 6L6 18" };
+const P = { up: "M12 19V5M5 12l7-7 7 7", down: "M12 5v14M19 12l-7 7-7-7", minus: "M6 12h12", check: "M5 12.5l4.5 4.5L19 7.5", cross: "M6 6l12 12M18 6L6 18", clock: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z", chevron: "M9 5l7 7-7 7", caret: "M6 9l6 6 6-6", close: "M6 6l12 12M18 6L6 18" };
 
 function Icon({ d }: { d: string }) {
   return (
@@ -90,15 +92,11 @@ function Drawer({ entryId, currency, onClose }: { entryId: string; currency: str
   if (live) snap.current = live;
   const entry = snap.current!;
 
-  const [notes, setNotes] = useState(entry.notes);
-  const [confirm, setConfirm] = useState(false);
   const [closing, setClosing] = useState(false);
   const doneRef = useRef(false);
   const timer = useRef<number | undefined>(undefined);
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
-  const r = realizedR(entry);
-  const rr = riskReward(entry.entry, entry.stopLoss, entry.takeProfit);
 
   function finish() {
     if (doneRef.current) return;
@@ -151,17 +149,6 @@ function Drawer({ entryId, currency, onClose }: { entryId: string; currency: str
     };
   }, []);
 
-  const fields: Array<[string, string]> = [
-    ["Date", formatShortDate(entry.date)],
-    ["Entry", formatPrice(entry.pair, entry.entry)],
-    ["Stop loss", formatPrice(entry.pair, entry.stopLoss)],
-    ["Target", formatPrice(entry.pair, entry.takeProfit)],
-    ["Planned risk-reward", formatRR(rr)],
-    ["Result in R", formatR(r)],
-    ["PnL", entry.pnl === null ? "–" : formatMoney(entry.pnl, currency, true)],
-    ["Source", entry.analysisId ? "From an analysis" : "Logged by hand"],
-  ];
-
   return createPortal(
     <div className={`wj-drawer-wrap ${closing ? "is-closing" : ""}`} style={{ "--wj-out-ms": `${OUT_MS}ms` } as CSSProperties} inert={closing}>
       <div className="wj-scrim" onClick={requestClose} />
@@ -187,63 +174,14 @@ function Drawer({ entryId, currency, onClose }: { entryId: string; currency: str
             <Icon d={P.close} />
           </button>
         </header>
-        <dl className="wj-fields">
-          {fields.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <label className="wj-notes">
-          <span>Notes</span>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What did you see, what did you do?" rows={5} />
-        </label>
-        <div className="wj-drawer__actions">
-          <button
-            type="button"
-            className="wh-more"
-            disabled={notes === entry.notes}
-            onClick={() => {
-              store.updateJournalEntry(entry.id, { notes });
-              requestClose();
-            }}
-          >
-            Save notes
-          </button>
-          {entry.analysisId && (
-            <Link className="wj-link" href={`/analyze/${entry.analysisId}`}>
-              Open analysis
-            </Link>
-          )}
-          <Link className="wj-link" href={`/journal/${entry.id}`}>
-            Edit details
-          </Link>
-        </div>
-        <footer>
-          {confirm ? (
-            <div className="wj-confirm">
-              <span>Delete this trade? It also leaves your stats.</span>
-              <button type="button" className="wh-more" onClick={() => setConfirm(false)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="wj-danger"
-                onClick={() => {
-                  store.deleteJournalEntry(entry.id);
-                  requestClose();
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          ) : (
-            <button type="button" className="wj-delete" onClick={() => setConfirm(true)}>
-              Delete trade
-            </button>
-          )}
-        </footer>
+        <TradeForm
+          entry={entry}
+          variant="drawer"
+          submitLabel="Save changes"
+          onSaved={requestClose}
+          onCancel={requestClose}
+          onDeleted={requestClose}
+        />
       </aside>
     </div>,
     // Into the themed shell (not <body>), so the --wd-* variables apply to the drawer.
@@ -263,6 +201,34 @@ export default function JournalPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  const toast = useToast();
+  const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuEntry = menu ? store.journal.find((e) => e.id === menu.id) : undefined;
+
+  // Result menu: closes on outside click, Escape, scroll or resize (it is positioned in the viewport).
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    const down = (e: PointerEvent) => {
+      const t = e.target as HTMLElement;
+      if (!menuRef.current?.contains(t) && !t.closest(".wj-resbtn")) close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    menuRef.current?.querySelector<HTMLElement>("button")?.focus();
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("keydown", key);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [menu]);
 
   const filtered = useMemo(() => {
     const days = RANGES.find((r) => r.id === range)?.days ?? 0;
@@ -434,10 +400,12 @@ export default function JournalPage() {
                     <ul className="wj-list">
                       {rows.map((e) => (
                         <li key={e.id}>
-                          <button type="button" className="wj-row" onClick={(ev) => openRow(e.id, ev.currentTarget)} aria-label={`${e.pair} ${e.direction} trade, ${e.result}. Open details`}>
+                          <div className="wj-row">
                             <span className="wj-date">{formatShortDate(e.date)}</span>
                             <span className="wj-pair">
-                              <b>{e.pair}</b>
+                              <button type="button" className="wj-open" onClick={(ev) => openRow(e.id, ev.currentTarget)} aria-label={`${e.pair} ${e.direction} trade, ${e.result}. Open details`}>
+                                <b>{e.pair}</b>
+                              </button>
                             </span>
                             <span className="wj-dir">
                               <DirectionBadge direction={e.direction} />
@@ -446,7 +414,20 @@ export default function JournalPage() {
                             <span className="wh-r" data-label="Stop">{formatPrice(e.pair, e.stopLoss)}</span>
                             <span className="wh-r" data-label="Target">{formatPrice(e.pair, e.takeProfit)}</span>
                             <span className="wj-res">
-                              <ResultBadge result={e.result} />
+                              <button
+                                type="button"
+                                className="wj-resbtn"
+                                aria-haspopup="menu"
+                                aria-expanded={menu?.id === e.id}
+                                aria-label={`Result: ${e.result}. Change result`}
+                                onClick={(ev) => {
+                                  const r = ev.currentTarget.getBoundingClientRect();
+                                  setMenu(menu?.id === e.id ? null : { id: e.id, x: r.left, y: r.bottom + 6 });
+                                }}
+                              >
+                                <ResultBadge result={e.result} />
+                                <Icon d={P.caret} />
+                              </button>
                             </span>
                             <span className="wh-r" data-label="R">{formatR(realizedR(e))}</span>
                             <span className={`wh-r wj-pnl ${e.pnl && e.pnl > 0 ? "is-pos" : e.pnl && e.pnl < 0 ? "is-neg" : ""}`} data-label="PnL">
@@ -455,7 +436,7 @@ export default function JournalPage() {
                             <span className="wh-chev" aria-hidden="true">
                               <Icon d={P.chevron} />
                             </span>
-                          </button>
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -477,6 +458,29 @@ export default function JournalPage() {
         </>
       )}
 
+      {menu && (
+        <div ref={menuRef} className="wj-menu" role="menu" aria-label="Set result" style={{ left: menu.x, top: menu.y }}>
+          {(["win", "loss", "breakeven", "open"] as const).map((r) => (
+            <button
+              key={r}
+              type="button"
+              role="menuitemradio"
+              aria-checked={menuEntry?.result === r}
+              className={menuEntry?.result === r ? "is-on" : ""}
+              onClick={() => {
+                if (menuEntry && menuEntry.result !== r) {
+                  store.updateJournalEntry(menuEntry.id, { result: r, pnl: r === "open" ? null : menuEntry.pnl });
+                  toast(`${menuEntry.pair} marked ${r === "breakeven" ? "breakeven" : r}`);
+                }
+                setMenu(null);
+              }}
+            >
+              <ResultBadge result={r} />
+              {menuEntry?.result === r && <Icon d={P.check} />}
+            </button>
+          ))}
+        </div>
+      )}
       {openId && <Drawer key={openId} entryId={openId} currency={currency} onClose={drawerClosed} />}
     </div>
   );

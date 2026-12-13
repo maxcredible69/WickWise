@@ -1,95 +1,77 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
-import { JournalForm } from "@/components/JournalForm";
-import { Dialog } from "@/components/Dialog";
-import { Alert, Card, EmptyState, PageHeader } from "@/components/ui";
+import { TradeForm } from "@/components/TradeForm";
+import "../../../../styles/trade-form.css";
 
 function EditEntry() {
   const { id } = useParams<{ id: string }>();
+  const pathname = usePathname();
   const created = useSearchParams().get("created") === "1";
   const store = useStore();
   const router = useRouter();
-  const [confirm, setConfirm] = useState(false);
+  const [banner, setBanner] = useState(created);
   const entry = store.journal.find((e) => e.id === id);
+
+  // Show the banner once: drop ?created=1 so a reload does not bring it back.
+  useEffect(() => {
+    if (created) window.history.replaceState(window.history.state, "", pathname);
+  }, [created, pathname]);
 
   if (!entry) {
     return (
-      <Card>
-        <EmptyState
-          title="Trade not found"
-          description="This trade no longer exists."
-          action={
-            <Link href="/journal" className="ui-btn ui-btn--outline">
-              Back to journal
-            </Link>
-          }
-        />
-      </Card>
+      <div className="wk">
+        <header className="wd-head">
+          <div>
+            <h1>Trade not found</h1>
+            <p>This trade no longer exists.</p>
+          </div>
+        </header>
+        <div>
+          <Link href="/journal" className="wk-btn wk-btn--secondary">
+            Back to journal
+          </Link>
+        </div>
+      </div>
     );
   }
 
   return (
-    <>
-      <PageHeader
-        title={`Edit ${entry.pair} trade`}
-        description={
-          entry.analysisId ? (
-            <>
-              Created from an{" "}
-              <Link className="ui-link" href={`/analyze/${entry.analysisId}`}>
-                analysis
-              </Link>
-              .
-            </>
-          ) : (
-            "Logged by hand."
-          )
-        }
-        actions={
-          <button type="button" className="ui-btn ui-btn--outline" onClick={() => setConfirm(true)}>
-            <Trash2 /> Delete
-          </button>
-        }
-      />
-      {created && (
-        <Alert variant="success" title="Added to your journal">
-          Update the result once the trade closes.
-        </Alert>
-      )}
-      <JournalForm
-        key={entry.id}
-        initial={entry}
-        submitLabel="Save changes"
-        onSubmit={(d) => {
-          store.updateJournalEntry(entry.id, d);
-          router.push("/journal");
-        }}
-        onCancel={() => router.push("/journal")}
-      />
-      <Dialog open={confirm} onClose={() => setConfirm(false)} title="Delete this trade?">
-        <p className="ui-muted">The {entry.pair} trade is removed from your journal and your stats. This cannot be undone.</p>
-        <div className="ui-dialog__footer">
-          <button type="button" className="ui-btn ui-btn--outline" onClick={() => setConfirm(false)}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className="ui-btn ui-btn--destructive"
-            onClick={() => {
-              store.deleteJournalEntry(entry.id);
-              router.push("/journal");
-            }}
-          >
-            Delete trade
+    <div className="wk">
+      <header className="wd-head">
+        <div>
+          <h1>Edit trade</h1>
+          <p className="wf-sub">
+            {entry.analysisId ? (
+              <>
+                Created from an analysis. <Link href={`/analyze/${entry.analysisId}`}>View analysis</Link>
+              </>
+            ) : (
+              "Logged by hand."
+            )}
+          </p>
+        </div>
+      </header>
+      {banner && (
+        <div className="wf-banner wf-page" role="status">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+          <p>
+            <strong>Added to your journal.</strong> Update the result once the trade closes.
+          </p>
+          <button type="button" aria-label="Close" onClick={() => setBanner(false)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
-      </Dialog>
-    </>
+      )}
+      <TradeForm key={entry.id} entry={entry} submitLabel="Save changes" onSaved={() => router.push("/journal")} onCancel={() => router.push("/journal")} onDeleted={() => router.push("/journal")} />
+    </div>
   );
 }
 

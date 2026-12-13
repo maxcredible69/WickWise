@@ -16,8 +16,21 @@
 .wh-r .wj-sort { flex-direction: row-reverse; }
 .wj-list { margin: 0; padding: 0; list-style: none; }
 .wj-list li + li { border-top: 1px solid var(--wd-hair); }
-.wj-row { box-sizing: border-box; width: 100%; min-height: 4rem; padding: 0 0.75rem; border: 0; border-radius: 14px; background: none; font: inherit; font-size: 15px; color: var(--wd-ink); text-align: left; cursor: pointer; transition: background-color 120ms; }
-.wj-row:hover, .wj-row:focus-visible { background: var(--wd-active); }
+.wj-list li { position: relative; }
+.wj-row { position: relative; box-sizing: border-box; width: 100%; min-height: 4rem; padding: 0 0.75rem; border: 0; border-radius: 14px; background: none; font: inherit; font-size: 15px; color: var(--wd-ink); text-align: left; cursor: pointer; transition: background-color 120ms; }
+.wj-row:hover { background: var(--wd-active); }
+.wj-row:has(.wj-open:focus-visible) { background: var(--wd-active); outline: 3px solid var(--wd-ring); outline-offset: -3px; }
+.wj-open { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.wj-open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.wj-open:focus-visible { outline: none; }
+.wj-resbtn { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 2px; padding: 0 4px 0 0; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--wd-body); cursor: pointer; }
+.wj-resbtn:hover, .wj-resbtn[aria-expanded="true"] { border-color: var(--wd-field-line); background: var(--surface); }
+.wj-resbtn:focus-visible { outline: 3px solid var(--wd-ring); outline-offset: 1px; }
+.wj-resbtn > svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.wj-menu { position: fixed; z-index: 70; display: flex; flex-direction: column; gap: 2px; min-width: 11rem; padding: 6px; border: 1px solid var(--wd-hair); border-radius: 14px; background: var(--wd-glass-solid); box-shadow: var(--wd-shadow-drawer); }
+.wj-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--wd-ink); cursor: pointer; }
+.wj-menu button:hover, .wj-menu button:focus-visible { background: var(--wd-active); outline: none; }
+.wj-menu button > svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .wj-row .wj-date { color: var(--wd-body); }
 .wj-pair b { font-weight: 800; }
 .wj-pnl { font-weight: 700; }

@@ -1,24 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useStore } from "@/lib/store";
-import { JournalForm } from "@/components/JournalForm";
-import { PageHeader } from "@/components/ui";
+import { TradeForm } from "@/components/TradeForm";
 
 export default function NewJournalEntryPage() {
-  const store = useStore();
   const router = useRouter();
   return (
-    <>
-      <PageHeader title="Add trade" description="Log a trade by hand. Update the result once it closes." />
-      <JournalForm
-        submitLabel="Save trade"
-        onSubmit={(d) => {
-          store.addJournalEntry(d);
-          router.push("/journal");
-        }}
-        onCancel={() => router.push("/journal")}
-      />
-    </>
+    <div className="wk">
+      <header className="wd-head">
+        <div>
+          <h1>Add trade</h1>
+          <p>Log a trade by hand. Update the result once it closes.</p>
+        </div>
+      </header>
+      <TradeForm submitLabel="Save trade" onSaved={() => router.push("/journal")} onCancel={() => router.push("/journal")} />
+    </div>
   );
 }

@@ -1,0 +1,34 @@
+/* Trade form (journal edit page, add page, journal drawer). Fields reuse wk-*; prefix wf-. */
+.wf { display: flex; flex-direction: column; gap: 1.5rem; }
+.wf-panel.wd-panel { padding: 1.75rem 2rem; }
+.wf-row2, .wf-row3 { display: grid; gap: 1.5rem clamp(0.75rem, 1.5vw, 1.25rem); align-items: start; }
+.wf-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wf-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wf-page { max-width: 46rem; }
+.wf .wk-input:disabled { cursor: not-allowed; background: var(--wd-dis-bg); color: var(--wd-dis-ink); border-color: var(--wd-dis-line); }
+.wf .wf-notes { height: auto; min-height: 7.5rem; padding: 1rem; line-height: 1.5rem; resize: vertical; }
+.wf-r { margin: 0.25rem 0 0; font-size: 0.9375rem; font-weight: 700; color: var(--wd-ink); }
+.wf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.wf-actions__main { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.wf-actions .wk-btn { width: auto; flex: none; }
+.wf-delete { height: 3rem; padding: 0 0.25rem; border: 0; background: none; font: inherit; font-size: 1rem; font-weight: 700; color: var(--sell); cursor: pointer; }
+.wf-delete:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wf-confirm { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; flex-basis: 100%; padding-top: 1.25rem; border-top: 1px solid var(--wd-hair); font-size: 1rem; font-weight: 600; color: var(--wd-ink); }
+.wf-confirm__btns { display: flex; gap: 0.75rem; }
+.wf-confirm .wk-btn { height: 2.75rem; padding: 0 1.25rem; }
+.wf-confirm .wf-danger { background: var(--sell); border-color: var(--sell); color: #fff; }
+.wf-banner { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 1rem; border: 1px solid var(--wd-hair); border-radius: 0.875rem; background: var(--wd-active); font-size: 1rem; color: var(--wd-ink); }
+.wf-banner svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.wf-banner p { margin: 0; flex: 1; }
+.wf-banner strong { font-weight: 700; }
+.wf-banner button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 0; border-radius: 0.625rem; background: none; color: var(--wd-body); cursor: pointer; }
+.wf-banner button:hover { background: var(--wd-hover); color: var(--wd-ink); }
+.wf-banner button:focus-visible { outline: 3px solid var(--wd-ring); outline-offset: 1px; }
+.wf-sub a { color: var(--wd-link); font-weight: 700; }
+@media (max-width: 800px) {
+  .wf-panel.wd-panel { padding: 1.25rem; }
+  .wf-row2 { grid-template-columns: minmax(0, 1fr); }
+  .wf-row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.wf--drawer .wf-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wf--drawer .wf-row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
