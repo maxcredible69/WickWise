@@ -105,7 +105,12 @@ export default function DashboardPage() {
     return store.journal.filter((e) => new Date(e.date).getTime() >= from);
   }, [store.journal, r.days]);
   const stats = computeStats(inRange);
-  const openTrades = store.journal.filter((e) => e.result === "open").length;
+  // Calendar week, Monday first.
+  const weekStart = new Date();
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const thisWeek = store.journal.filter((e) => new Date(e.date).getTime() >= weekStart.getTime());
+  const weekOpen = thisWeek.filter((e) => e.result === "open").length;
   const trades = [...store.journal].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
   const analyses = store.analyses.slice(0, 5);
 
@@ -141,9 +146,9 @@ export default function DashboardPage() {
             <dd className="wd-stats__note">{stats.closed} closed trades</dd>
           </div>
           <div>
-            <dt>Open trades</dt>
-            <dd className="wd-stats__value">{openTrades}</dd>
-            <dd className="wd-stats__note">Running right now</dd>
+            <dt>Trades this week</dt>
+            <dd className="wd-stats__value">{thisWeek.length}</dd>
+            <dd className="wd-stats__note">{weekOpen} still open</dd>
           </div>
         </dl>
         <EquityCurve entries={store.journal} currency={currency} range={range} onRangeChange={setRange} />
