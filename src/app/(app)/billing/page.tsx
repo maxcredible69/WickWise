@@ -161,7 +161,7 @@ export default function BillingPage() {
               <p className="wb-price">
                 <strong>${PLAN_LIMITS[p.plan].price}</strong> <span>per month</span>
               </p>
-              {p.recommended && <p className="wb-per">${perAnalysis(p.plan)} per analysis</p>}
+              {p.recommended && <p className="wb-per">About ${perAnalysis(p.plan)} per analysis at full use</p>}
               <hr />
               {p.head && <p className="wb-head">{p.head}</p>}
               <ul className="wb-list">
