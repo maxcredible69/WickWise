@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { INSTRUMENTS } from "@/lib/instruments";
 import { groupDigits, parseLocalized } from "@/lib/format";
-import { useTheme } from "@/components/ThemeProvider";
+import { DARK_ENABLED, useTheme } from "@/components/ThemeProvider";
 import { useToast } from "@/components/Toast";
 import { useUnsavedGuard } from "@/lib/use-unsaved";
 import type { Currency, NumberFormat, ThemePref } from "@/lib/types";
@@ -92,7 +92,17 @@ export default function SettingsPage() {
         <p className="ws-sub">Saved as soon as you choose.</p>
         <div className="wk-seg ws-seg" role="radiogroup" aria-label="Theme">
           {THEMES.map((t) => (
-            <button key={t.id} type="button" role="radio" aria-checked={pref === t.id} className={pref === t.id ? "is-on" : ""} onClick={() => setPref(t.id)}>
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={pref === t.id}
+              className={pref === t.id ? "is-on" : ""}
+              disabled={t.id === "dark" && !DARK_ENABLED}
+              title={t.id === "dark" && !DARK_ENABLED ? "Coming soon" : undefined}
+              aria-label={t.id === "dark" && !DARK_ENABLED ? "Dark (coming soon)" : undefined}
+              onClick={() => setPref(t.id)}
+            >
               {t.label}
             </button>
           ))}

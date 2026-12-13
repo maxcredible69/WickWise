@@ -1,5 +1,6 @@
 /* /profile: layout and fields from settings.css and calculator.css. Prefix wp-. */
-.wp-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.wp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
+.wp-actions--split { justify-content: space-between; }
 .wp-actions .wk-btn { width: auto; flex: none; }
 .wp-pw { position: relative; }
 .wp-pw .wk-input { padding-right: 3rem; }

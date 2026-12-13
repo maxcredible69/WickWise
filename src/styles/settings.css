@@ -8,6 +8,7 @@
 .ws-seg { max-width: 24rem; grid-template-columns: repeat(3, 1fr); }
 .ws-seg2 { max-width: none; grid-template-columns: 1fr 1fr; }
 .ws-seg button.is-on { background: var(--wd-active); color: var(--wd-ink); }
+.ws-seg button:disabled { opacity: 0.45; cursor: not-allowed; background: none; }
 .ws-save { display: flex; align-items: center; gap: 1rem; }
 .ws-save .wk-btn { width: auto; flex: none; }
 .ws-dirty { font-size: 0.9375rem; font-weight: 600; color: var(--wd-body); }

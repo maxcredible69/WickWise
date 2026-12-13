@@ -202,7 +202,7 @@ export default function ProfilePage() {
               <input id={ids.email} className="wk-input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={email && !emailOk ? true : undefined} />
             </Field>
           </div>
-          <div className="wp-actions">
+          <div className="wp-actions wp-actions--split">
             <button type="submit" className="wk-btn wk-btn--primary" disabled={!profileDirty || !emailOk}>
               Save profile
             </button>
