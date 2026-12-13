@@ -1,8 +1,8 @@
 "use client";
 
-// Frontend-only data layer. Everything lives in localStorage so the UI can be
-// built and tested without a backend. Each action maps to a future server call
-// (Supabase query, Stripe checkout, analysis route); keep the signatures when swapping.
+// Data layer. Accounts and sessions are real (Supabase Auth, profiles table). Everything else still lives in
+// localStorage until its slice moves to Supabase (see PLAN.md): settings, journal, analyses, subscription, usage, admin.
+// Keep the signatures when swapping a slice.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { AdminUserRow, Analysis, JournalEntry, Plan, Settings, Subscription, Usage, User } from "./types";
@@ -10,6 +10,8 @@ import { DAILY_CAP, PLAN_LIMITS } from "./types";
 import { notInFuture, seedAdminUsers, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
 import { generateMockAnalysis } from "./mock-analysis";
 import { setFormatPrefs } from "./format";
+import { createClient } from "./supabase/client";
+import type { User as AuthUser } from "@supabase/supabase-js";
 
 const STORAGE_KEY = "wickwise:v3";
 /** How long the (fake) analysis runs. The analyze page times its step animation against this. */
@@ -51,10 +53,14 @@ export interface Store extends State {
   ready: boolean;
   limit: number;
   canAnalyze: { ok: true } | { ok: false; reason: AnalyzeError };
+  /** Throws an Error with a user-facing message when the credentials are wrong. */
   login(email: string, password: string): Promise<void>;
-  signup(name: string, email: string, password: string): Promise<void>;
-  verifyEmail(): void;
-  logout(): void;
+  /** Returns whether the user must confirm the email before signing in. Throws with a user-facing message on failure. */
+  signup(name: string, email: string, password: string): Promise<{ needsConfirmation: boolean }>;
+  resendConfirmation(email: string): Promise<void>;
+  /** Starts Google sign-in. Throws when the provider is not set up. */
+  signInWithGoogle(): Promise<void>;
+  logout(): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
   choosePlan(plan: Plan): Promise<void>;
   /** Active subscription: upgrade now (prorated, period unchanged) or schedule a downgrade for the period end. */
@@ -66,10 +72,10 @@ export interface Store extends State {
   deleteJournalEntry(id: string): void;
   journalFromAnalysis(analysisId: string): JournalEntry | null;
   updateSettings(patch: Partial<Settings>): void;
-  updateProfile(patch: { name?: string; email?: string }): void;
-  /** Demo: a current password of "wrongpass" is rejected, so the inline error path can be seen. The real app re-authenticates with Supabase. */
+  updateProfile(patch: { name?: string; email?: string }): Promise<void>;
+  /** Re-authenticates with the current password, then sets the new one. */
   changePassword(current: string, next: string): Promise<{ ok: true } | { ok: false; error: "wrong_password" }>;
-  deleteAccount(): void;
+  deleteAccount(): Promise<void>;
   toggleSuspend(userId: string): void;
   resetDemo(withPlan: boolean): void;
 }
@@ -78,6 +84,40 @@ const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State | null>(null);
+  const supabase = useMemo(() => createClient(), []);
+  // undefined = still checking, null = signed out
+  const [authUser, setAuthUser] = useState<AuthUser | null | undefined>(undefined);
+  const [profile, setProfile] = useState<{ name: string; isAdmin: boolean } | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setAuthUser(data.user ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setAuthUser(session?.user ?? null));
+    return () => data.subscription.unsubscribe();
+  }, [supabase]);
+
+  const authId = authUser?.id;
+  useEffect(() => {
+    if (!authId) {
+      setProfile(null);
+      return;
+    }
+    let cancelled = false;
+    supabase
+      .from("profiles")
+      .select("name,is_admin")
+      .eq("id", authId)
+      .single()
+      .then(({ data }) => {
+        if (!cancelled) setProfile({ name: data?.name ?? "", isAdmin: !!data?.is_admin });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase, authId]);
+
+  const user: User | null = authUser
+    ? { id: authUser.id, name: profile?.name ?? "", email: authUser.email ?? "", isAdmin: profile?.isAdmin ?? false, createdAt: authUser.created_at, pendingEmail: authUser.new_email || undefined }
+    : null;
 
   useEffect(() => {
     let loaded: State | null = null;
@@ -138,41 +178,46 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const store = useMemo<Store>(
     () => ({
       ...s,
-      ready: state !== null,
+      user,
+      session: !!authUser,
+      emailVerified: !!authUser?.email_confirmed_at,
+      ready: state !== null && authUser !== undefined && (authUser === null || profile !== null),
       limit,
       canAnalyze,
 
-      async login(email) {
-        await sleep(500);
-        update((st) => ({ ...st, session: true, user: st.user ? { ...st.user, email: st.user.email || email } : { ...seedUser(), email } }));
+      async login(email, password) {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw new Error(error.message.toLowerCase().includes("confirm") ? "Confirm your email first. Check your inbox for the link." : "Email or password is wrong.");
       },
 
-      async signup(name, email) {
-        await sleep(600);
-        update((st) => ({
-          ...demoState(),
-          adminUsers: st.adminUsers,
-          user: { id: uid("u"), name, email, isAdmin: false, createdAt: new Date().toISOString() },
-          session: true,
-          emailVerified: false,
-          subscription: null,
-          usage: { month: 0, today: 0 },
-          // Demo: a new account starts with sample history so the dashboard is not empty.
-          analyses: seedAnalyses(),
-          journal: seedJournal(),
-        }));
+      async signup(name, email, password) {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { name }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+        });
+        if (error) throw new Error(error.message.toLowerCase().includes("already") ? "An account with this email already exists. Log in instead." : error.message);
+        // With email confirmation on, no session exists until the link is clicked.
+        return { needsConfirmation: !data.session };
       },
 
-      verifyEmail() {
-        update((st) => ({ ...st, emailVerified: true }));
+      async resendConfirmation(email) {
+        const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${window.location.origin}/auth/callback` } });
+        if (error) throw new Error("Could not send the email. Try again in a minute.");
       },
 
-      logout() {
-        update((st) => ({ ...st, session: false }));
+      async signInWithGoogle() {
+        const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } });
+        if (error) throw new Error("Google sign-in is not set up yet. Use your email instead.");
       },
 
-      async requestPasswordReset() {
-        await sleep(500);
+      async logout() {
+        await supabase.auth.signOut();
+      },
+
+      async requestPasswordReset(email) {
+        // Always resolves, so the screen does not reveal whether an account exists.
+        await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password` });
       },
 
       async choosePlan(plan) {
@@ -269,28 +314,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         update((st) => ({ ...st, settings: { ...st.settings, ...patch } }));
       },
 
-      updateProfile(patch) {
-        update((st) => {
-          if (!st.user) return st;
-          const user = { ...st.user };
-          if (patch.name !== undefined) user.name = patch.name;
-          // The login email only changes after the confirmation mail: until then the new address is pending.
-          if (patch.email !== undefined) user.pendingEmail = patch.email !== st.user.email ? patch.email : undefined;
-          return { ...st, user };
-        });
+      async updateProfile(patch) {
+        if (!authUser) return;
+        if (patch.name !== undefined && patch.name !== (profile?.name ?? "")) {
+          const { error } = await supabase.from("profiles").update({ name: patch.name }).eq("id", authUser.id);
+          if (!error) setProfile((p) => ({ name: patch.name!, isAdmin: p?.isAdmin ?? false }));
+        }
+        // The login email only changes after the confirmation mail: until then the new address is pending (new_email).
+        if (patch.email !== undefined && patch.email !== authUser.email) {
+          await supabase.auth.updateUser({ email: patch.email }, { emailRedirectTo: `${window.location.origin}/auth/callback` });
+          const { data } = await supabase.auth.getUser();
+          if (data.user) setAuthUser(data.user);
+        }
       },
 
-      async changePassword(current) {
-        await sleep(600);
-        return current === "wrongpass" ? { ok: false, error: "wrong_password" } : { ok: true };
+      async changePassword(current, next) {
+        const email = authUser?.email;
+        if (!email) return { ok: false, error: "wrong_password" };
+        const check = await supabase.auth.signInWithPassword({ email, password: current });
+        if (check.error) return { ok: false, error: "wrong_password" };
+        const { error } = await supabase.auth.updateUser({ password: next });
+        return error ? { ok: false, error: "wrong_password" } : { ok: true };
       },
 
-      deleteAccount() {
+      async deleteAccount() {
+        const res = await fetch("/api/account", { method: "DELETE" });
+        if (!res.ok) throw new Error("Could not delete the account. Try again.");
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch {
           /* ignore */
         }
+        await supabase.auth.signOut();
         setState({ ...demoState(), user: null, session: false, subscription: null, analyses: [], journal: [] });
       },
 
@@ -306,7 +361,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state],
+    [state, authUser, profile],
   );
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;

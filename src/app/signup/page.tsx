@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { AuthShell, EmailField, GoogleBtn, Or, PasswordField } from "@/components/AuthShell";
+import { AuthError, AuthShell, EmailField, GoogleBtn, Or, PasswordField } from "@/components/AuthShell";
 import { useStore } from "@/lib/store";
 
 export default function SignupPage() {
@@ -12,7 +12,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
   const locked = !accepted || busy;
 
@@ -25,18 +25,25 @@ export default function SignupPage() {
     setErrors(next);
     if (Object.keys(next).length) return;
     setBusy(true);
-    // The account has no name field; the profile page lets the user set one later.
-    await store.signup(email.split("@")[0], email, password);
-    router.push("/verify-email");
+    try {
+      // The account has no name field; the profile page lets the user set one later.
+      const r = await store.signup("", email, password);
+      router.push(r.needsConfirmation ? `/verify-email?email=${encodeURIComponent(email)}` : "/dashboard");
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : "Could not create the account." });
+      setBusy(false);
+    }
   }
 
-  // Mocked: stands in for Supabase OAuth with Google.
   async function google() {
     if (!accepted) return;
     setBusy(true);
-    await store.signup("Demo Trader", "demo@wickwise.app", "google");
-    store.verifyEmail();
-    router.push("/dashboard");
+    try {
+      await store.signInWithGoogle();
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : "Could not sign up." });
+      setBusy(false);
+    }
   }
 
   return (
@@ -65,6 +72,7 @@ export default function SignupPage() {
                 </p>
               )}
             </div>
+            {errors.form && <AuthError id="signup-form-error">{errors.form}</AuthError>}
             <button type="submit" className="wa-btn wa-btn--primary" disabled={locked}>
               Create account
             </button>

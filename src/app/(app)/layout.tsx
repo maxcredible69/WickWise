@@ -9,15 +9,15 @@ import { AppSidebar } from "@/components/AppSidebar";
 import { useStore } from "@/lib/store";
 import { ToastProvider } from "@/components/Toast";
 
-// Client-side guard for the demo: login required, plan not required (the paywall sits on analysis).
-// In production this moves to middleware with the Supabase session.
+// Client-side guard on top of the middleware: login required, plan not required (the paywall sits on analysis).
+// The middleware (src/middleware.ts) already redirects signed-out visitors before the page loads.
 export default function AppLayout({ children }: { children: ReactNode }) {
   const store = useStore();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  const redirect = !store.ready ? null : !store.session || !store.user ? "/login" : !store.emailVerified ? "/verify-email" : null;
+  const redirect = !store.ready ? null : !store.session || !store.user ? "/login" : null;
 
   useEffect(() => {
     if (redirect) router.replace(redirect);

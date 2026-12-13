@@ -142,8 +142,8 @@ export function AppSidebar() {
               <button
                 role="menuitem"
                 type="button"
-                onClick={() => {
-                  store.logout();
+                onClick={async () => {
+                  await store.logout();
                   router.push("/");
                 }}
               >

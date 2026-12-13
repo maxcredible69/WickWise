@@ -1,43 +1,63 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { AuthCenter } from "@/components/AuthShell";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { AuthCenter, AuthError } from "@/components/AuthShell";
 import { useStore } from "@/lib/store";
 
-export default function VerifyEmailPage() {
+function VerifyEmail() {
   const store = useStore();
-  const router = useRouter();
-  const [resent, setResent] = useState(false);
+  const email = useSearchParams().get("email") ?? "";
+  const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function resend() {
+    if (!email) return;
+    setState("busy");
+    setError(null);
+    try {
+      await store.resendConfirmation(email);
+      setState("sent");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send the email.");
+      setState("idle");
+    }
+  }
 
   return (
     <AuthCenter
+      below={
+        <>
+          Already confirmed? <Link href="/login">Log in</Link>
+        </>
+      }
       panel={
         <>
           <div>
             <h2>Check your email</h2>
             <p className="wa-panel__sub">
-              We sent a confirmation link to <strong>{store.user?.email ?? "your inbox"}</strong>.
+              We sent a confirmation link to <strong>{email || "your inbox"}</strong>. Open it to finish creating your account.
             </p>
           </div>
-          <div className="wa-actions">
-            <button
-              type="button"
-              className="wa-btn wa-btn--primary"
-              onClick={() => {
-                store.verifyEmail();
-                router.push("/dashboard");
-              }}
-            >
-              Simulate confirmation
-            </button>
-            <button type="button" className="wa-btn wa-btn--secondary" onClick={() => setResent(true)} disabled={resent}>
-              {resent ? "Email sent again" : "Resend email"}
-            </button>
-          </div>
-          <p className="wa-hint">Demo only. The real link comes from Supabase Auth.</p>
+          {error && <AuthError id="verify-error">{error}</AuthError>}
+          {email && (
+            <div className="wa-actions">
+              <button type="button" className="wa-btn wa-btn--secondary" onClick={resend} disabled={state !== "idle"}>
+                {state === "sent" ? "Email sent again" : "Resend email"}
+              </button>
+            </div>
+          )}
         </>
       }
     />
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense>
+      <VerifyEmail />
+    </Suspense>
   );
 }

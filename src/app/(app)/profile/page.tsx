@@ -144,10 +144,10 @@ export default function ProfilePage() {
   const pwdValid = pwd.current.length >= 8 && pwd.next.length >= 8;
   useUnsavedGuard(profileDirty || !!pwd.current || !!pwd.next);
 
-  function saveProfile() {
+  async function saveProfile() {
     if (!emailOk || !profileDirty) return;
     const emailChanged = email.trim() !== (user?.pendingEmail ?? user?.email);
-    store.updateProfile({ name: name.trim(), email: email.trim() });
+    await store.updateProfile({ name: name.trim(), email: email.trim() });
     toast(emailChanged && email.trim() !== user?.email ? "Profile saved. Check your inbox to confirm the new email." : "Profile saved");
   }
 
@@ -302,9 +302,13 @@ export default function ProfilePage() {
       {deleteOpen && (
         <DeleteModal
           onClose={() => setDeleteOpen(false)}
-          onConfirm={() => {
-            store.deleteAccount();
-            router.push("/");
+          onConfirm={async () => {
+            try {
+              await store.deleteAccount();
+              router.push("/");
+            } catch {
+              toast("Could not delete the account. Try again.", "error");
+            }
           }}
         />
       )}

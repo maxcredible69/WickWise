@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { AuthShell, EmailField, GoogleBtn, Or, PasswordField } from "@/components/AuthShell";
+import { AuthError, AuthShell, EmailField, GoogleBtn, Or, PasswordField } from "@/components/AuthShell";
 import { useStore } from "@/lib/store";
 
 export default function LoginPage() {
@@ -11,7 +11,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
@@ -22,15 +22,23 @@ export default function LoginPage() {
     setErrors(next);
     if (Object.keys(next).length) return;
     setBusy(true);
-    await store.login(email, password);
-    router.push("/dashboard");
+    try {
+      await store.login(email, password);
+      router.push("/dashboard");
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : "Could not log in." });
+      setBusy(false);
+    }
   }
 
-  // Mocked: stands in for Supabase OAuth with Google.
   async function google() {
     setBusy(true);
-    await store.login("demo@wickwise.app", "google");
-    router.push("/dashboard");
+    try {
+      await store.signInWithGoogle();
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : "Could not log in." });
+      setBusy(false);
+    }
   }
 
   return (
@@ -55,6 +63,7 @@ export default function LoginPage() {
               error={errors.password}
               aside={<Link href="/forgot-password">Forgot password?</Link>}
             />
+            {errors.form && <AuthError id="login-form-error">{errors.form}</AuthError>}
             <button type="submit" className="wa-btn wa-btn--primary" disabled={busy}>
               Log in
             </button>

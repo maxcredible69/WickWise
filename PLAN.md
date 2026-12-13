@@ -14,7 +14,7 @@ Goal: real accounts and real data, with Row-Level-Security, replacing localStora
 - [ ] Auth settings: email provider with confirmation, redirect URLs for localhost, later the real domain.
 - [ ] Supabase CLI linked (optional but recommended) or SQL pasted into the SQL editor.
 
-### 1b. Schema and security `[~]` (migration written in `supabase/migrations/20261213000001_init.sql`, not applied yet)
+### 1b. Schema and security `[x]` (`supabase/migrations/20261213000001_init.sql`, applied to the dev project; tables exist and anon access is denied)
 Tables (all with `user_id uuid references auth.users on delete cascade`, RLS on):
 - `profiles` (id = auth user id, name, is_admin, suspended, settings jsonb or columns, created_at). Trigger creates the row on signup.
 - `subscriptions` (user_id, plan, status, stripe_customer_id, stripe_subscription_id, period_start, period_end, pending_plan). Written only by the server (Stripe webhook).
@@ -25,7 +25,7 @@ Policies: owner can select/insert/update/delete own journal rows; owner can sele
 Storage: private bucket `charts`, path `{user_id}/{analysis_id}.png`, owner-only policies.
 Open decision: `language` stays English only, the mock `overlay` field is dropped.
 
-### 1c. Auth `[ ]`
+### 1c. Auth `[~]` (code written: store uses Supabase Auth, middleware guard, /auth/callback, /reset-password, DELETE /api/account; waiting for the first real signup test)
 - `@supabase/supabase-js` + `@supabase/ssr`: browser client, server client, middleware refreshing the session.
 - Replace login, signup, logout, forgot and reset password, email verification, change email and password with Supabase Auth. Google sign-in later (needs a Google Cloud OAuth client).
 - Middleware guard for `(app)/` instead of the client guard. Admin check from `profiles.is_admin`.

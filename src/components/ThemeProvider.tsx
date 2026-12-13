@@ -8,7 +8,7 @@ import type { ThemePref } from "@/lib/types";
 const KEY = "wickwise:theme";
 /** Dark theme is built but switched off for now: everything resolves to light. Flip to true to enable. */
 export const DARK_ENABLED = true;
-const AUTH = /^\/(login|signup|forgot-password|verify-email)/;
+const AUTH = /^\/(login|signup|forgot-password|verify-email|reset-password)/;
 /** The landing page is always dark. */
 const LANDING = /^\/$/;
 
