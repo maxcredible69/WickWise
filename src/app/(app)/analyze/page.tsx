@@ -7,14 +7,14 @@ import { fileToThumbnail } from "@/lib/mock-analysis";
 import { PlanCards } from "@/components/PlanCards";
 import { AnalysisResult } from "@/components/AnalysisResult";
 import "../../../styles/analyze.css";
-import { DAILY_CAP, type Analysis, type Plan } from "@/lib/types";
+import { type Analysis, type Plan } from "@/lib/types";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 
 const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "file_size" | "read", { title: string; text: string }> = {
   monthly_limit: { title: "Monthly limit reached", text: "You used all analyses for this billing period. Upgrade or wait for the reset." },
-  daily_limit: { title: "Daily cap reached", text: `You reached the fair-use cap of ${DAILY_CAP} analyses today. Try again tomorrow.` },
+  rate_limited: { title: "One moment", text: "You can run one analysis per minute. Try again in a few seconds." },
   not_a_chart: { title: "Not a chart", text: "This doesn't look like a chart. Upload a screenshot of a price chart." },
   file_type: { title: "Unsupported file", text: "Upload a PNG, JPG or WebP image." },
   file_size: { title: "File too large", text: "The image is larger than 5 MB. Crop it or export a smaller screenshot." },

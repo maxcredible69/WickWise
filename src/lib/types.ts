@@ -107,5 +107,5 @@ export const PLAN_LIMITS: Record<Plan, { monthly: number; price: number; label: 
   ultra: { monthly: 200, price: 49, label: "Ultra" },
 };
 
-/** Fair-use daily cap (working value from the PRD). */
-export const DAILY_CAP = 15;
+/** Minimum time between two analyses of the same user (replaces a daily cap: the monthly limit already bounds the cost). */
+export const ANALYSIS_COOLDOWN_SECONDS = 60;

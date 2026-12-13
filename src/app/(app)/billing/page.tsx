@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { formatDate } from "@/lib/format";
-import { DAILY_CAP, PLAN_LIMITS, type Plan } from "@/lib/types";
+import { PLAN_LIMITS, type Plan } from "@/lib/types";
 import { PLAN_CONFIG, perAnalysis } from "@/lib/plans";
 import "../../../styles/billing.css";
 
@@ -77,7 +77,7 @@ export default function BillingPage() {
 
   const faq = [
     { q: "What counts as an analysis?", a: "Each chart you upload and analyze counts once. Opening past results is free." },
-    { q: "When do limits reset?", a: `Monthly limits reset with your billing date. There is also a fair-use cap of ${DAILY_CAP} per day.` },
+    { q: "When do limits reset?", a: `Monthly limits reset with your billing date. You can run one analysis per minute.` },
     { q: "Can I cancel?", a: "Yes, any time in the billing portal. You keep access until the end of the paid month." },
     { q: "What if I use all my analyses?", a: `Upgrade any time or wait until your limit resets on ${resetDate ?? "your billing date"}. Past results stay available.` },
   ];

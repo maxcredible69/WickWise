@@ -8,7 +8,7 @@ const DOCS: Record<string, { title: string; body: Array<[string, string]> }> = {
     body: [
       ["Service", "Wickwise provides automated chart analysis, a trading journal and a risk calculator as a paid subscription."],
       ["Subscription", "Plans are billed monthly through Stripe. There is no free tier and no money-back guarantee. You can cancel at any time; access continues until the end of the paid period."],
-      ["Usage limits", "Each plan includes a monthly number of analyses and a daily fair-use cap. Limits reset with each billing month."],
+      ["Usage limits", "Each plan includes a monthly number of analyses, and you can run one analysis per minute. The monthly limit resets with each billing month."],
       ["No advice", "Analyses are generated automatically and are not financial advice. You are solely responsible for your trading decisions."],
     ],
   },

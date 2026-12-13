@@ -6,7 +6,7 @@ Web app (English, global): upload a chart screenshot, get BUY / SELL / NO TRADE 
 Next.js (TypeScript), Supabase (Auth, Postgres, Storage, RLS), Stripe, Anthropic API (Sonnet, prompt caching), Vercel.
 
 ## Rules
-- Anthropic API key only server-side. A server route checks subscription, monthly limit (Pro 100, Ultra 200) and daily fair-use cap (~15) before every analysis.
+- Anthropic API key only server-side. A server route checks subscription, monthly limit (Pro 100, Ultra 200) and a cooldown of one analysis per minute before every analysis (no daily cap: the monthly limit already bounds the cost).
 - One account = one journal. Stats only from the user's own entries.
 - No free tier, and no "free preview" wording anywhere. Without an active plan the whole app (dashboard, history, journal, calculator, settings) can be browsed; the plan is required only when generating a result. An analysis without a plan plays the loading animation, then shows the paywall ("Choose a subscription to start"); picking a plan reruns the same chart.
 - Always show "Not financial advice."

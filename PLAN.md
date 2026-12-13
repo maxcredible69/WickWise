@@ -40,7 +40,7 @@ Keep the `useStore()` shape where it helps, so pages change little. Remove the m
 
 ## 2. Analysis route `[~]` (code written in `src/app/api/analyze/route.ts`; needs `ANTHROPIC_API_KEY` and a first test)
 Server route, API key only on the server:
-- Checks subscription status, monthly limit (Pro 100, Ultra 200) and daily fair-use cap (about 15) before every call.
+- Checks subscription status, monthly limit (Pro 100, Ultra 200) and a cooldown of one analysis per minute before every call (decision 2026-12-13: no daily cap, the monthly limit bounds the cost).
 - Rejects non-chart images before counting against the limits.
 - Anthropic call (Sonnet) with prompt caching and a structured result (schema-validated): verdict, confidence, levels, zones, reasons, invalidation.
 - Saves the chart to Storage and the result to `analyses`, logs tokens in and out and the cost per analysis.

@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { AdminUserRow, Analysis, JournalEntry, Plan, Settings, Subscription, Usage, User } from "./types";
-import { DAILY_CAP, PLAN_LIMITS } from "./types";
+import { PLAN_LIMITS } from "./types";
 import { notInFuture, seedAdminUsers, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
 import { rowToAnalysis, type AnalysisRow } from "./analysis/map";
 import { setFormatPrefs } from "./format";
@@ -91,7 +91,7 @@ const toRow = (e: Partial<JournalEntry>) => {
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export type AnalyzeError = "no_subscription" | "monthly_limit" | "daily_limit" | "not_a_chart" | "file_type" | "file_size" | "ai_unavailable" | "ai_declined" | "suspended";
+export type AnalyzeError = "no_subscription" | "monthly_limit" | "rate_limited" | "not_a_chart" | "file_type" | "file_size" | "ai_unavailable" | "ai_declined" | "suspended";
 
 export interface Store extends State {
   ready: boolean;
@@ -286,9 +286,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ? { ok: false, reason: "no_subscription" }
       : s.usage.month >= limit
         ? { ok: false, reason: "monthly_limit" }
-        : s.usage.today >= DAILY_CAP
-          ? { ok: false, reason: "daily_limit" }
-          : { ok: true };
+        : { ok: true };
 
   const store = useMemo<Store>(
     () => ({
@@ -373,7 +371,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await sleep(Math.max(0, ANALYSIS_MS - (Date.now() - started)));
         if (!res.ok) {
           const body = (await res.json().catch(() => ({}))) as { error?: string };
-          const known: AnalyzeError[] = ["no_subscription", "monthly_limit", "daily_limit", "not_a_chart", "file_type", "file_size", "ai_declined", "suspended"];
+          const known: AnalyzeError[] = ["no_subscription", "monthly_limit", "rate_limited", "not_a_chart", "file_type", "file_size", "ai_declined", "suspended"];
           throw new Error(known.includes(body.error as AnalyzeError) ? (body.error as string) : "ai_unavailable");
         }
         const { analysis } = (await res.json()) as { analysis: Analysis };

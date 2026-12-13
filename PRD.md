@@ -90,7 +90,7 @@ Weitere Instrumentarten wie Aktien und Crypto sind nicht Teil des Starts.
 **Nutzung**
 
 - Das Monatslimit gilt pro Abrechnungsmonat: Pro 100, Ultra 200 Analysen.
-- Zusätzlich gilt ein Fair-Use-Tageslimit von rund 15 Analysen (Arbeitswert), damit nicht das ganze Kontingent an einem Tag verbraucht wird.
+- Zusätzlich gilt eine Abkühlzeit von einer Analyse pro Minute pro Nutzer. Ein Tageslimit gibt es nicht, weil das Monatslimit die Kosten bereits deckelt (Entscheidung vom 2026-12-13).
 - Die Anzeige "X von Y Analysen diesen Monat" steht im Dashboard und im Profil.
 
 **Dashboard**
@@ -147,7 +147,7 @@ Ein Admin-Bereich nur für den Betreiber zeigt, was die KI-Analysen kosten. Jede
 - **Zahlung:** Stripe (Abos, Kundenportal, Webhooks).
 - **KI:** Anthropic API mit Sonnet für beide Tiers, Prompt Caching für den langen Regel-Prompt.
 - **Hosting:** Vercel, Deployment per Git-Push.
-- **Sicherheit:** Der KI-API-Key liegt nur auf dem Server. Jede Analyse läuft über eine Server-Route, die vorher Abo-Status, Monatslimit und Tageslimit prüft.
+- **Sicherheit:** Der KI-API-Key liegt nur auf dem Server. Jede Analyse läuft über eine Server-Route, die vorher Abo-Status, Monatslimit und die Abkühlzeit von einer Analyse pro Minute prüft.
 
 ## 9. Nicht-Ziele und offene Punkte
 
