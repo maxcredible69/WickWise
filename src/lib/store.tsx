@@ -8,7 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { AdminUserRow, Analysis, JournalEntry, Plan, Settings, Subscription, Usage, User } from "./types";
 import { DAILY_CAP, PLAN_LIMITS } from "./types";
 import { notInFuture, seedAdminUsers, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
-import { generateMockAnalysis } from "./mock-analysis";
+import { rowToAnalysis, type AnalysisRow } from "./analysis/map";
 import { setFormatPrefs } from "./format";
 import { createClient } from "./supabase/client";
 import type { User as AuthUser } from "@supabase/supabase-js";
@@ -91,7 +91,7 @@ const toRow = (e: Partial<JournalEntry>) => {
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export type AnalyzeError = "no_subscription" | "monthly_limit" | "daily_limit" | "not_a_chart";
+export type AnalyzeError = "no_subscription" | "monthly_limit" | "daily_limit" | "not_a_chart" | "file_type" | "file_size" | "ai_unavailable" | "ai_declined" | "suspended";
 
 export interface Store extends State {
   ready: boolean;
@@ -109,8 +109,9 @@ export interface Store extends State {
   choosePlan(plan: Plan): Promise<void>;
   /** Active subscription: upgrade now (prorated, period unchanged) or schedule a downgrade for the period end. */
   changePlan(plan: Plan): Promise<"upgraded" | "scheduled">;
-  cancelSubscription(): void;
-  analyze(input: { imageUrl: string; context: string; looksLikeChart: boolean }): Promise<Analysis>;
+  cancelSubscription(): Promise<void>;
+  /** Sends the chart to the analysis route. Throws an Error whose message is an AnalyzeError key. */
+  analyze(input: { file: File; context: string }): Promise<Analysis>;
   addJournalEntry(e: Omit<JournalEntry, "id">): JournalEntry;
   updateJournalEntry(id: string, patch: Partial<JournalEntry>): void;
   deleteJournalEntry(id: string): void;
@@ -141,8 +142,50 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [journalReady, setJournalReady] = useState(false);
+  const [liveSub, setLiveSub] = useState<Subscription | null>(null);
+  const [liveUsage, setLiveUsage] = useState<Usage>({ month: 0, today: 0 });
+  const [liveAnalyses, setLiveAnalyses] = useState<Analysis[]>([]);
+  const [accountReady, setAccountReady] = useState(false);
 
   const authId = authUser?.id;
+  /** Subscription, usage this period and the analyses with signed chart URLs. */
+  const loadAccount = useCallback(async () => {
+    const { data: sub } = await supabase.from("subscriptions").select("plan,status,period_start,period_end,pending_plan").maybeSingle();
+    const subscription: Subscription | null =
+      sub && sub.plan && sub.status !== "none"
+        ? { plan: sub.plan, status: sub.status, periodStart: sub.period_start ?? new Date().toISOString(), periodEnd: sub.period_end ?? new Date().toISOString(), pendingPlan: sub.pending_plan ?? undefined }
+        : null;
+    setLiveSub(subscription);
+
+    const periodStart = subscription?.periodStart ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+    const [{ data: counts }, { data: rows }] = await Promise.all([
+      supabase.rpc("usage_counts", { period_start: periodStart }),
+      supabase.from("analyses").select("*").order("created_at", { ascending: false }),
+    ]);
+    const c = Array.isArray(counts) ? counts[0] : counts;
+    setLiveUsage({ month: c?.month ?? 0, today: c?.today ?? 0 });
+
+    const list = (rows ?? []) as AnalysisRow[];
+    const paths = list.map((r) => r.image_path).filter((p): p is string => !!p);
+    const urls = new Map<string, string>();
+    if (paths.length) {
+      const { data: signed } = await supabase.storage.from("charts").createSignedUrls(paths, 3600);
+      signed?.forEach((x) => x.path && x.signedUrl && urls.set(x.path, x.signedUrl));
+    }
+    setLiveAnalyses(list.map((r) => rowToAnalysis(r, r.image_path ? (urls.get(r.image_path) ?? null) : null, null)));
+    setAccountReady(true);
+  }, [supabase]);
+  useEffect(() => {
+    if (!authId) {
+      setLiveSub(null);
+      setLiveUsage({ month: 0, today: 0 });
+      setLiveAnalyses([]);
+      setAccountReady(false);
+      return;
+    }
+    loadAccount();
+  }, [authId, loadAccount]);
+
   const loadJournal = useCallback(async () => {
     const { data } = await supabase.from("journal_entries").select("*").order("date", { ascending: false });
     setJournal(((data ?? []) as JournalRow[]).map(fromRow));
@@ -231,7 +274,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const base = state ?? demoState();
   // Settings come from the profile once signed in (database); the local copy is only the fallback before that.
-  const s: State = { ...base, settings: profile?.settings ?? base.settings };
+  // Analyses carry the id of their journal entry (derived from the journal rows).
+  const analysesView = liveAnalyses.map((a) => ({ ...a, journalEntryId: journal.find((j) => j.analysisId === a.id)?.id ?? null }));
+  const s: State = { ...base, settings: profile?.settings ?? base.settings, subscription: liveSub, usage: liveUsage, analyses: analysesView };
   // Display preferences reach the formatters before any child renders.
   setFormatPrefs(s.settings);
   const limit = s.subscription ? PLAN_LIMITS[s.subscription.plan].monthly : 0;
@@ -252,7 +297,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       journal,
       session: !!authUser,
       emailVerified: !!authUser?.email_confirmed_at,
-      ready: state !== null && authUser !== undefined && (authUser === null || (profile !== null && journalReady)),
+      ready: state !== null && authUser !== undefined && (authUser === null || (profile !== null && journalReady && accountReady)),
       limit,
       canAnalyze,
 
@@ -291,51 +336,49 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password` });
       },
 
+      // Development stand-in for Stripe (see PLAN.md, phase 3): the dev route sets the plan without a payment.
       async choosePlan(plan) {
-        await sleep(700); // Stripe Checkout redirect in the real app
-        const now = new Date();
-        update((st) => ({
-          ...st,
-          subscription: {
-            plan,
-            status: "active",
-            periodStart: now.toISOString(),
-            periodEnd: new Date(now.getFullYear(), now.getMonth() + 1, now.getDate()).toISOString(),
-          },
-        }));
+        const res = await fetch("/api/dev/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "choose", plan }) });
+        if (!res.ok) throw new Error("Could not start the plan.");
+        await loadAccount();
       },
 
       async changePlan(plan) {
-        await sleep(700); // Stripe subscription update in the real app
         const current = s.subscription;
         if (!current) return "upgraded";
         const up = PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current.plan].monthly;
-        update((st) =>
-          st.subscription
-            ? { ...st, subscription: up ? { ...st.subscription, plan, pendingPlan: undefined } : { ...st.subscription, pendingPlan: plan === st.subscription.plan ? undefined : plan } }
-            : st,
-        );
+        const res = await fetch("/api/dev/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "change", plan }) });
+        if (!res.ok) throw new Error("Could not change the plan.");
+        await loadAccount();
         return up ? "upgraded" : "scheduled";
       },
 
-      cancelSubscription() {
-        update((st) => (st.subscription ? { ...st, subscription: { ...st.subscription, status: "canceled" } } : st));
+      async cancelSubscription() {
+        await fetch("/api/dev/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "cancel" }) });
+        await loadAccount();
       },
 
-      async analyze({ imageUrl, context, looksLikeChart }) {
-        // Without a plan the request still "runs", then the paywall takes over (server returns 402 later).
-        if (!canAnalyze.ok && canAnalyze.reason !== "no_subscription") throw new Error(canAnalyze.reason);
-        await sleep(ANALYSIS_MS);
-        // A non-chart image is rejected first and never counts against the monthly or daily limit.
-        if (!looksLikeChart) throw new Error("not_a_chart");
-        if (!canAnalyze.ok) throw new Error(canAnalyze.reason);
-        const mode = s.subscription?.plan === "ultra" ? "deep" : "standard";
-        const analysis = generateMockAnalysis({ id: uid("a"), imageUrl, context, mode });
-        update((st) => ({
-          ...st,
-          analyses: [analysis, ...st.analyses],
-          usage: { month: st.usage.month + 1, today: st.usage.today + 1 },
-        }));
+      async analyze({ file, context }) {
+        const started = Date.now();
+        const form = new FormData();
+        form.append("image", file);
+        form.append("context", context);
+        let res: Response;
+        try {
+          res = await fetch("/api/analyze", { method: "POST", body: form });
+        } catch {
+          throw new Error("ai_unavailable");
+        }
+        // The thinking phase lasts at least ANALYSIS_MS, whatever the outcome, so the screen behaves the same every time.
+        await sleep(Math.max(0, ANALYSIS_MS - (Date.now() - started)));
+        if (!res.ok) {
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          const known: AnalyzeError[] = ["no_subscription", "monthly_limit", "daily_limit", "not_a_chart", "file_type", "file_size", "ai_declined", "suspended"];
+          throw new Error(known.includes(body.error as AnalyzeError) ? (body.error as string) : "ai_unavailable");
+        }
+        const { analysis } = (await res.json()) as { analysis: Analysis };
+        setLiveAnalyses((list) => [analysis, ...list]);
+        setLiveUsage((u) => ({ month: u.month + 1, today: u.today + 1 }));
         return analysis;
       },
 
@@ -371,7 +414,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       deleteJournalEntry(id) {
         setJournal((j) => j.filter((x) => x.id !== id));
-        update((st) => ({ ...st, analyses: st.analyses.map((a) => (a.journalEntryId === id ? { ...a, journalEntryId: null } : a)) }));
         supabase
           .from("journal_entries")
           .delete()
@@ -398,10 +440,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           result: "open",
           pnl: null,
           notes: `From analysis on ${a.timeframe}.`,
-          analysisId: isUuid(a.id) ? a.id : null,
+          analysisId: a.id,
         };
         setJournal((j) => [entry, ...j]);
-        update((st) => ({ ...st, analyses: st.analyses.map((x) => (x.id === analysisId ? { ...x, journalEntryId: entry.id } : x)) }));
         supabase
           .from("journal_entries")
           .insert({ id: entry.id, ...toRow(entry) })
@@ -475,7 +516,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state, authUser, profile, journal, journalReady],
+    [state, authUser, profile, journal, journalReady, liveSub, liveUsage, liveAnalyses, accountReady],
   );
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;

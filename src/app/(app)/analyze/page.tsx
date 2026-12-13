@@ -9,7 +9,7 @@ import { AnalysisResult } from "@/components/AnalysisResult";
 import "../../../styles/analyze.css";
 import { DAILY_CAP, type Analysis, type Plan } from "@/lib/types";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 
 const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "file_size" | "read", { title: string; text: string }> = {
@@ -17,7 +17,10 @@ const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "f
   daily_limit: { title: "Daily cap reached", text: `You reached the fair-use cap of ${DAILY_CAP} analyses today. Try again tomorrow.` },
   not_a_chart: { title: "Not a chart", text: "This doesn't look like a chart. Upload a screenshot of a price chart." },
   file_type: { title: "Unsupported file", text: "Upload a PNG, JPG or WebP image." },
-  file_size: { title: "File too large", text: "The image is larger than 10 MB. Crop it or export a smaller screenshot." },
+  file_size: { title: "File too large", text: "The image is larger than 5 MB. Crop it or export a smaller screenshot." },
+  ai_unavailable: { title: "The analysis did not run", text: "Something went wrong on our side. Nothing was counted. Try again in a moment." },
+  ai_declined: { title: "This chart could not be analyzed", text: "The analysis was declined for this image. Nothing was counted. Try another screenshot." },
+  suspended: { title: "Account suspended", text: "Your account cannot run analyses right now. Contact support." },
   read: { title: "Could not read the image", text: "Try another file." },
 };
 
@@ -49,6 +52,7 @@ export default function AnalyzePage() {
   const [result, setResult] = useState<Analysis | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState("");
   const [context, setContext] = useState("");
   const [drag, setDrag] = useState(false);
@@ -56,7 +60,6 @@ export default function AnalyzePage() {
   const [error, setError] = useState<keyof typeof ERRORS | null>(null);
   const [checkout, setCheckout] = useState<Plan | null>(null);
   const [pendingRun, setPendingRun] = useState(false);
-  const [simulateNonChart, setSimulateNonChart] = useState(false);
 
   const hasPlan = store.subscription?.status === "active";
 
@@ -68,6 +71,7 @@ export default function AnalyzePage() {
     if (file.size > MAX_BYTES) return setError("file_size");
     try {
       setPreview(await fileToThumbnail(file));
+      setFile(file);
       setFileName(file.name || "Pasted image");
     } catch {
       setError("read");
@@ -88,11 +92,11 @@ export default function AnalyzePage() {
   }, [phase]);
 
   async function run() {
-    if (!preview) return;
+    if (!preview || !file) return;
     setError(null);
     setPhase("running");
     try {
-      const a = await store.analyze({ imageUrl: preview, context: context.trim(), looksLikeChart: !simulateNonChart });
+      const a = await store.analyze({ file, context: context.trim() });
       setResult(a);
       setPhase("reveal");
     } catch (err) {
@@ -128,6 +132,7 @@ export default function AnalyzePage() {
 
   function reset() {
     setPreview(null);
+    setFile(null);
     setFileName("");
     setPhase("idle");
     setError(null);
@@ -241,13 +246,6 @@ export default function AnalyzePage() {
             </div>
             <p className="wz-note">{hasPlan ? `${store.usage.month} of ${store.limit} this month · ` : ""}Not financial advice.</p>
           </div>
-
-          {process.env.NODE_ENV === "development" && (
-            <label className="wz-demo">
-              <input type="checkbox" checked={simulateNonChart} onChange={(e) => setSimulateNonChart(e.target.checked)} />
-              Dev only: treat the next upload as a non-chart image
-            </label>
-          )}
         </section>
       )}
     </div>

@@ -34,18 +34,21 @@ Open decision: `language` stays English only, the mock `overlay` field is droppe
 ### 1d. Data slices (one at a time, each its own commit)
 1. [x] Settings and profile name (profiles table)
 2. [~] Journal (journal_entries table; code done, waiting for a first test; stats stay computed in the client). Until analyses are real rows, `analysis_id` is stored only for real uuids, so journal entries from mock analyses lose the link.
-3. [ ] History and analyses (read side; the write side comes with phase 2)
-4. [ ] Subscription and usage (read side from `subscriptions` and `usage_counts`; the write side comes with Stripe)
+3. [~] History and analyses read from the `analyses` table with signed chart URLs (code done, untested until the first real analysis)
+4. [~] Subscription and usage read from `subscriptions` and `usage_counts`. Plan changes go through `/api/dev/plan` (development only, no payment) until Stripe replaces it.
 Keep the `useStore()` shape where it helps, so pages change little. Remove the mock store only when the last slice is moved. Add a seed script for dev data.
 
-## 2. Analysis route `[ ]`
+## 2. Analysis route `[~]` (code written in `src/app/api/analyze/route.ts`; needs `ANTHROPIC_API_KEY` and a first test)
 Server route, API key only on the server:
 - Checks subscription status, monthly limit (Pro 100, Ultra 200) and daily fair-use cap (about 15) before every call.
 - Rejects non-chart images before counting against the limits.
 - Anthropic call (Sonnet) with prompt caching and a structured result (schema-validated): verdict, confidence, levels, zones, reasons, invalidation.
 - Saves the chart to Storage and the result to `analyses`, logs tokens in and out and the cost per analysis.
 - A failed call can be retried and does not count against the limits.
-- Test with about ten real charts, review quality and real cost per analysis, then check the prices (29 and 49 USD) against it.
+- Done in code: order is identity, suspended check, plan, monthly and daily limits, image checks (type, 5 MB), model call (`claude-sonnet-5-5`, structured output, refusal fallback on), level sanity check (incoherent levels become NO TRADE), then save image and row. Non-charts and failures are not saved and not counted.
+- Not cached yet: the system prompt is shorter than the minimum cacheable size, so `cache_control` has no effect until it grows.
+- Open: record the cost of rejected calls (non-chart, declined), and a retry button in the UI.
+- Test with about ten real charts, review quality and real cost per analysis (`select avg(cost_usd) from analyses`), then check the prices (29 and 49 USD) against it.
 - Ultra "deeper analysis" mode (optimized prompt) is built here; until then the Ultra advantage is only in the pricing text.
 
 ## 3. Stripe `[ ]`
