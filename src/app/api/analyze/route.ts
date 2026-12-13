@@ -12,7 +12,8 @@ import { DAILY_CAP, PLAN_LIMITS, type Plan } from "@/lib/types";
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+// Only Claude Sonnet 5.5, on purpose: no env override and no fallback model (cost and quality are measured against this one model).
+const MODEL = "claude-sonnet-5-5";
 const MAX_BYTES = 5 * 1024 * 1024; // the API accepts images up to 5 MB
 const TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
 
@@ -66,11 +67,9 @@ export async function POST(request: Request) {
   const client = new Anthropic();
   let response;
   try {
-    response = await client.beta.messages.parse({
+    response = await client.messages.parse({
       model: MODEL,
       max_tokens: 8000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
       system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
       messages: [
         {
@@ -88,6 +87,7 @@ export async function POST(request: Request) {
     return fail("ai_unavailable", 502);
   }
 
+  if (response.model !== MODEL) console.error(`Unexpected model ${response.model}, expected ${MODEL}`);
   if (response.stop_reason === "refusal") return fail("ai_declined", 502);
   const out = response.parsed_output;
   if (!out) return fail("ai_invalid", 502);

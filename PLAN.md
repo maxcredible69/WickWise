@@ -45,7 +45,7 @@ Server route, API key only on the server:
 - Anthropic call (Sonnet) with prompt caching and a structured result (schema-validated): verdict, confidence, levels, zones, reasons, invalidation.
 - Saves the chart to Storage and the result to `analyses`, logs tokens in and out and the cost per analysis.
 - A failed call can be retried and does not count against the limits.
-- Done in code: order is identity, suspended check, plan, monthly and daily limits, image checks (type, 5 MB), model call (`claude-sonnet-5-5`, structured output, refusal fallback on), level sanity check (incoherent levels become NO TRADE), then save image and row. Non-charts and failures are not saved and not counted.
+- Done in code: order is identity, suspended check, plan, monthly and daily limits, image checks (type, 5 MB), model call (always and only `claude-sonnet-5-5`: hardcoded, no env override, no fallback model; a refusal returns an error and is not counted), level sanity check (incoherent levels become NO TRADE), then save image and row. Non-charts and failures are not saved and not counted.
 - Not cached yet: the system prompt is shorter than the minimum cacheable size, so `cache_control` has no effect until it grows.
 - Open: record the cost of rejected calls (non-chart, declined), and a retry button in the UI.
 - Test with about ten real charts, review quality and real cost per analysis (`select avg(cost_usd) from analyses`), then check the prices (29 and 49 USD) against it.
