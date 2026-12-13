@@ -20,7 +20,6 @@ const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "f
   file_size: { title: "File too large", text: "The image is larger than 5 MB. Crop it or export a smaller screenshot." },
   ai_unavailable: { title: "The analysis did not run", text: "Something went wrong on our side. Nothing was counted. Try again in a moment." },
   ai_declined: { title: "This chart could not be analyzed", text: "The analysis was declined for this image. Nothing was counted. Try another screenshot." },
-  not_configured: { title: "Analysis is not set up", text: "The analysis service has no API key yet. Nothing was counted." },
   suspended: { title: "Account suspended", text: "Your account cannot run analyses right now. Contact support." },
   read: { title: "Could not read the image", text: "Try another file." },
 };
