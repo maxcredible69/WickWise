@@ -1,0 +1,65 @@
+# Wickwise roadmap
+
+Where the project stands and what comes next. Read this at the start of a session; update the status marks as work lands.
+Status: `[x]` done, `[~]` in progress, `[ ]` not started. Spec lives in `PRD.md`, rules in `CLAUDE.md`.
+
+## 0. Frontend with mock data `[x]`
+Landing, auth pages, dashboard, analyze (loading and reveal), history, journal (table, drawer, edit page), calculator, billing, settings, profile, admin, dark and light theme, format preferences. Everything runs on the localStorage mock store (`src/lib/store.tsx`, `mock-analysis.ts`, `seed.ts`). The domain types in `src/lib/types.ts` mirror the planned tables.
+
+## 1. Supabase foundation `[~]` (now)
+Goal: real accounts and real data, with Row-Level-Security, replacing localStorage slice by slice.
+
+### 1a. Set up (user does this, see "Your steps" in the chat message that created this file)
+- [ ] Supabase project (EU region), keys in `.env.local` (never committed, never pasted into chat).
+- [ ] Auth settings: email provider with confirmation, redirect URLs for localhost, later the real domain.
+- [ ] Supabase CLI linked (optional but recommended) or SQL pasted into the SQL editor.
+
+### 1b. Schema and security (Claude writes, `supabase/migrations/*.sql`)
+Tables (all with `user_id uuid references auth.users on delete cascade`, RLS on):
+- `profiles` (id = auth user id, name, is_admin, suspended, settings jsonb or columns, created_at). Trigger creates the row on signup.
+- `subscriptions` (user_id, plan, status, stripe_customer_id, stripe_subscription_id, period_start, period_end, pending_plan). Written only by the server (Stripe webhook).
+- `analyses` (id, user_id, created_at, image_path, context, pair, timeframe, verdict, confidence, entry, stop_loss, tp1, tp2, zones jsonb, reasons jsonb, invalidation, mode, model, input_tokens, output_tokens, cost_usd, journal_entry_id). Written only by the analysis route.
+- `journal_entries` (id, user_id, date, pair, direction, entry, stop_loss, take_profit, result, pnl, notes, analysis_id).
+- Usage is computed, not stored: a view or function counting analyses per billing period and per day.
+Policies: owner can select/insert/update/delete own journal rows; owner can select own analyses and subscription; admin reads aggregates through a security-definer `is_admin()` check; analyses and subscriptions are never writable from the browser.
+Storage: private bucket `charts`, path `{user_id}/{analysis_id}.png`, owner-only policies.
+Open decision: `language` stays English only, the mock `overlay` field is dropped.
+
+### 1c. Auth `[ ]`
+- `@supabase/supabase-js` + `@supabase/ssr`: browser client, server client, middleware refreshing the session.
+- Replace login, signup, logout, forgot and reset password, email verification, change email and password with Supabase Auth. Google sign-in later (needs a Google Cloud OAuth client).
+- Middleware guard for `(app)/` instead of the client guard. Admin check from `profiles.is_admin`.
+- Delete account: server route with the service role, removes all data and charts.
+
+### 1d. Data slices (one at a time, each its own commit)
+1. Settings and profile
+2. Journal (entries, stats stay computed in the client from the user's own rows)
+3. History and analyses (read side; the write side comes with phase 2)
+Keep the `useStore()` shape where it helps, so pages change little. Remove the mock store only when the last slice is moved. Add a seed script for dev data.
+
+## 2. Analysis route `[ ]`
+Server route, API key only on the server:
+- Checks subscription status, monthly limit (Pro 100, Ultra 200) and daily fair-use cap (about 15) before every call.
+- Rejects non-chart images before counting against the limits.
+- Anthropic call (Sonnet) with prompt caching and a structured result (schema-validated): verdict, confidence, levels, zones, reasons, invalidation.
+- Saves the chart to Storage and the result to `analyses`, logs tokens in and out and the cost per analysis.
+- A failed call can be retried and does not count against the limits.
+- Test with about ten real charts, review quality and real cost per analysis, then check the prices (29 and 49 USD) against it.
+- Ultra "deeper analysis" mode (optimized prompt) is built here; until then the Ultra advantage is only in the pricing text.
+
+## 3. Stripe `[ ]`
+Products and prices (Pro, Ultra), Checkout, customer portal, webhooks writing `subscriptions` (created, updated, deleted, payment failed). Upgrade immediately, downgrade at period end, past-due handling. No free tier.
+
+## 4. Admin `[ ]`
+Real user list, usage and AI cost per user and in total, revenue from subscriptions, suspend a user. Access only for `is_admin`.
+
+## 5. Launch checklist `[ ]`
+- Legal texts final (terms, privacy, risk disclosure, imprint CH), including the claim on the landing FAQ that charts are not used for training.
+- Remaining pages on the new look: admin, forgot-password polish, paywall cards.
+- Rate limiting, error and empty states, analysis failure and retry UX, onboarding after purchase.
+- Vercel deploy, production Supabase project (separate from dev), production Stripe, domain, monitoring.
+- Favicon files from the brand ZIP (`favicon.ico`, `apple-icon.png`; `icon.svg` is a placeholder).
+
+## Notes
+- Landing page is final (glass layout, always dark). Do not redesign it without being asked.
+- Commits are local; push only when asked. Notes in the Obsidian vault are in German, repo files in English.

@@ -27,6 +27,7 @@ Next.js (TypeScript), Supabase (Auth, Postgres, Storage, RLS), Stripe, Anthropic
 
 ## Workflow
 Plan first, small commits, ask before big architecture changes.
+Roadmap and status: `PLAN.md`. Read it at the start of a session; "what is next?" is answered from it, and its status marks are updated as work lands.
 
 ## Project memory (Obsidian)
 Vault: `/Users/max/Desktop/obsidian-claude/Claude Code/Wickwise/`. At the start of every session read `Wickwise.md` and `Offene Punkte.md` there. Keep it current while working: decisions go to `Entscheidungen.md`, bugs and lessons to `Erkenntnisse.md`, backlog to `Offene Punkte.md`, and update `Design System.md` / `Regeln.md` / `Architektur.md` when those change. Notes are in German. Repo files (`PRD.md`, this file, `design-system/`) stay the source of truth.
