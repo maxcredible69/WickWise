@@ -10,15 +10,15 @@ Landing, auth pages, dashboard, analyze (loading and reveal), history, journal (
 Goal: real accounts and real data, with Row-Level-Security, replacing localStorage slice by slice.
 
 ### 1a. Set up (user does this, see "Your steps" in the chat message that created this file)
-- [ ] Supabase project (EU region), keys in `.env.local` (never committed, never pasted into chat).
+- [x] Supabase project created, keys in `.env.local` (not committed). The service-role key was pasted into the chat once: rotate it (or use a fresh project) before production.
 - [ ] Auth settings: email provider with confirmation, redirect URLs for localhost, later the real domain.
 - [ ] Supabase CLI linked (optional but recommended) or SQL pasted into the SQL editor.
 
-### 1b. Schema and security (Claude writes, `supabase/migrations/*.sql`)
+### 1b. Schema and security `[~]` (migration written in `supabase/migrations/20261213000001_init.sql`, not applied yet)
 Tables (all with `user_id uuid references auth.users on delete cascade`, RLS on):
 - `profiles` (id = auth user id, name, is_admin, suspended, settings jsonb or columns, created_at). Trigger creates the row on signup.
 - `subscriptions` (user_id, plan, status, stripe_customer_id, stripe_subscription_id, period_start, period_end, pending_plan). Written only by the server (Stripe webhook).
-- `analyses` (id, user_id, created_at, image_path, context, pair, timeframe, verdict, confidence, entry, stop_loss, tp1, tp2, zones jsonb, reasons jsonb, invalidation, mode, model, input_tokens, output_tokens, cost_usd, journal_entry_id). Written only by the analysis route.
+- `analyses` (id, user_id, created_at, image_path, context, pair, timeframe, verdict, confidence, entry, stop_loss, tp1, tp2, zones jsonb, reasons jsonb, invalidation, mode, model, input_tokens, output_tokens, cost_usd, one journal entry per analysis via `journal_entries.analysis_id`, no column on analyses). Written only by the analysis route.
 - `journal_entries` (id, user_id, date, pair, direction, entry, stop_loss, take_profit, result, pnl, notes, analysis_id).
 - Usage is computed, not stored: a view or function counting analyses per billing period and per day.
 Policies: owner can select/insert/update/delete own journal rows; owner can select own analyses and subscription; admin reads aggregates through a security-definer `is_admin()` check; analyses and subscriptions are never writable from the browser.
