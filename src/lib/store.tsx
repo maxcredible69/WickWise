@@ -91,7 +91,7 @@ const toRow = (e: Partial<JournalEntry>) => {
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export type AnalyzeError = "no_subscription" | "monthly_limit" | "daily_limit" | "not_a_chart" | "file_type" | "file_size" | "ai_unavailable" | "ai_declined" | "suspended";
+export type AnalyzeError = "no_subscription" | "monthly_limit" | "daily_limit" | "not_a_chart" | "file_type" | "file_size" | "ai_unavailable" | "ai_declined" | "suspended" | "not_configured";
 
 export interface Store extends State {
   ready: boolean;
@@ -373,7 +373,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await sleep(Math.max(0, ANALYSIS_MS - (Date.now() - started)));
         if (!res.ok) {
           const body = (await res.json().catch(() => ({}))) as { error?: string };
-          const known: AnalyzeError[] = ["no_subscription", "monthly_limit", "daily_limit", "not_a_chart", "file_type", "file_size", "ai_declined", "suspended"];
+          const known: AnalyzeError[] = ["no_subscription", "monthly_limit", "daily_limit", "not_a_chart", "file_type", "file_size", "ai_declined", "suspended", "not_configured"];
           throw new Error(known.includes(body.error as AnalyzeError) ? (body.error as string) : "ai_unavailable");
         }
         const { analysis } = (await res.json()) as { analysis: Analysis };
