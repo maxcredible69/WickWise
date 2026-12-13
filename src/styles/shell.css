@@ -54,7 +54,6 @@ html[data-theme="dark"] .ui.wd {
 /* Sidebar: floating card */
 .wd-sidebar { position: sticky; top: 16px; height: calc(100vh - 32px); width: 248px; flex: none; display: flex; flex-direction: column; padding: 20px 12px 12px; background: var(--wd-glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--wd-glass-line); border-radius: 24px; box-shadow: var(--wd-shadow); }
 .wd-brand { display: block; padding: 0 12px 20px; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--wd-ink); }
-.wd-brand .ww-wordmark { font-size: 24px !important; }
 .wd-nav { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .wd-nav__item { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--wd-body); transition: background-color 140ms, color 140ms; }
 .wd-nav__item svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }

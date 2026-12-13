@@ -14,7 +14,7 @@ Next.js (TypeScript), Supabase (Auth, Postgres, Storage, RLS), Stripe, Anthropic
 - BUY/SELL: always word + arrow, never colour alone.
 
 ## UI
-- `design-system/` is the source of truth (README.md, tokens.json). Dark and Light themes both required; Schibsted Grotesk, no mono font; accent blue is the only brand colour; wordmark "Wickwise" in Schibsted Grotesk Bold, no logo square.
+- `design-system/` is the source of truth (README.md, tokens.json). Dark and Light themes both required; Schibsted Grotesk, no mono font; accent blue is the only brand colour; logo lockup (mark + "Wickwise") from `public/brand/` (`logo-light.png` on light, `logo-dark.png` in dark theme, shown via the `Wordmark` component); favicon is `src/app/icon.png`.
 - Structure from hairlines (`line`) and spacing. No cards except PricingTier. No eyebrows, gradients, left-border accents, decorative icons.
 - BUY/SELL: always word + arrow. Results: icon + word in buy/sell/muted, no pill backgrounds.
 - Numbers (deliberate exception to "one family", chosen by Mäx): inside the app, `ww-num` / `ui-num` / `is-num` render in SF Pro via the system font stack with tabular digits (`--ui-font-num`). Put the class on the number only, not on captions with words. Landing page keeps Schibsted.

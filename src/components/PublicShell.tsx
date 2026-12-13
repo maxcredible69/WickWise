@@ -12,7 +12,7 @@ export function PublicShell({ children, minimal = false }: { children: ReactNode
       <header className="ww-pubheader">
         <div className="ww-container ww-pubheader__inner">
           <Link href="/" className="ww-wordmark-link" aria-label="Wickwise home">
-            <Wordmark />
+            <Wordmark height={36} />
           </Link>
           <nav className="ww-pubheader__nav" aria-label="Account">
             <ThemeToggle />

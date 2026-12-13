@@ -120,7 +120,7 @@ export function AppSidebar() {
   return (
     <aside className="wd-sidebar" aria-label="Sidebar">
       <Link href="/dashboard" className="wd-brand ww-wordmark-link" aria-label="Wickwise dashboard">
-        <Wordmark size={24} />
+        <Wordmark height={32} />
       </Link>
 
       <nav className="wd-sidebar__main" aria-label="Main">

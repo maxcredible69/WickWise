@@ -40,7 +40,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <button type="button" onClick={() => setOpen(true)} aria-label="Open sidebar">
               <PanelLeft size={20} />
             </button>
-            <Wordmark size={22} />
+            <Wordmark height={28} />
           </div>
           <main className="wd-page">{children}</main>
         </div>

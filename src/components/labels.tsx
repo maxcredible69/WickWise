@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, Check, Minus, X } from "lucide-react";
+import { Logo } from "./Logo";
 import type { Direction, TradeResult, Verdict } from "@/lib/types";
 import { Badge } from "./ui";
 
@@ -56,10 +57,7 @@ export function Disclaimer() {
 }
 
 /** Wordmark for the landing page header (old design system). */
-export function Wordmark({ size = 22 }: { size?: number }) {
-  return (
-    <span className="ww-wordmark" style={{ fontSize: size }}>
-      Wickwise
-    </span>
-  );
+/** The brand wordmark. `height` is kept for existing callers; it maps to the font size. */
+export function Wordmark({ height = 32 }: { height?: number }) {
+  return <Logo size={Math.round(height * 0.78)} />;
 }
