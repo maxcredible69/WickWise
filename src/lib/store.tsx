@@ -87,7 +87,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
   // undefined = still checking, null = signed out
   const [authUser, setAuthUser] = useState<AuthUser | null | undefined>(undefined);
-  const [profile, setProfile] = useState<{ name: string; isAdmin: boolean } | null>(null);
+  const [profile, setProfile] = useState<{ name: string; isAdmin: boolean; settings: Settings } | null>(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setAuthUser(data.user ?? null));
@@ -104,11 +104,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     supabase
       .from("profiles")
-      .select("name,is_admin")
+      .select("name,is_admin,settings")
       .eq("id", authId)
       .single()
       .then(({ data }) => {
-        if (!cancelled) setProfile({ name: data?.name ?? "", isAdmin: !!data?.is_admin });
+        if (cancelled) return;
+        let settings: Settings = { ...seedSettings(), ...((data?.settings as Partial<Settings>) ?? {}) };
+        // First sign-in: the database default time zone is UTC; take the browser's instead.
+        if (!(data?.settings as { initialized?: boolean } | undefined)?.initialized) {
+          settings = { ...settings, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" };
+          supabase.from("profiles").update({ settings: { ...settings, initialized: true } }).eq("id", authId).then(() => {});
+        }
+        setProfile({ name: data?.name ?? "", isAdmin: !!data?.is_admin, settings });
       });
     return () => {
       cancelled = true;
@@ -161,7 +168,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback((fn: (s: State) => State) => setState((s) => (s ? fn(s) : s)), []);
 
-  const s = state ?? demoState();
+  const base = state ?? demoState();
+  // Settings come from the profile once signed in (database); the local copy is only the fallback before that.
+  const s: State = { ...base, settings: profile?.settings ?? base.settings };
   // Display preferences reach the formatters before any child renders.
   setFormatPrefs(s.settings);
   const limit = s.subscription ? PLAN_LIMITS[s.subscription.plan].monthly : 0;
@@ -311,14 +320,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       updateSettings(patch) {
-        update((st) => ({ ...st, settings: { ...st.settings, ...patch } }));
+        if (!authUser || !profile) return;
+        const next = { ...profile.settings, ...patch };
+        setProfile({ ...profile, settings: next });
+        supabase
+          .from("profiles")
+          .update({ settings: { ...next, initialized: true } })
+          .eq("id", authUser.id)
+          .then(({ error }) => {
+            if (error) console.error("Saving settings failed", error.message);
+          });
       },
 
       async updateProfile(patch) {
         if (!authUser) return;
         if (patch.name !== undefined && patch.name !== (profile?.name ?? "")) {
           const { error } = await supabase.from("profiles").update({ name: patch.name }).eq("id", authUser.id);
-          if (!error) setProfile((p) => ({ name: patch.name!, isAdmin: p?.isAdmin ?? false }));
+          if (!error) setProfile((p) => (p ? { ...p, name: patch.name! } : p));
         }
         // The login email only changes after the confirmation mail: until then the new address is pending (new_email).
         if (patch.email !== undefined && patch.email !== authUser.email) {
