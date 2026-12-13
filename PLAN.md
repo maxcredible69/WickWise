@@ -32,9 +32,10 @@ Open decision: `language` stays English only, the mock `overlay` field is droppe
 - Delete account: server route with the service role, removes all data and charts.
 
 ### 1d. Data slices (one at a time, each its own commit)
-1. Settings and profile
-2. Journal (entries, stats stay computed in the client from the user's own rows)
-3. History and analyses (read side; the write side comes with phase 2)
+1. [x] Settings and profile name (profiles table)
+2. [~] Journal (journal_entries table; code done, waiting for a first test; stats stay computed in the client). Until analyses are real rows, `analysis_id` is stored only for real uuids, so journal entries from mock analyses lose the link.
+3. [ ] History and analyses (read side; the write side comes with phase 2)
+4. [ ] Subscription and usage (read side from `subscriptions` and `usage_counts`; the write side comes with Stripe)
 Keep the `useStore()` shape where it helps, so pages change little. Remove the mock store only when the last slice is moved. Add a seed script for dev data.
 
 ## 2. Analysis route `[ ]`

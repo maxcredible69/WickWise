@@ -44,6 +44,50 @@ function demoState(withPlan = false): State {
   };
 }
 
+const isUuid = (v: string | null | undefined): v is string => !!v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
+interface JournalRow {
+  id: string;
+  date: string;
+  pair: string;
+  direction: JournalEntry["direction"];
+  entry: number;
+  stop_loss: number;
+  take_profit: number;
+  result: JournalEntry["result"];
+  pnl: number | null;
+  notes: string;
+  analysis_id: string | null;
+}
+const fromRow = (r: JournalRow): JournalEntry => ({
+  id: r.id,
+  date: r.date,
+  pair: r.pair,
+  direction: r.direction,
+  entry: Number(r.entry),
+  stopLoss: Number(r.stop_loss),
+  takeProfit: Number(r.take_profit),
+  result: r.result,
+  pnl: r.pnl === null ? null : Number(r.pnl),
+  notes: r.notes,
+  analysisId: r.analysis_id,
+});
+/** Camel-case patch to database columns. `analysis_id` only when it is a real uuid (mock analyses have no database row yet). */
+const toRow = (e: Partial<JournalEntry>) => {
+  const row: Record<string, unknown> = {};
+  if (e.date !== undefined) row.date = e.date;
+  if (e.pair !== undefined) row.pair = e.pair;
+  if (e.direction !== undefined) row.direction = e.direction;
+  if (e.entry !== undefined) row.entry = e.entry;
+  if (e.stopLoss !== undefined) row.stop_loss = e.stopLoss;
+  if (e.takeProfit !== undefined) row.take_profit = e.takeProfit;
+  if (e.result !== undefined) row.result = e.result;
+  if (e.pnl !== undefined) row.pnl = e.pnl;
+  if (e.notes !== undefined) row.notes = e.notes;
+  if (e.analysisId !== undefined) row.analysis_id = isUuid(e.analysisId) ? e.analysisId : null;
+  return row;
+};
+
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -95,7 +139,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [supabase]);
 
+  const [journal, setJournal] = useState<JournalEntry[]>([]);
+  const [journalReady, setJournalReady] = useState(false);
+
   const authId = authUser?.id;
+  const loadJournal = useCallback(async () => {
+    const { data } = await supabase.from("journal_entries").select("*").order("date", { ascending: false });
+    setJournal(((data ?? []) as JournalRow[]).map(fromRow));
+    setJournalReady(true);
+  }, [supabase]);
+  useEffect(() => {
+    if (!authId) {
+      setJournal([]);
+      setJournalReady(false);
+      return;
+    }
+    loadJournal();
+  }, [authId, loadJournal]);
+
   useEffect(() => {
     if (!authId) {
       setProfile(null);
@@ -188,9 +249,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       ...s,
       user,
+      journal,
       session: !!authUser,
       emailVerified: !!authUser?.email_confirmed_at,
-      ready: state !== null && authUser !== undefined && (authUser === null || profile !== null),
+      ready: state !== null && authUser !== undefined && (authUser === null || (profile !== null && journalReady)),
       limit,
       canAnalyze,
 
@@ -278,28 +340,55 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       addJournalEntry(e) {
-        const entry = { ...e, id: uid("j") };
-        update((st) => ({ ...st, journal: [entry, ...st.journal] }));
+        // The id is created here so callers can use it at once; the row is written in the background.
+        const entry: JournalEntry = { ...e, id: crypto.randomUUID(), analysisId: isUuid(e.analysisId) ? e.analysisId : null };
+        setJournal((j) => [entry, ...j]);
+        supabase
+          .from("journal_entries")
+          .insert({ id: entry.id, ...toRow(entry) })
+          .then(({ error }) => {
+            if (error) {
+              console.error("Saving the trade failed", error.message);
+              loadJournal();
+            }
+          });
         return entry;
       },
 
       updateJournalEntry(id, patch) {
-        update((st) => ({ ...st, journal: st.journal.map((j) => (j.id === id ? { ...j, ...patch } : j)) }));
+        setJournal((j) => j.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+        supabase
+          .from("journal_entries")
+          .update(toRow(patch))
+          .eq("id", id)
+          .then(({ error }) => {
+            if (error) {
+              console.error("Updating the trade failed", error.message);
+              loadJournal();
+            }
+          });
       },
 
       deleteJournalEntry(id) {
-        update((st) => ({
-          ...st,
-          journal: st.journal.filter((j) => j.id !== id),
-          analyses: st.analyses.map((a) => (a.journalEntryId === id ? { ...a, journalEntryId: null } : a)),
-        }));
+        setJournal((j) => j.filter((x) => x.id !== id));
+        update((st) => ({ ...st, analyses: st.analyses.map((a) => (a.journalEntryId === id ? { ...a, journalEntryId: null } : a)) }));
+        supabase
+          .from("journal_entries")
+          .delete()
+          .eq("id", id)
+          .then(({ error }) => {
+            if (error) {
+              console.error("Deleting the trade failed", error.message);
+              loadJournal();
+            }
+          });
       },
 
       journalFromAnalysis(analysisId) {
         const a = s.analyses.find((x) => x.id === analysisId);
         if (!a || a.verdict === "none" || a.entry === null || a.stopLoss === null || a.tp1 === null) return null;
         const entry: JournalEntry = {
-          id: uid("j"),
+          id: crypto.randomUUID(),
           date: new Date().toISOString(),
           pair: a.pair,
           direction: a.verdict,
@@ -309,13 +398,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           result: "open",
           pnl: null,
           notes: `From analysis on ${a.timeframe}.`,
-          analysisId: a.id,
+          analysisId: isUuid(a.id) ? a.id : null,
         };
-        update((st) => ({
-          ...st,
-          journal: [entry, ...st.journal],
-          analyses: st.analyses.map((x) => (x.id === analysisId ? { ...x, journalEntryId: entry.id } : x)),
-        }));
+        setJournal((j) => [entry, ...j]);
+        update((st) => ({ ...st, analyses: st.analyses.map((x) => (x.id === analysisId ? { ...x, journalEntryId: entry.id } : x)) }));
+        supabase
+          .from("journal_entries")
+          .insert({ id: entry.id, ...toRow(entry) })
+          .then(({ error }) => {
+            if (error) {
+              console.error("Saving the trade failed", error.message);
+              loadJournal();
+            }
+          });
         return entry;
       },
 
@@ -364,6 +459,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           /* ignore */
         }
         await supabase.auth.signOut();
+        setJournal([]);
         setState({ ...demoState(), user: null, session: false, subscription: null, analyses: [], journal: [] });
       },
 
@@ -379,7 +475,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state, authUser, profile],
+    [state, authUser, profile, journal, journalReady],
   );
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
