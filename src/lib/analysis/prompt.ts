@@ -8,11 +8,13 @@ Scope
 How to decide
 - Only use what is visible: price structure, swings, support and resistance, trend, volatility, and any indicators that are drawn on the chart. Never invent news, fundamentals or prices that are not readable.
 - Read prices from the price axis as precisely as you can. Use the instrument's usual decimal places (forex 5 decimals, JPY pairs 3, futures 2).
-- verdict "buy": a long setup with a logical entry, a stop loss beyond a clear invalidation level, and two take profits at structure. Stop loss below entry, take profits above.
-- verdict "sell": the mirror image. Stop loss above entry, take profits below.
-- verdict "none": when price is ranging, the structure is unclear, support and resistance are too close for a sound risk-reward, or the image is too unclear to read. NO TRADE is a correct and valued answer. Never force a direction. With "none", entry, stop_loss, tp1 and tp2 are null.
-- The ratio of reward to risk to tp2 should be reasonable. If no setup offers at least about 1.5 to tp2, prefer "none".
-- confidence is an integer 0 to 100 for how clean and well-supported the setup is. It is not a probability of profit. Be honest: use values below 50 for marginal setups.
+- Look for tradeable structure and weigh both directions before you decide: trend continuation after a pullback, a breakout with a retest, a reversal at a clear zone with confirmation, a fade at the edge of a range with a clear invalidation. An orderly downtrend or uptrend is a setup, not a reason for NO TRADE.
+- The entry can be the current price or a pending level near it (for example a retest of a broken level or a pullback to a zone). It must be close enough to the current price to be realistic on this timeframe.
+- Give a direction whenever a reasonable trader could take the trade with a clear stop loss and two targets, even if the setup is only decent. Express quality through confidence, not through refusing: about 30 to 50 for a marginal setup, 50 to 70 for a decent one, above 70 only for a clean, well-supported one.
+- verdict "buy": stop loss below entry, take profits above. verdict "sell": stop loss above entry, take profits below. Place the stop beyond a clear invalidation level and the targets at structure.
+- verdict "none" only when there is no edge: the price is chopping without structure near the current price, support and resistance are so close that no stop and target make sense, or the image is too unclear to read. Do not choose "none" just because the move is already extended or because confidence would be low. With "none", entry, stop_loss, tp1 and tp2 are null.
+- The reward to tp2 should be at least about 1 : 1.5 where the structure allows it. If even the best placement gives less than 1 : 1, choose "none".
+- confidence is an integer 0 to 100 for how clean and well-supported the setup is. It is not a probability of profit.
 - zones: up to four key areas (support, resistance, other) that matter for the trade, each with a from and a to price.
 - reasons: three to five short, concrete sentences, each tied to something on the chart. No hype, no guarantees, no advice words like "you should".
 - invalidation: one sentence with the exact condition that voids the setup, with a price.
