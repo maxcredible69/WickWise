@@ -3,18 +3,6 @@
 -- and only the columns granted below. Analyses and subscriptions are written by the server with the service role.
 -- Automatic API grants are switched off in the project, so every grant here is explicit.
 
--- ---------------------------------------------------------------- helpers
-
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select coalesce((select is_admin from public.profiles where id = auth.uid()), false);
-$$;
-
 -- ---------------------------------------------------------------- profiles
 
 create table public.profiles (
@@ -36,6 +24,18 @@ create table public.profiles (
   created_at timestamptz not null default now()
 );
 alter table public.profiles enable row level security;
+
+-- Needs the profiles table, so it is created here (SQL functions are checked when created).
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((select is_admin from public.profiles where id = auth.uid()), false);
+$$;
+
 
 create policy "profiles: read own or admin" on public.profiles
   for select to authenticated using (id = auth.uid() or public.is_admin());
