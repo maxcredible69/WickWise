@@ -9,14 +9,14 @@ const KEY = "wickwise:theme";
 /** Dark theme is built but switched off for now: everything resolves to light. Flip to true to enable. */
 export const DARK_ENABLED = true;
 const AUTH = /^\/(login|signup|forgot-password|verify-email)/;
-/** The landing page starts dark (the design system's primary theme) unless the visitor picked Light. */
+/** The landing page is always dark. */
 const LANDING = /^\/$/;
 
 /**
  * Runs in <head> before first paint, so the stored choice applies without a flash.
  * Preference: light | dark | system (default). The sign-in pages are light only.
  */
-export const themeScript = `try{var p=localStorage.getItem("${KEY}");var a=${AUTH}.test(location.pathname);var d=${LANDING}.test(location.pathname);var r=a||!${DARK_ENABLED}?"light":p==="light"||p==="dark"?p:d?"dark":(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var h=document.documentElement;h.dataset.theme=r;h.style.colorScheme=r}catch(e){document.documentElement.dataset.theme="light"}`;
+export const themeScript = `try{var p=localStorage.getItem("${KEY}");var a=${AUTH}.test(location.pathname);var d=${LANDING}.test(location.pathname);var r=a||!${DARK_ENABLED}?"light":d?"dark":p==="light"||p==="dark"?p:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var h=document.documentElement;h.dataset.theme=r;h.style.colorScheme=r}catch(e){document.documentElement.dataset.theme="light"}`;
 
 interface ThemeCtx {
   pref: ThemePref;
@@ -62,7 +62,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [profileTheme]);
 
-  const resolved: "light" | "dark" = AUTH.test(pathname) || !DARK_ENABLED ? "light" : pref === "system" ? (LANDING.test(pathname) || systemDark ? "dark" : "light") : pref;
+  const resolved: "light" | "dark" = AUTH.test(pathname) || !DARK_ENABLED ? "light" : LANDING.test(pathname) ? "dark" : pref === "system" ? (systemDark ? "dark" : "light") : pref;
 
   useEffect(() => {
     const h = document.documentElement;

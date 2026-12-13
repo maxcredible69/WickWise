@@ -12,7 +12,7 @@ export interface PlanConfig {
   recommended?: boolean;
 }
 
-// PRD: Ultra = 200 analyses and a deeper analysis mode with an optimized prompt (the extra depth itself is not built in the mock yet).
+// What Ultra really adds is a "Deep analysis" mode; the extra depth itself is not built in the mock yet.
 export const PLAN_CONFIG: PlanConfig[] = [
   {
     plan: "pro",
@@ -27,9 +27,9 @@ export const PLAN_CONFIG: PlanConfig[] = [
     name: PLAN_LIMITS.ultra.label,
     price: PLAN_LIMITS.ultra.price,
     monthly: PLAN_LIMITS.ultra.monthly,
-    lead: "More analyses and a deeper read of every chart.",
+    lead: "More analyses and a more detailed read of every chart.",
     head: "Everything in Pro, plus:",
-    features: ["200 analyses per month", "Deeper analysis with an optimized prompt"],
+    features: ["200 analyses per month", "More detailed reasoning and key zones"],
     recommended: true,
   },
 ];

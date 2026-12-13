@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { HeroCard } from "@/components/landing/HeroCard";
-import { PricingTiers } from "@/components/PricingTiers";
-import { SiteFooter } from "@/components/PublicShell";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Wordmark } from "@/components/labels";
+import { PLAN_CONFIG, perAnalysis } from "@/lib/plans";
+import "../styles/shell.css";
 import "../styles/landing.css";
 
 const NAV: Array<[string, string]> = [
@@ -17,27 +15,52 @@ const NAV: Array<[string, string]> = [
   ["faq", "FAQ"],
 ];
 
-const STEPS: Array<[string, string, string]> = [
-  ["01", "Drop a screenshot", "Any timeframe, any platform."],
-  ["02", "Get the call", "BUY, SELL or NO TRADE, with levels and reasons."],
-  ["03", "Log the trade", "Track results and see your own numbers."],
-];
-
 const FAQ: Array<[string, string]> = [
   ["Is this financial advice?", "No. Wickwise reads a chart and shows a structured view with levels and reasons. It does not know your account, your risk or the next candle. Every decision and every loss is yours."],
   ["How accurate is it?", "It can be wrong. A chart is a picture of the past and no tool knows the next candle. That is why every result comes with an Invalid if condition, and why NO TRADE is a real answer. Wickwise makes no performance promises."],
   ["Which charts and brokers does it work with?", "Any. You upload a screenshot, so it does not matter which platform or broker you use. Wickwise reads the pair and the timeframe from the image."],
   ["Which markets does the position sizing cover?", "Forex (pip value, lots) and futures (tick value, contracts) at launch. The analysis itself reads any chart you upload."],
-  ["Is there a limit on analyses?", "Yes. Each plan has a monthly limit, and a fair-use cap of about 15 analyses per day keeps the whole month from being used up at once."],
   ["What happens to my charts?", "Your charts and analyses are saved in your account so you can reopen them in your history. They belong to you. Deleting your account in Profile removes them with all your other data, and your charts are not used to train models."],
   ["What happens when there is no clean setup?", "You get NO TRADE. Wickwise is not forced into a direction, and an unclear chart is an answer too."],
   ["Can I cancel?", "Yes, any time in the billing portal. Plans are billed monthly."],
 ];
 
+const Check = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+);
+
+function Rv({ children, d = 0, className = "", as: Tag = "div" }: { children: ReactNode; d?: number; className?: string; as?: "div" | "li" }) {
+  return (
+    <Tag data-rv className={className} style={{ "--d": `${d}ms` } as CSSProperties}>
+      {children}
+    </Tag>
+  );
+}
+
 export default function LandingPage() {
-  const router = useRouter();
+  const [js, setJs] = useState(false);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("");
+
+  // Scroll reveal: elements fade in once. Without JS (or with reduced motion) everything is simply visible.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setJs(true);
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.15, rootMargin: "0px 0px -6% 0px" },
+    );
+    document.querySelectorAll("[data-rv]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   // Current section in the nav: only while at least 40% of it (or of the viewport, for tall sections) is visible, so nothing is active in the hero.
   useEffect(() => {
@@ -68,47 +91,45 @@ export default function LandingPage() {
   }, [menu]);
 
   return (
-    <div className="wl">
-      <a href="#main" className="ww-skip ww-button ww-button--primary label">
+    <div className={`ui wd wl ${js ? "wl-js" : ""}`}>
+      <a href="#main" className="wl-skip">
         Skip to content
       </a>
       <header className="wl-header">
-        <div className="ww-container wl-header__in">
-          <Link href="/" aria-label="Wickwise home" className="ww-wordmark-link wl-logo">
+        <div className="wl-wrap wl-header__in">
+          <Link href="/" aria-label="Wickwise home" className="wl-logo">
             <Wordmark height={32} />
           </Link>
           <nav className="wl-nav" aria-label="Sections">
             {NAV.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="label" aria-current={active === id ? "true" : undefined}>
+              <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
                 {label}
               </a>
             ))}
           </nav>
           <div className="wl-header__cta">
-            <ThemeToggle />
-            <Link href="/login" className="ww-button ww-button--ghost ww-button--sm label wl-login">
+            <Link href="/login" className="wl-btn wl-btn--ghost wl-btn--sm">
               Log in
             </Link>
-            <Link href="/signup" className="ww-button ww-button--primary ww-button--sm label">
+            <Link href="/signup" className="wl-btn wl-btn--primary wl-btn--sm">
               Get started
             </Link>
-            <button type="button" className="ww-button ww-button--secondary ww-button--sm label wl-burger" aria-expanded={menu} aria-controls="wl-mobile" onClick={() => setMenu((m) => !m)}>
-              {menu ? "Close" : "Menu"}
+            <button type="button" className="wl-burger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="wl-mobile" onClick={() => setMenu((m) => !m)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={menu ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} />
+              </svg>
             </button>
           </div>
         </div>
         {menu && (
           <nav id="wl-mobile" className="wl-mobile" aria-label="Sections">
             {NAV.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="body" onClick={() => setMenu(false)}>
+              <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>
                 {label}
               </a>
             ))}
-            <Link href="/login" className="body" onClick={() => setMenu(false)}>
+            <Link href="/login" onClick={() => setMenu(false)}>
               Log in
-            </Link>
-            <Link href="/signup" className="body wl-mobile__cta" onClick={() => setMenu(false)}>
-              Get started
             </Link>
           </nav>
         )}
@@ -116,134 +137,181 @@ export default function LandingPage() {
 
       <main id="main">
         <section className="wl-hero">
-          <div className="ww-container wl-hero__in">
+          <div className="wl-aurora" aria-hidden="true" />
+          <div className="wl-wrap wl-hero__in">
             <div className="wl-hero__copy">
-              <h1 className="wl-display">
+              <h1>
                 Read the chart.
-                <span>Know when you&apos;re wrong.</span>
+                <span>Skip the doubt.</span>
               </h1>
-              <p className="subtitle ww-muted">Drop in a screenshot. Get BUY, SELL or NO TRADE with the levels and the why, in seconds.</p>
+              <p className="wl-lead">Drop in a screenshot. Get BUY, SELL or NO TRADE with the levels and the why, in seconds.</p>
               <div className="wl-cta">
-                <Link href="/signup" className="ww-button ww-button--primary ww-button--lg label">
+                <Link href="/signup" className="wl-btn wl-btn--primary wl-btn--lg">
                   Get started
                 </Link>
-                <a href="#pricing" className="ww-button ww-button--secondary ww-button--lg label">
+                <a href="#pricing" className="wl-btn wl-btn--secondary wl-btn--lg">
                   See pricing
                 </a>
               </div>
-              <p className="body-sm ww-muted">Works with screenshots from TradingView, MetaTrader, cTrader and more.</p>
-              <p className="caption ww-muted">Not financial advice. Trading involves risk of loss.</p>
+              <p className="wl-fine">Not financial advice. Trading involves risk of loss.</p>
             </div>
-            <div className="wl-hero__example">
+            <div className="wl-hero__side">
               <HeroCard />
-              <p className="caption ww-muted wl-note">Example data, for illustration only.</p>
+              <p className="wl-foot">Example data, for illustration only.</p>
             </div>
           </div>
         </section>
 
-        <section id="how" className="wl-sec" aria-labelledby="how-h">
-          <div className="ww-container wl-split">
-            <div className="wl-split__title">
-              <h2 id="how-h" className="headline">
-                Screenshot in. Decision out.
-              </h2>
-              <p className="subtitle ww-muted">Stop staring at the chart for an hour. Wickwise reads it in seconds and tells you when it would be wrong.</p>
-            </div>
-            <ol className="wl-steps">
-              {STEPS.map(([n, t, d]) => (
-                <li key={n}>
-                  <span className="figure ww-num wl-step__n" aria-hidden="true">
-                    {n}
-                  </span>
-                  <div>
-                    <h3 className="title">
-                      <span className="wl-sr">Step {n.replace("0", "")}: </span>
-                      {t}
-                    </h3>
-                    <p className="body ww-muted">{d}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+        <p className="wl-works wl-wrap">Works with screenshots from TradingView, MetaTrader, cTrader and more.</p>
+
+        {/* How it works */}
+        <section id="how" className="wl-sec wl-wrap" aria-labelledby="how-h">
+          <Rv className="wl-head">
+            <h2 id="how-h">Screenshot in. Decision out.</h2>
+            <p>Stop staring at the chart for an hour. Wickwise reads it in seconds and tells you when it would be wrong.</p>
+          </Rv>
+          <ol className="wl-steps">
+            {[
+              ["01", "Drop a screenshot", "Any timeframe, any platform."],
+              ["02", "Get the call", "BUY, SELL or NO TRADE, with levels and reasons."],
+              ["03", "Log the trade", "Track results and see your own numbers."],
+            ].map(([n, t, d], i) => (
+              <Rv as="li" key={n} d={i * 80}>
+                <span className="wl-step__n" aria-hidden="true">
+                  {n}
+                </span>
+                <h3>
+                  <span className="wl-sr">Step {i + 1}: </span>
+                  {t}
+                </h3>
+                <p>{d}</p>
+              </Rv>
+            ))}
+          </ol>
+        </section>
+
+        {/* What you get */}
+        <section id="features" className="wl-sec wl-wrap" aria-labelledby="feat-h">
+          <Rv className="wl-head">
+            <h2 id="feat-h">Everything around the trade.</h2>
+            <p>The verdict is the start. Wickwise also sizes the position and keeps your results.</p>
+          </Rv>
+          <div className="wl-bento">
+            <Rv className="wl-card wl-bento__main">
+              <p className="wl-label">Result</p>
+              <h3 className="wl-core">Knows when it&apos;s wrong.</h3>
+              <span className="wl-chip">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+                BUY <b>72%</b>
+              </span>
+              <p className="wl-invalid">Invalid if a candle closes below 1.0815.</p>
+              <ul className="wl-reasons">
+                <li>Sell-off slowed into a higher low.</li>
+                <li>Stop sits under the swing low.</li>
+              </ul>
+              <p className="wl-foot wl-foot--card">Example data, for illustration only.</p>
+            </Rv>
+            <Rv d={80} className="wl-card">
+              <p className="wl-label">Risk calculator</p>
+              <p className="wl-big">0.92 lots</p>
+              <p className="wl-line">1% of $25,000 · 27 pip stop</p>
+              <p className="wl-foot wl-foot--card">Example data, for illustration only.</p>
+            </Rv>
+            <Rv d={160} className="wl-card wl-card--journal">
+              <p className="wl-label">Journal</p>
+              <div className="wl-equity" data-rv aria-hidden="true">
+                <svg viewBox="0 0 600 120" preserveAspectRatio="none">
+                  <path className="wl-equity__fill" d="M0 104 L50 96 L100 100 L150 74 L200 82 L250 52 L300 60 L350 34 L400 44 L450 20 L500 28 L550 10 L600 6 L600 120 L0 120Z" />
+                  <path pathLength="1" className="wl-equity__line" d="M0 104 L50 96 L100 100 L150 74 L200 82 L250 52 L300 60 L350 34 L400 44 L450 20 L500 28 L550 10 L600 6" />
+                </svg>
+              </div>
+              <p className="wl-line">62% win rate · 1:2.22 avg. risk-reward · +$2,131</p>
+              <p className="wl-foot wl-foot--card">Example data, for illustration only.</p>
+            </Rv>
           </div>
         </section>
 
-        <section id="features" className="wl-sec" aria-labelledby="feat-h">
-          <div className="ww-container">
-            <div className="wl-center">
-              <h2 id="feat-h" className="headline">
-                Everything around the trade.
-              </h2>
-              <p className="subtitle ww-muted">The verdict is the start. Wickwise also sizes the position and keeps your results.</p>
-            </div>
-            <div className="wl-cols">
-              <article>
-                <h3 className="title">Every call says when it&apos;s wrong.</h3>
-                <p className="body ww-muted">Each result ends with the condition that makes the setup invalid, so you know when to step aside.</p>
-              </article>
-              <article>
-                <h3 className="title">Size before you click.</h3>
-                <p className="figure ww-num">0.92 lots</p>
-                <p className="body ww-muted">Risk 1% of $25,000 with a 27 pip stop. Forex and futures, prefilled from your analysis.</p>
-              </article>
-              <article>
-                <h3 className="title">Your own numbers.</h3>
-                <p className="figure ww-num">62% win rate</p>
-                <p className="body ww-muted">Average risk-reward 1 : 2.22 and PnL +$2,131, counted only from the trades you log.</p>
-              </article>
-            </div>
-            <p className="caption ww-muted wl-note wl-note--center">Example data, for illustration only.</p>
+        {/* Pricing */}
+        <section id="pricing" className="wl-sec wl-wrap" aria-labelledby="pricing-h">
+          <Rv className="wl-head">
+            <h2 id="pricing-h">Pick your pace.</h2>
+            <p>Two plans, billed monthly. Cancel any time in the billing portal.</p>
+          </Rv>
+          <div className="wl-tiers">
+            {PLAN_CONFIG.map((t, i) => (
+              <Rv key={t.plan} d={i * 100} className={`wl-card wl-tier ${t.recommended ? "is-featured" : ""}`}>
+                <div className="wl-tier__head">
+                  <h3>{t.name}</h3>
+                  {t.recommended && <span className="wl-tag">Recommended</span>}
+                </div>
+                <p className="wl-tier__price">
+                  <b>${t.price}</b> per month
+                </p>
+                <p className="wl-tier__lead">{t.lead}</p>
+                <div className="wl-tier__list">
+                  {t.head && <p className="wl-tier__what">{t.head}</p>}
+                  <ul>
+                    {t.features.map((f) => (
+                      <li key={f}>
+                        <Check />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="wl-tier__per">${perAnalysis(t.plan)} per analysis</p>
+                <Link href={`/signup?plan=${t.plan}`} className={`wl-btn wl-btn--lg wl-btn--block ${t.recommended ? "wl-btn--primary" : "wl-btn--secondary"}`}>
+                  Choose {t.name}
+                </Link>
+              </Rv>
+            ))}
           </div>
         </section>
 
-        <section id="pricing" className="wl-sec" aria-labelledby="pricing-h">
-          <div className="ww-container">
-            <div className="wl-center">
-              <h2 id="pricing-h" className="headline">
-                Pick your pace.
-              </h2>
-              <p className="subtitle ww-muted">Two plans, billed monthly. Cancel any time in the billing portal.</p>
-            </div>
-            <div className="wl-tiers">
-              <PricingTiers onChoose={(plan) => router.push(`/signup?plan=${plan}`)} />
-            </div>
-          </div>
+        {/* FAQ */}
+        <section id="faq" className="wl-sec wl-wrap wl-faqsec" aria-labelledby="faq-h">
+          <Rv className="wl-faqsec__title">
+            <h2 id="faq-h">Fair questions.</h2>
+          </Rv>
+          <Rv d={80} className="wl-faq">
+            {FAQ.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </Rv>
         </section>
 
-        <section id="faq" className="wl-sec" aria-labelledby="faq-h">
-          <div className="ww-container wl-split">
-            <div className="wl-split__title">
-              <h2 id="faq-h" className="headline">
-                Fair questions.
-              </h2>
-            </div>
-            <div className="wl-faq">
-              {FAQ.map(([q, a]) => (
-                <details key={q}>
-                  <summary className="body">
-                    {q}
-                    <svg className="ww-icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </summary>
-                  <p className="body ww-muted">{a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="wl-sec wl-final" aria-label="Get started">
-          <div className="ww-container wl-center">
-            <h2 className="headline">Your next trade deserves a second look.</h2>
-            <Link href="/signup" className="ww-button ww-button--primary ww-button--lg label">
+        {/* Closing */}
+        <section className="wl-sec wl-wrap">
+          <Rv className="wl-final">
+            <h2>Your next trade deserves a second look.</h2>
+            <Link href="/signup" className="wl-btn wl-btn--white wl-btn--lg">
               Get started
             </Link>
-          </div>
+          </Rv>
         </section>
       </main>
 
-      <SiteFooter />
+      <footer className="wl-footer">
+        <div className="wl-wrap wl-footer__in">
+          <p>© {new Date().getFullYear()} Wickwise. Not financial advice.</p>
+          <nav aria-label="Legal">
+            <Link href="/legal/terms">Terms</Link>
+            <Link href="/legal/privacy">Privacy</Link>
+            <Link href="/legal/risk">Risk disclosure</Link>
+            <Link href="/legal/imprint">Imprint</Link>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
