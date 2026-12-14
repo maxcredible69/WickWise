@@ -18,12 +18,11 @@ button, input, select, textarea { font: inherit; }
 .ww-skip:focus { top: var(--space-4); }
 
 .ww-wordmark { font-weight: 700; letter-spacing: -0.03em; color: var(--ink); line-height: 1; }
-.wm { display: inline-block; line-height: 1; letter-spacing: -0.035em; font-weight: 800; font-family: var(--font-sans); color: inherit; white-space: nowrap; }
-.wm .ci { position: relative; display: inline-block; }
-.wm .ci::before, .wm .ci::after { content: ""; position: absolute; left: 50%; width: 0.062em; margin-left: -0.0255em; border-radius: 0.04em; background: #2457f5; }
-.wm .ci::before { top: -0.03em; height: 0.38em; }
-.wm .ci::after { top: 0.86em; height: 0.17em; }
-.wm .ci.b::before { top: 0.07em; height: 0.28em; }
+.ww-logo { display: inline-flex; align-items: center; }
+.ww-logo img { display: block; height: 100%; width: auto; }
+.ww-logo__dark { display: none !important; }
+html[data-theme="dark"] .ww-logo__light { display: none !important; }
+html[data-theme="dark"] .ww-logo__dark { display: block !important; }
 .ww-wordmark-link { text-decoration: none; border-radius: var(--radius-sm); }
 
 /* Inputs beyond the bundle */

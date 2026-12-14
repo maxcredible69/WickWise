@@ -63,7 +63,7 @@ Real user list, usage and AI cost per user and in total, revenue from subscripti
 - Remaining pages on the new look: admin, forgot-password polish, paywall cards.
 - Rate limiting, error and empty states, analysis failure and retry UX, onboarding after purchase.
 - Vercel deploy, production Supabase project (separate from dev), production Stripe, domain, monitoring.
-- Favicon files from the brand ZIP (`favicon.ico`, `apple-icon.png`; `icon.svg` is a placeholder).
+- Favicon: `src/app/icon.png` and `apple-icon.png` are the tile logo again (candle-i wordmark was tried and dropped on 2026-12-14); `favicon.ico` still missing.
 
 ## Notes
 - Landing page is final (glass layout, always dark). Do not redesign it without being asked.
