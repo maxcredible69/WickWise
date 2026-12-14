@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { HeroCard } from "@/components/landing/HeroCard";
+import { Stats } from "@/components/landing/Stats";
+import { CalcWindow, CallWindow, HistoryWindow, JournalWindow, NoTradeWindow, StatsWindow, UploadWindow } from "@/components/landing/Windows";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { Wordmark } from "@/components/labels";
 import { PLAN_CONFIG, perAnalysis } from "@/lib/plans";
@@ -135,26 +137,6 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Facts: only things that are true of the product */}
-        <section className="wl-sec wl-wrap" aria-labelledby="facts-h">
-          <div className="wl-head">
-            <h2 id="facts-h">Wickwise in numbers.</h2>
-          </div>
-          <dl className="wl-facts">
-            {[
-              ["3", "possible answers"],
-              ["4", "levels in every call"],
-              ["1 : 1.5", "minimum risk-reward"],
-              ["15 to 200", "analyses a month"],
-            ].map(([n, l]) => (
-              <div key={n}>
-                <dt>{l}</dt>
-                <dd className="wl-num">{n}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
         {/* The problem, in the trader's own words */}
         <section className="wl-sec wl-wrap wl-pain" aria-labelledby="pain-h">
           <div className="wl-pain__lead">
@@ -170,102 +152,64 @@ export default function LandingPage() {
           </p>
         </section>
 
-        {/* How it works */}
-        <section id="how" className="wl-sec wl-wrap" aria-labelledby="how-h">
-          <div className="wl-head">
-            <h2 id="how-h">Screenshot in. Decision out.</h2>
-          </div>
-          <ol className="wl-steps">
-            {[
-              ["Drop a screenshot", "Any chart, any platform.", "drop"],
-              ["Get the call", "BUY, SELL or NO TRADE, with the levels.", "call"],
-              ["Log the trade", "See your own results over time.", "log"],
-            ].map(([t, d, v], i) => (
-              <li key={t}>
-                <div className="wl-sv" aria-hidden="true">
-                  {v === "drop" && (
-                    <span className="wl-sv__drop">
-                      <svg viewBox="0 0 24 24">
-                        <path d="M12 16V4m0 0L7 9m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />
-                      </svg>
-                      EURUSD-1H.png
-                    </span>
-                  )}
-                  {v === "call" && (
-                    <span className="wl-sv__call">
-                      <b>
-                        <svg viewBox="0 0 24 24">
-                          <path d="M12 19V5M5 12l7-7 7 7" />
-                        </svg>
-                        BUY <i>72%</i>
-                      </b>
-                    </span>
-                  )}
-                  {v === "log" && (
-                    <span className="wl-sv__log">
-                      <span>EURUSD</span>
-                      <b>↑ BUY</b>
-                      <em>+1.8R</em>
-                    </span>
-                  )}
-                </div>
-                <h3>
-                  <span className="wl-step__n" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <span className="wl-sr">Step {i + 1}: </span>
-                  {t}
-                </h3>
-                <p>{d}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* What you get: one idea per section, copy on one side, one simple picture on the other */}
-        <section id="features" className="wl-sec wl-wrap wl-row" aria-labelledby="f1-h">
+        {/* How it works: three steps, each shown as the real screen */}
+        <section id="how" className="wl-sec wl-wrap wl-row" aria-labelledby="s1-h">
           <div className="wl-row__copy">
-            <h2 id="f1-h">It tells you when it&apos;s wrong.</h2>
-            <p>Every call comes with the one thing that would prove it wrong.</p>
+            <h2 id="s1-h">1. Drop in a screenshot.</h2>
+            <p>Any chart, any platform. Wickwise reads the pair and the timeframe from the image.</p>
           </div>
-          <div className="wl-card wl-row__vis">
-            <span className="wl-chip">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 19V5M5 12l7-7 7 7" />
-              </svg>
-              BUY <b>72%</b>
-            </span>
-            <p className="wl-invalid">
-              <b>Invalid if</b> a candle closes below 1.0815.
-            </p>
-          </div>
+          <UploadWindow />
         </section>
 
-        <section className="wl-sec wl-wrap wl-row wl-row--flip" aria-labelledby="f2-h">
+        <section className="wl-sec wl-wrap wl-row wl-row--flip" aria-labelledby="s2-h">
           <div className="wl-row__copy">
-            <h2 id="f2-h">Size every trade.</h2>
-            <p>Position size for your account, in one step.</p>
+            <h2 id="s2-h">2. Get the call.</h2>
+            <p>BUY, SELL or NO TRADE, with the levels, the reasons and the one thing that would prove it wrong.</p>
           </div>
-          <div className="wl-card wl-row__vis">
-            <p className="wl-big">0.92 lots</p>
-            <p className="wl-line">1% of $25,000 · 27 pip stop</p>
-          </div>
+          <CallWindow />
         </section>
 
-        <section className="wl-sec wl-wrap wl-row" aria-labelledby="f3-h">
+        <section className="wl-sec wl-wrap wl-row" aria-labelledby="s3-h">
+          <div className="wl-row__copy">
+            <h2 id="s3-h">3. Log the trade.</h2>
+            <p>One tap adds it to your journal. Come back later and add the result.</p>
+          </div>
+          <JournalWindow />
+        </section>
+
+        <Stats />
+
+        {/* More than a verdict */}
+        <section id="features" className="wl-sec wl-wrap wl-row wl-row--flip" aria-labelledby="f1-h">
+          <div className="wl-row__copy">
+            <h2 id="f1-h">Size every trade.</h2>
+            <p>Position size for your account in one step. Forex with pip value, futures with tick value.</p>
+          </div>
+          <CalcWindow />
+        </section>
+
+        <section className="wl-sec wl-wrap wl-row" aria-labelledby="f2-h">
+          <div className="wl-row__copy">
+            <h2 id="f2-h">Every chart, saved.</h2>
+            <p>Reopen any past analysis with its chart and levels, whenever you want.</p>
+          </div>
+          <HistoryWindow />
+        </section>
+
+        <section className="wl-sec wl-wrap wl-row wl-row--flip" aria-labelledby="f3-h">
           <div className="wl-row__copy">
             <h2 id="f3-h">Know your numbers.</h2>
-            <p>Your win rate and risk-reward, from your own trades.</p>
+            <p>Your win rate and risk-reward, calculated from your own trades. Nobody else&apos;s.</p>
           </div>
-          <div className="wl-card wl-row__vis">
-            <div className="wl-equity" aria-hidden="true">
-              <svg viewBox="0 0 600 120" preserveAspectRatio="none">
-                <path className="wl-equity__fill" d="M0 104 L50 96 L100 100 L150 74 L200 82 L250 52 L300 60 L350 34 L400 44 L450 20 L500 28 L550 10 L600 6 L600 120 L0 120Z" />
-                <path pathLength="1" className="wl-equity__line" d="M0 104 L50 96 L100 100 L150 74 L200 82 L250 52 L300 60 L350 34 L400 44 L450 20 L500 28 L550 10 L600 6" />
-              </svg>
-            </div>
-            <p className="wl-line">62% win rate</p>
+          <StatsWindow />
+        </section>
+
+        <section className="wl-sec wl-wrap wl-row" aria-labelledby="f4-h">
+          <div className="wl-row__copy">
+            <h2 id="f4-h">Sometimes the answer is no.</h2>
+            <p>When there is no clean setup, Wickwise says NO TRADE. It never forces a direction.</p>
           </div>
+          <NoTradeWindow />
         </section>
         <p className="wl-foot wl-wrap">Example data, for illustration only.</p>
 
