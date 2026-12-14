@@ -69,5 +69,5 @@ Real user list, usage and AI cost per user and in total, revenue from subscripti
 - Favicon: `src/app/icon.png` and `apple-icon.png` are the tile logo again (candle-i wordmark was tried and dropped on 2026-12-14); `favicon.ico` still missing.
 
 ## Notes
-- Landing page (2026-12-14): rebuilt as a light, Apple-style single page (components in `src/components/landing/`: Nav, Hero, ScrollStory, Bento, Pricing, Faq, FinalCta, Footer; no Tailwind or Framer Motion, CSS in `src/styles/landing.css`, always light). The earlier dark glass version is in git history (before the commit "Landing: light, Apple-style rebuild"). Do not redesign it again without being asked.
+- Landing page is final (glass layout, always dark). Do not redesign it without being asked.
 - Commits are local; push only when asked. Notes in the Obsidian vault are in German, repo files in English.
