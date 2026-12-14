@@ -232,9 +232,11 @@ export default function LandingPage() {
                   <b>${t.price}</b> per month
                 </p>
                 <p className="wl-tier__per">${perAnalysis(t.plan)} per analysis</p>
+                <p className="wl-tier__lead">{t.lead}</p>
                 <div className="wl-tier__list">
+                  {t.head && <p className="wl-tier__what">{t.head}</p>}
                   <ul>
-                    {[t.features[0], ...(t.plan === "ultra" ? [t.features[1]] : [])].map((f) => (
+                    {t.features.map((f) => (
                       <li key={f}>
                         <Check />
                         {f}
@@ -248,7 +250,6 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-          <p className="wl-common">Every plan includes the verdict, the journal and the risk calculator.</p>
         </section>
 
         {/* FAQ */}
@@ -275,6 +276,7 @@ export default function LandingPage() {
         <section className="wl-sec wl-wrap">
           <div className="wl-final">
             <h2>Your next trade deserves a second look.</h2>
+            <p className="wl-final__sub">From ${PLAN_CONFIG[0].price} a month. Cancel any time.</p>
             <Link href="/signup" className="wl-btn wl-btn--white wl-btn--lg">
               Get started
             </Link>
