@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { HeroCard } from "@/components/landing/HeroCard";
+import { Testimonials } from "@/components/landing/Testimonials";
 import { Wordmark } from "@/components/labels";
 import { PLAN_CONFIG, perAnalysis } from "@/lib/plans";
 import "../styles/shell.css";
@@ -40,27 +41,9 @@ function Rv({ children, d = 0, className = "", as: Tag = "div" }: { children: Re
 }
 
 export default function LandingPage() {
-  const [js, setJs] = useState(false);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("");
 
-  // Scroll reveal: elements fade in once. Without JS (or with reduced motion) everything is simply visible.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setJs(true);
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("is-in");
-            io.unobserve(e.target);
-          }
-        }),
-      { threshold: 0.15, rootMargin: "0px 0px -6% 0px" },
-    );
-    document.querySelectorAll("[data-rv]").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
 
   // Current section in the nav: only while at least 40% of it (or of the viewport, for tall sections) is visible, so nothing is active in the hero.
   useEffect(() => {
@@ -91,7 +74,7 @@ export default function LandingPage() {
   }, [menu]);
 
   return (
-    <div className={`ui wd wl ${js ? "wl-js" : ""}`}>
+    <div className="ui wd wl">
       <a href="#main" className="wl-skip">
         Skip to content
       </a>
@@ -171,6 +154,21 @@ export default function LandingPage() {
         </section>
 
         <p className="wl-works wl-wrap">Works with screenshots from TradingView, MetaTrader, cTrader and more.</p>
+
+        {/* Facts: only things that are true of the product */}
+        <dl className="wl-facts wl-wrap" aria-label="Wickwise in numbers">
+          {[
+            ["3", "possible answers: BUY, SELL or NO TRADE"],
+            ["4", "levels in every call: entry, stop loss, break even, take profit"],
+            ["1 : 1.5", "minimum risk-reward on every BUY or SELL"],
+            ["15 to 200", "analyses a month, depending on your plan"],
+          ].map(([n, l]) => (
+            <div key={n}>
+              <dt>{l}</dt>
+              <dd className="wl-num">{n}</dd>
+            </div>
+          ))}
+        </dl>
 
         {/* The problem, in the trader's own words */}
         <section className="wl-sec wl-wrap wl-pain" aria-labelledby="pain-h">
@@ -284,6 +282,8 @@ export default function LandingPage() {
             </Rv>
           </div>
         </section>
+
+        <Testimonials />
 
         {/* Pricing */}
         <section id="pricing" className="wl-sec wl-wrap" aria-labelledby="pricing-h">
