@@ -144,7 +144,7 @@ export default function LandingPage() {
                 Read the chart.
                 <span>Skip the doubt.</span>
               </h1>
-              <p className="wl-lead">Drop in a screenshot. Get BUY, SELL or NO TRADE with the levels and the why, in seconds.</p>
+              <p className="wl-lead">Drop in a screenshot and get a clear call in seconds, with the levels and the why. No setup, no jargon.</p>
               <div className="wl-cta">
                 <Link href="/signup" className="wl-btn wl-btn--primary wl-btn--lg">
                   Get started
@@ -153,6 +153,14 @@ export default function LandingPage() {
                   See pricing
                 </a>
               </div>
+              <ul className="wl-trust">
+                {["Any broker, any platform", "Result in seconds", `From $${PLAN_CONFIG[0].price} a month`].map((t) => (
+                  <li key={t}>
+                    <Check />
+                    {t}
+                  </li>
+                ))}
+              </ul>
               <p className="wl-fine">Not financial advice. Trading involves risk of loss.</p>
             </div>
             <div className="wl-hero__side">
@@ -164,6 +172,22 @@ export default function LandingPage() {
 
         <p className="wl-works wl-wrap">Works with screenshots from TradingView, MetaTrader, cTrader and more.</p>
 
+        {/* The problem, in the trader's own words */}
+        <section className="wl-sec wl-wrap wl-pain" aria-labelledby="pain-h">
+          <Rv className="wl-pain__lead">
+            <h2 id="pain-h">Sound familiar?</h2>
+            <p>You stare at the chart, and the doubt stays.</p>
+          </Rv>
+          <Rv d={80} className="wl-pain__qs">
+            <p>Is this a real breakout, or a trap?</p>
+            <p>Where should my stop actually go?</p>
+            <p>Should I even take this trade?</p>
+          </Rv>
+          <Rv d={140} className="wl-pain__a">
+            <b>Wickwise answers all three, in seconds.</b> And when there is no clean setup, it tells you that too.
+          </Rv>
+        </section>
+
         {/* How it works */}
         <section id="how" className="wl-sec wl-wrap" aria-labelledby="how-h">
           <Rv className="wl-head">
@@ -172,11 +196,39 @@ export default function LandingPage() {
           </Rv>
           <ol className="wl-steps">
             {[
-              ["01", "Drop a screenshot", "Any timeframe, any platform."],
-              ["02", "Get the call", "BUY, SELL or NO TRADE, with levels and reasons."],
-              ["03", "Log the trade", "Track results and see your own numbers."],
-            ].map(([n, t, d], i) => (
+              ["01", "Drop a screenshot", "Any timeframe, any platform. Wickwise reads the pair and the timeframe itself.", "drop"],
+              ["02", "Get the call", "BUY, SELL or NO TRADE, with entry, stop loss, break even, take profit and the reasons.", "call"],
+              ["03", "Log the trade", "One tap adds it to your journal. Track results and see your own numbers.", "log"],
+            ].map(([n, t, d, v], i) => (
               <Rv as="li" key={n} d={i * 80}>
+                <div className="wl-sv" aria-hidden="true">
+                  {v === "drop" && (
+                    <span className="wl-sv__drop">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M12 16V4m0 0L7 9m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" />
+                      </svg>
+                      EURUSD-1H.png
+                    </span>
+                  )}
+                  {v === "call" && (
+                    <span className="wl-sv__call">
+                      <b>
+                        <svg viewBox="0 0 24 24">
+                          <path d="M12 19V5M5 12l7-7 7 7" />
+                        </svg>
+                        BUY <i>72%</i>
+                      </b>
+                      <small>Entry 1.0842 · SL 1.0815 · TP 1.0912</small>
+                    </span>
+                  )}
+                  {v === "log" && (
+                    <span className="wl-sv__log">
+                      <span>EURUSD</span>
+                      <b>↑ BUY</b>
+                      <em>+1.8R</em>
+                    </span>
+                  )}
+                </div>
                 <span className="wl-step__n" aria-hidden="true">
                   {n}
                 </span>
@@ -294,6 +346,7 @@ export default function LandingPage() {
         <section className="wl-sec wl-wrap">
           <Rv className="wl-final">
             <h2>Your next trade deserves a second look.</h2>
+            <p className="wl-final__sub">From ${PLAN_CONFIG[0].price} a month. Cancel any time.</p>
             <Link href="/signup" className="wl-btn wl-btn--white wl-btn--lg">
               Get started
             </Link>
