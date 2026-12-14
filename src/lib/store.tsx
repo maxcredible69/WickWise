@@ -196,6 +196,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     let stop = false;
     (async () => {
       for (let i = 0; i < 12 && !stop; i++) {
+        await fetch("/api/stripe/sync", { method: "POST" }).catch(() => {}); // do not depend on the webhook alone
         const { data } = await supabase.from("subscriptions").select("status").maybeSingle();
         if (data?.status === "active") break;
         await new Promise((r) => setTimeout(r, 1500));

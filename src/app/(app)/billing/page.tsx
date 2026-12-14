@@ -9,7 +9,7 @@ import "../../../styles/billing.css";
 
 const PLANS = PLAN_CONFIG;
 
-const showDemoNote = process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_STRIPE_MODE === "test";
+const showTestNote = process.env.NODE_ENV === "development";
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
 
@@ -198,7 +198,7 @@ export default function BillingPage() {
 
       <p className="wb-fine">
         Payments by Stripe. Prices in USD.
-        {showDemoNote ? " Demo mode: no payment is taken." : ""}
+        {showTestNote ? " Test mode: no real payment is taken." : ""}
       </p>
     </div>
   );

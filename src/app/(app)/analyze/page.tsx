@@ -170,7 +170,7 @@ export default function AnalyzePage() {
           <LockedResult image={preview} />
           <PlanCards onChoose={choose} busy={checkout} />
           <p className="wz-note" style={{ textAlign: "center" }}>
-            Billed monthly through Stripe. Cancel any time. Demo mode: no payment is taken.
+            Billed monthly through Stripe. Cancel any time.
           </p>
         </>
       )}
