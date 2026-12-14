@@ -109,6 +109,8 @@ export interface Store extends State {
   choosePlan(plan: Plan, returnTo?: string): Promise<void>;
   /** Active subscription: upgrade now (prorated, period unchanged) or schedule a downgrade for the period end. */
   changePlan(plan: Plan): Promise<"upgraded" | "scheduled">;
+  /** What an upgrade costs today (full price of the new plan minus the credit for the unused time), in dollars. */
+  previewUpgrade(plan: Plan): Promise<number>;
   openBillingPortal(): Promise<void>;
   /** Sends the chart to the analysis route. Throws an Error whose message is an AnalyzeError key. */
   analyze(input: { file: File; context: string }): Promise<Analysis>;
@@ -373,6 +375,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (!res.ok) throw new Error("Could not change the plan.");
         await loadAccount();
         return up ? "upgraded" : "scheduled";
+      },
+
+      async previewUpgrade(plan) {
+        const res = await fetch("/api/stripe/change", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan, preview: true }) });
+        const data = (await res.json().catch(() => ({}))) as { amount?: number };
+        if (!res.ok || typeof data.amount !== "number") throw new Error("Could not get the price.");
+        return data.amount;
       },
 
       async openBillingPortal() {

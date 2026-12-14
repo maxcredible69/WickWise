@@ -6,7 +6,8 @@ import { PLAN_LIMITS, type Plan } from "@/lib/types";
 
 /**
  * Plan change for an active subscriber.
- * Upgrade: immediately, prorated, the difference is invoiced now.
+ * Upgrade: immediately. The new plan's full price is invoiced now, the unused time of the old plan is credited,
+ * and a new billing period starts today (billing_cycle_anchor: now). With `preview: true` it only returns the amount due.
  * Downgrade: scheduled for the end of the paid period (a subscription schedule with a second phase).
  * Choosing the current plan again cancels a scheduled downgrade.
  */
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const stripe = getStripe();
-  const body = (await request.json().catch(() => ({}))) as { plan?: Plan };
+  const body = (await request.json().catch(() => ({}))) as { plan?: Plan; preview?: boolean };
   const target = body.plan;
   if (!stripe || !target || !(target in PLAN_LIMITS) || !priceFor(target)) return NextResponse.json({ error: "not_configured" }, { status: 503 });
 
@@ -32,12 +33,27 @@ export async function POST(request: Request) {
   const scheduleId = typeof sub.schedule === "string" ? sub.schedule : sub.schedule?.id;
 
   const up = PLAN_LIMITS[target].monthly > PLAN_LIMITS[current].monthly;
+  if (body.preview) {
+    if (!up) return NextResponse.json({ amount: 0 });
+    try {
+      const preview = await stripe.invoices.createPreview({
+        customer: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
+        subscription: sub.id,
+        subscription_details: { items: [{ id: item.id, price: priceFor(target)! }], proration_behavior: "always_invoice", billing_cycle_anchor: { type: "now" } },
+      });
+      return NextResponse.json({ amount: Math.max(0, preview.amount_due) / 100 });
+    } catch {
+      return NextResponse.json({ error: "failed" }, { status: 502 });
+    }
+  }
+
   try {
     if (up) {
       if (scheduleId) await stripe.subscriptionSchedules.release(scheduleId); // drop a pending downgrade first
       await stripe.subscriptions.update(sub.id, {
         items: [{ id: item.id, price: priceFor(target)! }],
         proration_behavior: "always_invoice",
+        billing_cycle_anchor: { type: "now" },
       });
     } else if (target === current) {
       if (scheduleId) await stripe.subscriptionSchedules.release(scheduleId);

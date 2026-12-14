@@ -83,3 +83,10 @@
   .wb-status { padding: 1.25rem; }
   .wb-status .wb-btn { width: 100%; }
 }
+
+/* Upgrade confirmation */
+.wb-confirm { display: grid; gap: 0.75rem; margin-top: 1rem; padding: 1.5rem; border-color: var(--wd-blue); }
+.wb-confirm h2 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.wb-confirm p { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--wd-body); }
+.wb-confirm p b { color: var(--wd-ink); }
+.wb-confirm__btns { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }

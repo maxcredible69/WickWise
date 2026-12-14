@@ -39,6 +39,7 @@ export default function BillingPage() {
   const store = useStore();
   const [busy, setBusy] = useState<Plan | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{ plan: Plan; amount: number } | null>(null);
   const lock = useRef(false); // blocks double clicks before React re-renders
   const sub = store.subscription;
   const active = sub?.status === "active";
@@ -48,7 +49,7 @@ export default function BillingPage() {
   const lowOnPlan = !!nextPlan && usedPct >= 80;
   const resetDate = sub ? formatDate(sub.periodEnd) : null;
 
-  async function choose(plan: Plan) {
+  async function choose(plan: Plan, confirmed = false) {
     if (lock.current) return;
     lock.current = true;
     setBusy(plan);
@@ -57,6 +58,11 @@ export default function BillingPage() {
       if (!current) {
         await store.choosePlan(plan); // Stripe Checkout: the page navigates away
       } else {
+        if (!confirmed && PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly) {
+          // An upgrade charges the saved card at once: show the exact amount first.
+          setConfirm({ plan, amount: await store.previewUpgrade(plan) });
+          return;
+        }
         const r = await store.changePlan(plan);
         setNotice(r === "upgraded" ? `Upgraded to ${PLAN_LIMITS[plan].label}.` : `Switch to ${PLAN_LIMITS[plan].label} scheduled for ${resetDate}.`);
       }
@@ -72,7 +78,7 @@ export default function BillingPage() {
     const name = PLAN_LIMITS[plan].label;
     if (!current) return { label: `Subscribe to ${name}`, disabled: false, secondary: plan === "pro" };
     if (current === plan) return { label: "Current plan", disabled: true, secondary: true };
-    if (PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly) return { label: `Upgrade to ${name}`, disabled: false, secondary: false, note: "Takes effect immediately. You only pay the difference for this month." };
+    if (PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly) return { label: `Upgrade to ${name}`, disabled: false, secondary: false, note: "Takes effect immediately. You pay the full price today, minus credit for the unused time of your current plan. Your billing period restarts today." };
     if (sub?.pendingPlan === plan) return { label: "Switch scheduled", disabled: true, secondary: true, note: `Takes effect on ${resetDate}.` };
     return { label: `Switch to ${name}`, disabled: false, secondary: true, note: "Takes effect at the end of your billing period." };
   }
@@ -100,6 +106,32 @@ export default function BillingPage() {
           </svg>
           {notice}
         </p>
+      )}
+
+      {confirm && current && (
+        <section className="wd-panel wb-confirm" role="alertdialog" aria-labelledby="wb-confirm-t" aria-describedby="wb-confirm-d">
+          <h2 id="wb-confirm-t">Upgrade to {PLAN_LIMITS[confirm.plan].label}?</h2>
+          <p id="wb-confirm-d">
+            You pay <b>${confirm.amount.toFixed(2)}</b> today. The unused time of your {PLAN_LIMITS[current].label} plan is credited, and your new billing period starts today. After that it is ${PLAN_LIMITS[confirm.plan].price} a month.
+          </p>
+          <div className="wb-confirm__btns">
+            <button
+              type="button"
+              className="wb-btn wb-btn--primary"
+              disabled={!!busy}
+              onClick={() => {
+                const plan = confirm.plan;
+                setConfirm(null);
+                choose(plan, true);
+              }}
+            >
+              Pay ${confirm.amount.toFixed(2)} and upgrade
+            </button>
+            <button type="button" className="wb-btn wb-btn--secondary" onClick={() => setConfirm(null)}>
+              Cancel
+            </button>
+          </div>
+        </section>
       )}
 
       {sub && active ? (
