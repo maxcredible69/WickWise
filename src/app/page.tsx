@@ -26,6 +26,9 @@ const FAQ: Array<[string, string]> = [
   ["Can I cancel?", "Yes, any time in the billing portal. Plans are billed monthly."],
 ];
 
+/** Features every plan includes (all of Standard's except the analyses count): said once above the cards. */
+const COMMON = PLAN_CONFIG[0].features.slice(1);
+
 const Check = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -194,11 +197,11 @@ export default function LandingPage() {
           </Rv>
           <ol className="wl-steps">
             {[
-              ["01", "Drop a screenshot", "Any timeframe, any platform. Wickwise reads the pair and the timeframe itself.", "drop"],
-              ["02", "Get the call", "BUY, SELL or NO TRADE, with entry, stop loss, break even, take profit and the reasons.", "call"],
-              ["03", "Log the trade", "One tap adds it to your journal. Track results and see your own numbers.", "log"],
-            ].map(([n, t, d, v], i) => (
-              <Rv as="li" key={n} d={i * 80}>
+              ["Drop a screenshot", "Any timeframe, any platform. Wickwise reads the pair and the timeframe itself.", "drop"],
+              ["Get the call", "BUY, SELL or NO TRADE, with entry, stop loss, break even, take profit and the reasons.", "call"],
+              ["Log the trade", "One tap adds it to your journal. Track results and see your own numbers.", "log"],
+            ].map(([t, d, v], i) => (
+              <Rv as="li" key={t}>
                 <div className="wl-sv" aria-hidden="true">
                   {v === "drop" && (
                     <span className="wl-sv__drop">
@@ -227,10 +230,10 @@ export default function LandingPage() {
                     </span>
                   )}
                 </div>
-                <span className="wl-step__n" aria-hidden="true">
-                  {n}
-                </span>
                 <h3>
+                  <span className="wl-step__n" aria-hidden="true">
+                    {i + 1}
+                  </span>
                   <span className="wl-sr">Step {i + 1}: </span>
                   {t}
                 </h3>
@@ -248,39 +251,67 @@ export default function LandingPage() {
           </Rv>
           <div className="wl-bento">
             <Rv className="wl-card wl-bento__main">
-              <p className="wl-label">Result</p>
-              <h3 className="wl-core">Knows when it&apos;s wrong.</h3>
+              <h3 className="wl-card__t">Knows when it&apos;s wrong.</h3>
+              <p className="wl-card__d">Every call comes with the one thing that would prove it wrong, and the reasons behind it.</p>
               <span className="wl-chip">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 19V5M5 12l7-7 7 7" />
                 </svg>
                 BUY <b>72%</b>
               </span>
-              <p className="wl-invalid">Invalid if a candle closes below 1.0815.</p>
+              <p className="wl-invalid">
+                <b>Invalid if</b> a candle closes below 1.0815.
+              </p>
               <ul className="wl-reasons">
                 <li>Sell-off slowed into a higher low.</li>
                 <li>Stop sits under the swing low.</li>
               </ul>
-              <p className="wl-foot wl-foot--card">Example data, for illustration only.</p>
             </Rv>
-            <Rv d={80} className="wl-card">
-              <p className="wl-label">Risk calculator</p>
+            <Rv className="wl-card">
+              <h3 className="wl-card__t">Risk calculator</h3>
+              <p className="wl-card__d">Position size for your account in one step. Forex and futures.</p>
+              <dl className="wl-kv">
+                <div>
+                  <dt>Account</dt>
+                  <dd>$25,000</dd>
+                </div>
+                <div>
+                  <dt>Risk per trade</dt>
+                  <dd>1%</dd>
+                </div>
+                <div>
+                  <dt>Stop loss</dt>
+                  <dd>27 pips</dd>
+                </div>
+              </dl>
               <p className="wl-big">0.92 lots</p>
-              <p className="wl-line">1% of $25,000 · 27 pip stop</p>
-              <p className="wl-foot wl-foot--card">Example data, for illustration only.</p>
             </Rv>
-            <Rv d={160} className="wl-card wl-card--journal">
-              <p className="wl-label">Journal</p>
-              <div className="wl-equity" data-rv aria-hidden="true">
+            <Rv className="wl-card wl-card--journal">
+              <h3 className="wl-card__t">Journal</h3>
+              <p className="wl-card__d">Your trades, your win rate, your average risk-reward.</p>
+              <div className="wl-equity" aria-hidden="true">
                 <svg viewBox="0 0 600 120" preserveAspectRatio="none">
                   <path className="wl-equity__fill" d="M0 104 L50 96 L100 100 L150 74 L200 82 L250 52 L300 60 L350 34 L400 44 L450 20 L500 28 L550 10 L600 6 L600 120 L0 120Z" />
                   <path pathLength="1" className="wl-equity__line" d="M0 104 L50 96 L100 100 L150 74 L200 82 L250 52 L300 60 L350 34 L400 44 L450 20 L500 28 L550 10 L600 6" />
                 </svg>
               </div>
-              <p className="wl-line">62% win rate · 1:2.22 avg. risk-reward · +$2,131</p>
-              <p className="wl-foot wl-foot--card">Example data, for illustration only.</p>
+              <dl className="wl-kv">
+                <div>
+                  <dt>Win rate</dt>
+                  <dd>62%</dd>
+                </div>
+                <div>
+                  <dt>Avg. risk-reward</dt>
+                  <dd>1 : 2.22</dd>
+                </div>
+                <div>
+                  <dt>Result</dt>
+                  <dd>+$2,131</dd>
+                </div>
+              </dl>
             </Rv>
           </div>
+          <p className="wl-foot">Example data, for illustration only.</p>
         </section>
 
         <Testimonials />
@@ -290,6 +321,7 @@ export default function LandingPage() {
           <Rv className="wl-head">
             <h2 id="pricing-h">Pick your pace.</h2>
             <p>Three plans, billed monthly. Cancel any time in the billing portal.</p>
+            <p className="wl-common">Every plan includes: {COMMON.map((f) => f[0].toLowerCase() + f.slice(1)).join(" · ")}.</p>
           </Rv>
           <div className="wl-tiers">
             {PLAN_CONFIG.map((t, i) => (
@@ -303,9 +335,8 @@ export default function LandingPage() {
                 </p>
                 <p className="wl-tier__lead">{t.lead}</p>
                 <div className="wl-tier__list">
-                  {t.head && <p className="wl-tier__what">{t.head}</p>}
                   <ul>
-                    {t.features.map((f) => (
+                    {t.features.filter((f) => !COMMON.includes(f)).map((f) => (
                       <li key={f}>
                         <Check />
                         {f}
@@ -345,8 +376,10 @@ export default function LandingPage() {
         {/* Closing */}
         <section className="wl-sec wl-wrap">
           <Rv className="wl-final">
-            <h2>Your next trade deserves a second look.</h2>
-            <p className="wl-final__sub">From ${PLAN_CONFIG[0].price} a month. Cancel any time.</p>
+            <div>
+              <h2>Your next trade deserves a second look.</h2>
+              <p className="wl-final__sub">From ${PLAN_CONFIG[0].price} a month. Cancel any time.</p>
+            </div>
             <Link href="/signup" className="wl-btn wl-btn--white wl-btn--lg">
               Get started
             </Link>
