@@ -361,3 +361,37 @@
 .wl-stats.is-ready .wl-stat { opacity: 0; transform: translateY(1.25rem); transition: opacity 700ms ease-out, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 140ms); }
 .wl-stats.is-ready.is-on .wl-stat { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .wl-stats.is-ready .wl-stat { opacity: 1; transform: none; transition: none; } }
+
+/* Hero loop (10 s): the price runs up to the take profit, a +$500 badge pops with confetti, then it resets.
+   0% looks like 100%, so the first paint is the finished static chart. */
+.wl-hc__run { animation: wl-run 10s infinite both; }
+.wl-hc__label--hit { animation: wl-tp 10s infinite both; }
+.wl-hc__win { position: absolute; left: 46%; top: 40%; z-index: 2; display: grid; justify-items: center; gap: 0.125rem; padding: 0.625rem 1.5rem 0.75rem; border: 1.5px solid var(--buy); border-radius: 1.125rem; background: var(--wd-glass-solid); box-shadow: 0 0 2.5rem rgba(40, 200, 140, 0.45), 0 1rem 2rem rgba(0, 0, 0, 0.35); translate: -50% -50%; animation: wl-win 10s infinite both; }
+.wl-hc__win b { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1; font-weight: 800; letter-spacing: -0.03em; color: var(--buy); }
+.wl-hc__win span { font-size: 0.8125rem; font-weight: 700; color: var(--wd-body); }
+.wl-hc__fx { position: absolute; left: 46%; top: 40%; width: 0; height: 0; z-index: 1; pointer-events: none; }
+.wl-hc__fx i { position: absolute; left: 0; top: 0; border-radius: 2px; opacity: 0; animation: wl-conf 10s ease-out infinite both; }
+@keyframes wl-run {
+  0%, 10% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  46% { clip-path: inset(0 0 0 0); opacity: 1; }
+  88% { clip-path: inset(0 0 0 0); opacity: 1; }
+  95%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+@keyframes wl-tp { 0%, 46% { scale: 1; } 50% { scale: 1.2; } 56%, 100% { scale: 1; } }
+@keyframes wl-win {
+  0%, 46% { opacity: 0; scale: 0.5; }
+  50% { opacity: 1; scale: 1.14; }
+  53% { opacity: 1; scale: 1; }
+  86% { opacity: 1; scale: 1; }
+  91%, 100% { opacity: 0; scale: 0.92; }
+}
+@keyframes wl-conf {
+  0%, 46% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  48% { opacity: 1; translate: 0 0; rotate: 0deg; }
+  66% { opacity: 0; translate: var(--x) var(--y); rotate: var(--r); }
+  100% { opacity: 0; translate: var(--x) var(--y); rotate: var(--r); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-hc__run, .wl-hc__win, .wl-hc__fx { display: none; }
+  .wl-hc__label--hit { animation: none; }
+}
