@@ -35,7 +35,7 @@ Open decision: `language` stays English only, the mock `overlay` field is droppe
 1. [x] Settings and profile name (profiles table)
 2. [~] Journal (journal_entries table; code done, waiting for a first test; stats stay computed in the client). Until analyses are real rows, `analysis_id` is stored only for real uuids, so journal entries from mock analyses lose the link.
 3. [~] History and analyses read from the `analyses` table with signed chart URLs (code done, untested until the first real analysis)
-4. [~] Subscription and usage read from `subscriptions` and `usage_counts`. Plan changes go through `/api/dev/plan` (development only, no payment) until Stripe replaces it.
+4. [~] Subscription and usage read from `subscriptions` and `usage_counts`. Plan changes go through the Stripe routes (see phase 3).
 Keep the `useStore()` shape where it helps, so pages change little. Remove the mock store only when the last slice is moved. Add a seed script for dev data.
 
 ## 2. Analysis route `[~]` (code written in `src/app/api/analyze/route.ts`; needs `ANTHROPIC_API_KEY` and a first test)
