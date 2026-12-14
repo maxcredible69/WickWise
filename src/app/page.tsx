@@ -152,35 +152,34 @@ export default function LandingPage() {
           </p>
         </section>
 
-        {/* How it works: three steps, each shown as the real screen */}
-        <section id="how" className="wl-sec wl-wrap wl-row" aria-labelledby="s1-h">
-          <div className="wl-row__copy">
-            <h2 id="s1-h">1. Drop in a screenshot.</h2>
-            <p>Any chart, any platform. Wickwise reads the pair and the timeframe from the image.</p>
+        {/* How it works: three screens side by side */}
+        <section id="how" className="wl-sec wl-wrap" aria-labelledby="how-h">
+          <div className="wl-head">
+            <h2 id="how-h">Screenshot in. Decision out.</h2>
           </div>
-          <UploadWindow />
-        </section>
-
-        <section className="wl-sec wl-wrap wl-row wl-row--flip" aria-labelledby="s2-h">
-          <div className="wl-row__copy">
-            <h2 id="s2-h">2. Get the call.</h2>
-            <p>BUY, SELL or NO TRADE, with the levels, the reasons and the one thing that would prove it wrong.</p>
-          </div>
-          <CallWindow />
-        </section>
-
-        <section className="wl-sec wl-wrap wl-row" aria-labelledby="s3-h">
-          <div className="wl-row__copy">
-            <h2 id="s3-h">3. Log the trade.</h2>
-            <p>One tap adds it to your journal. Come back later and add the result.</p>
-          </div>
-          <JournalWindow />
+          <ol className="wl-tri">
+            <li>
+              <UploadWindow />
+              <h3>1. Drop in a screenshot.</h3>
+              <p>Any chart, any platform.</p>
+            </li>
+            <li>
+              <CallWindow />
+              <h3>2. Get the call.</h3>
+              <p>BUY, SELL or NO TRADE, with the levels and the reasons.</p>
+            </li>
+            <li>
+              <JournalWindow />
+              <h3>3. Log the trade.</h3>
+              <p>One tap adds it to your journal.</p>
+            </li>
+          </ol>
         </section>
 
         <Stats />
 
-        {/* More than a verdict */}
-        <section id="features" className="wl-sec wl-wrap wl-row wl-row--flip" aria-labelledby="f1-h">
+        {/* Calculator: copy left, window right */}
+        <section id="features" className="wl-sec wl-wrap wl-row" aria-labelledby="f1-h">
           <div className="wl-row__copy">
             <h2 id="f1-h">Size every trade.</h2>
             <p>Position size for your account in one step. Forex with pip value, futures with tick value.</p>
@@ -188,28 +187,29 @@ export default function LandingPage() {
           <CalcWindow />
         </section>
 
-        <section className="wl-sec wl-wrap wl-row" aria-labelledby="f2-h">
-          <div className="wl-row__copy">
-            <h2 id="f2-h">Every chart, saved.</h2>
-            <p>Reopen any past analysis with its chart and levels, whenever you want.</p>
+        {/* History and numbers: two screens side by side */}
+        <section className="wl-sec wl-wrap" aria-label="History and statistics">
+          <div className="wl-pair">
+            <div>
+              <HistoryWindow />
+              <h3>Every chart, saved.</h3>
+              <p>Reopen any past analysis with its chart and levels.</p>
+            </div>
+            <div>
+              <StatsWindow />
+              <h3>Know your numbers.</h3>
+              <p>Win rate and risk-reward, from your own trades.</p>
+            </div>
           </div>
-          <HistoryWindow />
         </section>
 
-        <section className="wl-sec wl-wrap wl-row wl-row--flip" aria-labelledby="f3-h">
-          <div className="wl-row__copy">
-            <h2 id="f3-h">Know your numbers.</h2>
-            <p>Your win rate and risk-reward, calculated from your own trades. Nobody else&apos;s.</p>
+        {/* The honest answer: centered */}
+        <section className="wl-sec wl-wrap wl-center" aria-labelledby="f4-h">
+          <h2 id="f4-h">Sometimes the answer is no.</h2>
+          <p>When there is no clean setup, Wickwise says NO TRADE. It never forces a direction.</p>
+          <div className="wl-center__win">
+            <NoTradeWindow />
           </div>
-          <StatsWindow />
-        </section>
-
-        <section className="wl-sec wl-wrap wl-row" aria-labelledby="f4-h">
-          <div className="wl-row__copy">
-            <h2 id="f4-h">Sometimes the answer is no.</h2>
-            <p>When there is no clean setup, Wickwise says NO TRADE. It never forces a direction.</p>
-          </div>
-          <NoTradeWindow />
         </section>
         <p className="wl-foot wl-wrap">Example data, for illustration only.</p>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 /**
  * Numbers that count up once when they scroll into view. Everything here is true of the product today.
@@ -13,29 +13,29 @@ const STATS: Array<{ to: number; decimals?: number; prefix?: string; label: stri
   { to: 200, label: "Analyses a month on Ultra" },
 ];
 
-function useCount(to: number, active: boolean) {
+function useCount(to: number, active: boolean, delay: number) {
   const [v, setV] = useState(to);
   useEffect(() => {
     if (!active) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
-    const t0 = performance.now();
+    const t0 = performance.now() + delay;
     const tick = (now: number) => {
-      const k = Math.min(1, (now - t0) / 1400);
+      const k = Math.min(1, Math.max(0, (now - t0) / 2000));
       setV(to * (1 - Math.pow(1 - k, 3)));
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     setV(0);
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [to, active]);
+  }, [to, active, delay]);
   return v;
 }
 
-function Stat({ to, decimals = 0, prefix = "", label, active }: (typeof STATS)[number] & { active: boolean }) {
-  const v = useCount(to, active);
+function Stat({ to, decimals = 0, prefix = "", label, active, i }: (typeof STATS)[number] & { active: boolean; i: number }) {
+  const v = useCount(to, active, i * 140);
   return (
-    <div className="wl-stat">
+    <div className="wl-stat" style={{ "--i": i } as CSSProperties}>
       <b className="wl-num">
         {prefix}
         {v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
@@ -48,6 +48,8 @@ function Stat({ to, decimals = 0, prefix = "", label, active }: (typeof STATS)[n
 export function Stats() {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   useEffect(() => {
     const el = ref.current;
@@ -59,7 +61,7 @@ export function Stats() {
           io.disconnect();
         }
       },
-      { threshold: 0.5 },
+      { threshold: 0.35 },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -67,9 +69,9 @@ export function Stats() {
 
   return (
     <section ref={ref} className="wl-sec wl-wrap" aria-label="Wickwise in numbers">
-      <div className="wl-stats">
-        {STATS.map((s) => (
-          <Stat key={s.label} {...s} active={active} />
+      <div className={`wl-stats ${ready ? "is-ready" : ""} ${active ? "is-on" : ""}`}>
+        {STATS.map((s, i) => (
+          <Stat key={s.label} {...s} active={active} i={i} />
         ))}
       </div>
     </section>
