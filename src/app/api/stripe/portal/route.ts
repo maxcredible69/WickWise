@@ -18,6 +18,10 @@ export async function POST(request: Request) {
   if (!sub?.stripe_customer_id) return NextResponse.json({ error: "no_customer" }, { status: 404 });
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
-  const session = await stripe.billingPortal.sessions.create({ customer: sub.stripe_customer_id, return_url: `${origin}/billing` });
+  const session = await stripe.billingPortal.sessions.create({
+    customer: sub.stripe_customer_id,
+    return_url: `${origin}/billing`,
+    configuration: process.env.STRIPE_PORTAL_CONFIG || undefined,
+  });
   return NextResponse.json({ url: session.url });
 }
