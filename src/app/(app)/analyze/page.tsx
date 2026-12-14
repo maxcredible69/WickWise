@@ -9,7 +9,7 @@ import { AnalysisResult } from "@/components/AnalysisResult";
 import "../../../styles/analyze.css";
 import { type Analysis, type Plan } from "@/lib/types";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 
 const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "file_size" | "read", { title: string; text: string }> = {
@@ -17,7 +17,7 @@ const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "f
   rate_limited: { title: "One moment", text: "You can run one analysis per minute. Try again in a few seconds." },
   not_a_chart: { title: "Not a chart", text: "This doesn't look like a chart. Upload a screenshot of a price chart." },
   file_type: { title: "Unsupported file", text: "Upload a PNG, JPG or WebP image." },
-  file_size: { title: "File too large", text: "The image is larger than 5 MB. Crop it or export a smaller screenshot." },
+  file_size: { title: "File too large", text: "The image is larger than 4 MB. Crop it or export a smaller screenshot." },
   ai_unavailable: { title: "The analysis did not run", text: "Something went wrong on our side. Nothing was counted. Try again in a moment." },
   ai_declined: { title: "This chart could not be analyzed", text: "The analysis was declined for this image. Nothing was counted. Try another screenshot." },
   suspended: { title: "Account suspended", text: "Your account cannot run analyses right now. Contact support." },

@@ -16,7 +16,7 @@ export const maxDuration = 120;
 const MODEL = "claude-sonnet-5-5";
 /** Minimum reward to risk of a shown setup (enforced here as well as in the prompt). */
 const MIN_RR = 1.5;
-const MAX_BYTES = 5 * 1024 * 1024; // the API accepts images up to 5 MB
+const MAX_BYTES = 4 * 1024 * 1024; // Vercel functions accept request bodies up to about 4.5 MB
 const TYPES: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
