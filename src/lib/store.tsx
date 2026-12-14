@@ -5,9 +5,9 @@
 // Keep the signatures when swapping a slice.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { AdminUserRow, Analysis, JournalEntry, Plan, Settings, Subscription, Usage, User } from "./types";
+import type { Analysis, JournalEntry, Plan, Settings, Subscription, Usage, User } from "./types";
 import { PLAN_LIMITS } from "./types";
-import { notInFuture, seedAdminUsers, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
+import { notInFuture, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
 import { rowToAnalysis, type AnalysisRow } from "./analysis/map";
 import { setFormatPrefs } from "./format";
 import { createClient } from "./supabase/client";
@@ -26,7 +26,6 @@ interface State {
   usage: Usage;
   analyses: Analysis[];
   journal: JournalEntry[];
-  adminUsers: AdminUserRow[];
 }
 
 /** Demo starts without a plan: the user can explore everything, the paywall shows on the first analysis. */
@@ -40,7 +39,6 @@ function demoState(withPlan = false): State {
     usage: withPlan ? seedUsage() : { month: 0, today: 0 },
     analyses: withPlan ? seedAnalyses() : [],
     journal: seedJournal(),
-    adminUsers: seedAdminUsers(),
   };
 }
 
@@ -123,8 +121,6 @@ export interface Store extends State {
   /** Re-authenticates with the current password, then sets the new one. */
   changePassword(current: string, next: string): Promise<{ ok: true } | { ok: false; error: "wrong_password" }>;
   deleteAccount(): Promise<void>;
-  toggleSuspend(userId: string): void;
-  resetDemo(withPlan: boolean): void;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -535,17 +531,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await supabase.auth.signOut();
         setJournal([]);
         setState({ ...demoState(), user: null, session: false, subscription: null, analyses: [], journal: [] });
-      },
-
-      toggleSuspend(userId) {
-        update((st) => ({
-          ...st,
-          adminUsers: st.adminUsers.map((u) => (u.id === userId ? { ...u, suspended: !u.suspended } : u)),
-        }));
-      },
-
-      resetDemo(withPlan) {
-        setState({ ...demoState(withPlan), session: true });
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

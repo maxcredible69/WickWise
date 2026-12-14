@@ -91,18 +91,6 @@ export interface Usage {
   today: number;
 }
 
-export interface AdminUserRow {
-  id: string;
-  name: string;
-  email: string;
-  plan: Plan | null;
-  status: Subscription["status"];
-  createdAt: string;
-  analysesThisMonth: number;
-  aiCostThisMonth: number;
-  suspended: boolean;
-}
-
 export const PLAN_LIMITS: Record<Plan, { monthly: number; price: number; label: string }> = {
   standard: { monthly: 15, price: 14.99, label: "Standard" },
   pro: { monthly: 100, price: 29, label: "Pro" },

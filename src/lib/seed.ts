@@ -1,5 +1,5 @@
 // Demo data for the frontend-only phase. All names and numbers are fictional.
-import type { AdminUserRow, Analysis, JournalEntry, Settings, Subscription, Usage, User } from "./types";
+import type { Analysis, JournalEntry, Settings, Subscription, Usage, User } from "./types";
 import { generateMockAnalysis } from "./mock-analysis";
 
 function daysAgo(n: number, hour = 14): string {
@@ -90,29 +90,4 @@ export function seedJournal(): JournalEntry[] {
     { date: daysAgo(77), pair: "GBPJPY", direction: "sell", entry: 193.4, stopLoss: 193.9, takeProfit: 192.1, result: "win", pnl: 610, notes: "" },
   ];
   return rows.map((r, i) => ({ ...r, id: `j_seed_${i}`, analysisId: null }));
-}
-
-export function seedAdminUsers(): AdminUserRow[] {
-  const names: Array<[string, "pro" | "ultra" | null, AdminUserRow["status"], number, number]> = [
-    ["Alex Morgan", "pro", "active", 64, 37],
-    ["Jamie Fischer", "ultra", "active", 41, 152],
-    ["Sam Okafor", "pro", "active", 33, 88],
-    ["Robin Keller", "ultra", "past_due", 29, 12],
-    ["Taylor Brandt", "pro", "canceled", 90, 0],
-    ["Noa Lindqvist", "ultra", "active", 12, 61],
-    ["Chris Daniels", "pro", "active", 7, 19],
-    ["Mika Rossi", null, "none", 2, 0],
-  ];
-  return names.map(([name, plan, status, ago, used], i) => ({
-    id: `u_${i}`,
-    name,
-    email: `${name.split(" ")[0].toLowerCase()}@example.com`,
-    plan,
-    status,
-    createdAt: daysAgo(ago),
-    analysesThisMonth: used,
-    // Rough working value: about $0.018 per standard analysis, $0.026 per deep analysis.
-    aiCostThisMonth: used * (plan === "ultra" ? 0.026 : 0.018),
-    suspended: false,
-  }));
 }

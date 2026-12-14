@@ -58,8 +58,20 @@ Server route, API key only on the server:
 - Needs in `.env.local`: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_ULTRA`. Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 - Open: configure the portal in the Stripe dashboard (cancel at period end, no plan switching there), production keys and webhook, tax and invoices, test card flows (success, declined, 3DS, upgrade, downgrade, cancel).
 
-## 4. Admin `[ ]`
-Real user list, usage and AI cost per user and in total, revenue from subscriptions, suspend a user. Access only for `is_admin`.
+## 4. Admin `[x]` (built 2026-12-14, tested against the dev database)
+Real user list with plan, status, usage and AI cost, overview cards (monthly revenue from the active plans, AI cost, margin, cost per analysis, users per plan), search, plan filter, sorting, paging, suspend and reactivate with a confirmation and an optional note, and an audit log of every admin action.
+
+Security, in layers (a request has to pass all of them):
+1. **Who is an admin:** `profiles.is_admin` AND the e-mail on the server-side list `ADMIN_EMAILS` AND a confirmed e-mail AND not suspended. Empty list means nobody (fail closed). Optional second factor with `ADMIN_REQUIRE_MFA=true` (needs TOTP set up for the account first, not built yet).
+2. **Middleware** (`src/lib/supabase/middleware.ts`): signed-out visitors go to the login, everyone else who is not an admin gets a plain 404 for `/admin` and `/api/admin/*`, so the area does not confirm that it exists.
+3. **Server check on every page and route** (`src/lib/admin.ts`, `getAdmin()`), independent of the middleware. The admin layout is a server component that calls `notFound()`.
+4. **No admin rights in the browser:** the read-all policies for admins are gone, `admin_user_rows()` can only be called with the service role, so a stolen admin session cannot read other users through the Supabase client. All admin data goes through `/api/admin/*`.
+5. **Changes** check the origin (CSRF), the id, that the target is not yourself and not an admin, and write the audit entry first: if the log cannot be written, nothing changes.
+6. **Database:** `is_admin` and `suspended` can only be changed by the server or the DB owner (trigger), `admin_audit_log` is append only for everybody (update, delete and truncate are blocked by triggers).
+7. **Headers:** no-store and noindex on admin pages and API, `robots.txt`, and global security headers (HSTS, nosniff, frame deny, referrer, permissions).
+- Becoming an admin is only possible with the script, there is no button: `node --env-file=.env.local scripts/set-admin.mjs <email>` (`--remove` takes the right away). The e-mail must also be in `ADMIN_EMAILS` (local `.env.local` and the Netlify environment, set before the deploy).
+- Tested once with a throwaway harness (database rights, append-only log, who gets in, suspend rules, CSRF): all checks passed. The harness is not in the repo yet; worth adding as a real script before the launch.
+- Open: TOTP set-up for admins, rate limiting on the admin routes, a suspended user's open session keeps working for pages (only analyses are blocked).
 
 ## 5. Launch checklist `[ ]`
 - Legal texts final (terms, privacy, risk disclosure, imprint CH), including the claim on the landing FAQ that charts are not used for training.
