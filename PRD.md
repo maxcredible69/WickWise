@@ -89,7 +89,7 @@ Weitere Instrumentarten wie Aktien und Crypto sind nicht Teil des Starts.
 
 **Nutzung**
 
-- Das Monatslimit gilt pro Abrechnungsmonat: Pro 100, Ultra 200 Analysen.
+- Das Monatslimit gilt pro Abrechnungsmonat: Standard 15, Pro 100, Ultra 200 Analysen.
 - Zusätzlich gilt eine Abkühlzeit von einer Analyse pro Minute pro Nutzer. Ein Tageslimit gibt es nicht, weil das Monatslimit die Kosten bereits deckelt (Entscheidung vom 2026-12-13).
 - Die Anzeige "X von Y Analysen diesen Monat" steht im Dashboard und im Profil.
 

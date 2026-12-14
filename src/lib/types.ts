@@ -1,6 +1,6 @@
 // Domain types. They mirror the future Supabase tables so the mock store can be swapped out later.
 
-export type Plan = "pro" | "ultra";
+export type Plan = "standard" | "pro" | "ultra";
 export type Direction = "buy" | "sell";
 export type Verdict = Direction | "none";
 export type TradeResult = "win" | "loss" | "breakeven" | "open";
@@ -104,6 +104,7 @@ export interface AdminUserRow {
 }
 
 export const PLAN_LIMITS: Record<Plan, { monthly: number; price: number; label: string }> = {
+  standard: { monthly: 15, price: 14.99, label: "Standard" },
   pro: { monthly: 100, price: 29, label: "Pro" },
   ultra: { monthly: 200, price: 49, label: "Ultra" },
 };

@@ -44,7 +44,8 @@ export default function BillingPage() {
   const active = sub?.status === "active";
   const current = active ? sub!.plan : null;
   const usedPct = store.limit > 0 ? (store.usage.month / store.limit) * 100 : 0;
-  const lowOnPro = current === "pro" && usedPct >= 80;
+  const nextPlan: Plan | null = current === "standard" ? "pro" : current === "pro" ? "ultra" : null;
+  const lowOnPlan = !!nextPlan && usedPct >= 80;
   const resetDate = sub ? formatDate(sub.periodEnd) : null;
 
   async function choose(plan: Plan) {
@@ -71,9 +72,9 @@ export default function BillingPage() {
     const name = PLAN_LIMITS[plan].label;
     if (!current) return { label: `Subscribe to ${name}`, disabled: false, secondary: plan === "pro" };
     if (current === plan) return { label: "Current plan", disabled: true, secondary: true };
-    if (plan === "ultra") return { label: "Upgrade to Ultra", disabled: false, secondary: false, note: "Takes effect immediately. You only pay the difference for this month." };
-    if (sub?.pendingPlan === "pro") return { label: "Switch scheduled", disabled: true, secondary: true, note: `Takes effect on ${resetDate}.` };
-    return { label: "Switch to Pro", disabled: false, secondary: true, note: "Takes effect at the end of your billing period." };
+    if (PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly) return { label: `Upgrade to ${name}`, disabled: false, secondary: false, note: "Takes effect immediately. You only pay the difference for this month." };
+    if (sub?.pendingPlan === plan) return { label: "Switch scheduled", disabled: true, secondary: true, note: `Takes effect on ${resetDate}.` };
+    return { label: `Switch to ${name}`, disabled: false, secondary: true, note: "Takes effect at the end of your billing period." };
   }
 
   const faq = [
@@ -88,7 +89,7 @@ export default function BillingPage() {
       <header className="wd-head">
         <div>
           <h1>Your plan</h1>
-          <p>Two plans, billed monthly. Cancel any time.</p>
+          <p>Three plans, billed monthly. Cancel any time.</p>
         </div>
       </header>
 
@@ -123,9 +124,9 @@ export default function BillingPage() {
             <div className="wb-bar" role="progressbar" aria-valuemin={0} aria-valuemax={store.limit} aria-valuenow={store.usage.month} aria-label="Analyses used this month">
               <span style={{ width: `${Math.min(100, usedPct)}%` }} />
             </div>
-            {lowOnPro && (
+            {lowOnPlan && nextPlan && (
               <p className="wb-low">
-                Running low? Ultra includes 200 analyses. <a href="#plan-ultra">Upgrade to Ultra</a>
+                Running low? {PLAN_LIMITS[nextPlan].label} includes {PLAN_LIMITS[nextPlan].monthly} analyses. <a href={`#plan-${nextPlan}`}>Upgrade to {PLAN_LIMITS[nextPlan].label}</a>
               </p>
             )}
           </div>

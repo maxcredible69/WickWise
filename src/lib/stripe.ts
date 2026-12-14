@@ -10,6 +10,7 @@ export function getStripe(): Stripe | null {
 }
 
 const PRICE_ENV: Record<Plan, string | undefined> = {
+  standard: process.env.STRIPE_PRICE_STANDARD,
   pro: process.env.STRIPE_PRICE_PRO,
   ultra: process.env.STRIPE_PRICE_ULTRA,
 };
@@ -18,6 +19,7 @@ export const priceFor = (plan: Plan) => PRICE_ENV[plan];
 
 export function planForPrice(priceId: string | undefined): Plan | null {
   if (!priceId) return null;
+  if (priceId === PRICE_ENV.standard) return "standard";
   if (priceId === PRICE_ENV.pro) return "pro";
   if (priceId === PRICE_ENV.ultra) return "ultra";
   return null;

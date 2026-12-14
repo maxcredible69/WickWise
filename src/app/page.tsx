@@ -237,7 +237,7 @@ export default function LandingPage() {
         <section id="pricing" className="wl-sec wl-wrap" aria-labelledby="pricing-h">
           <Rv className="wl-head">
             <h2 id="pricing-h">Pick your pace.</h2>
-            <p>Two plans, billed monthly. Cancel any time in the billing portal.</p>
+            <p>Three plans, billed monthly. Cancel any time in the billing portal.</p>
           </Rv>
           <div className="wl-tiers">
             {PLAN_CONFIG.map((t, i) => (

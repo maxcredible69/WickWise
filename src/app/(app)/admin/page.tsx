@@ -52,6 +52,7 @@ export default function AdminPage() {
           <TextField label="Search" placeholder="Name or email…" value={q} onChange={(e) => setQ(e.target.value)} />
           <SelectField label="Plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
             <option value="">All plans</option>
+            <option value="standard">Standard</option>
             <option value="pro">Pro</option>
             <option value="ultra">Ultra</option>
             <option value="none">No plan</option>
