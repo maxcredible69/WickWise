@@ -52,8 +52,11 @@ Server route, API key only on the server:
 - Test with about ten real charts, review quality and real cost per analysis (`select avg(cost_usd) from analyses`), then check the prices (29 and 49 USD) against it.
 - Ultra "deeper analysis" mode (optimized prompt) is built here; until then the Ultra advantage is only in the pricing text.
 
-## 3. Stripe `[ ]`
-Products and prices (Pro, Ultra), Checkout, customer portal, webhooks writing `subscriptions` (created, updated, deleted, payment failed). Upgrade immediately, downgrade at period end, past-due handling. No free tier.
+## 3. Stripe `[~]` (code written, needs the Stripe test setup and a first end-to-end test)
+- `src/lib/stripe.ts` (client, price map, `syncSubscription`), routes `api/stripe/{checkout,portal,change,webhook}`. The dev stand-in `/api/dev/plan` is removed.
+- Checkout starts a subscription, the webhook is the only writer of plan and status, the customer portal handles card, invoices and cancellation. Upgrade is immediate and prorated, a downgrade is a subscription schedule that starts at period end (`pending_plan`), past_due follows the invoice.
+- Needs in `.env.local`: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_ULTRA`. Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+- Open: configure the portal in the Stripe dashboard (cancel at period end, no plan switching there), production keys and webhook, tax and invoices, test card flows (success, declined, 3DS, upgrade, downgrade, cancel).
 
 ## 4. Admin `[ ]`
 Real user list, usage and AI cost per user and in total, revenue from subscriptions, suspend a user. Access only for `is_admin`.

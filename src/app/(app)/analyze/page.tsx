@@ -109,9 +109,12 @@ export default function AnalyzePage() {
 
   async function choose(plan: Plan) {
     setCheckout(plan);
-    await store.choosePlan(plan); // Stripe Checkout in the real app
-    setCheckout(null);
-    setPendingRun(true);
+    try {
+      await store.choosePlan(plan, "/analyze"); // Stripe Checkout: the page navigates away and never returns here
+    } catch {
+      setCheckout(null);
+      setError("read");
+    }
   }
 
   // After checkout, rerun with the fresh store once the plan is active.

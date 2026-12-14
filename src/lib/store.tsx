@@ -106,10 +106,10 @@ export interface Store extends State {
   signInWithGoogle(): Promise<void>;
   logout(): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
-  choosePlan(plan: Plan): Promise<void>;
+  choosePlan(plan: Plan, returnTo?: string): Promise<void>;
   /** Active subscription: upgrade now (prorated, period unchanged) or schedule a downgrade for the period end. */
   changePlan(plan: Plan): Promise<"upgraded" | "scheduled">;
-  cancelSubscription(): Promise<void>;
+  openBillingPortal(): Promise<void>;
   /** Sends the chart to the analysis route. Throws an Error whose message is an AnalyzeError key. */
   analyze(input: { file: File; context: string }): Promise<Analysis>;
   addJournalEntry(e: Omit<JournalEntry, "id">): JournalEntry;
@@ -185,6 +185,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     loadAccount();
   }, [authId, loadAccount]);
+
+  // Back from Stripe Checkout: the webhook may need a moment, so wait for the plan to turn active before showing the account.
+  useEffect(() => {
+    if (!authId || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("checkout") !== "success") return;
+    url.searchParams.delete("checkout");
+    window.history.replaceState(null, "", url.pathname + url.search);
+    let stop = false;
+    (async () => {
+      for (let i = 0; i < 12 && !stop; i++) {
+        const { data } = await supabase.from("subscriptions").select("status").maybeSingle();
+        if (data?.status === "active") break;
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      if (!stop) await loadAccount();
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [authId, supabase, loadAccount]);
 
   const loadJournal = useCallback(async () => {
     const { data } = await supabase.from("journal_entries").select("*").order("date", { ascending: false });
@@ -334,26 +355,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password` });
       },
 
-      // Development stand-in for Stripe (see PLAN.md, phase 3): the dev route sets the plan without a payment.
-      async choosePlan(plan) {
-        const res = await fetch("/api/dev/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "choose", plan }) });
-        if (!res.ok) throw new Error("Could not start the plan.");
-        await loadAccount();
+      // Stripe Checkout: the browser leaves for the hosted page and comes back with ?checkout=success.
+      async choosePlan(plan, returnTo = "/billing") {
+        const res = await fetch("/api/stripe/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan, returnTo }) });
+        const data = (await res.json().catch(() => ({}))) as { url?: string };
+        if (!res.ok || !data.url) throw new Error("Could not start the checkout.");
+        window.location.href = data.url;
+        await new Promise<never>(() => {}); // the page is unloading; nothing should run after this
       },
 
       async changePlan(plan) {
         const current = s.subscription;
         if (!current) return "upgraded";
         const up = PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current.plan].monthly;
-        const res = await fetch("/api/dev/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "change", plan }) });
+        const res = await fetch("/api/stripe/change", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan }) });
         if (!res.ok) throw new Error("Could not change the plan.");
         await loadAccount();
         return up ? "upgraded" : "scheduled";
       },
 
-      async cancelSubscription() {
-        await fetch("/api/dev/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "cancel" }) });
-        await loadAccount();
+      async openBillingPortal() {
+        const res = await fetch("/api/stripe/portal", { method: "POST" });
+        const data = (await res.json().catch(() => ({}))) as { url?: string };
+        if (!res.ok || !data.url) throw new Error("Could not open the billing portal.");
+        window.location.href = data.url;
       },
 
       async analyze({ file, context }) {

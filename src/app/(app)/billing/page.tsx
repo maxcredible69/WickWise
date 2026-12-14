@@ -54,12 +54,13 @@ export default function BillingPage() {
     setNotice(null);
     try {
       if (!current) {
-        await store.choosePlan(plan); // Stripe Checkout in the real app
-        setNotice(`${PLAN_LIMITS[plan].label} is active. You can analyze charts now.`);
+        await store.choosePlan(plan); // Stripe Checkout: the page navigates away
       } else {
         const r = await store.changePlan(plan);
         setNotice(r === "upgraded" ? `Upgraded to ${PLAN_LIMITS[plan].label}.` : `Switch to ${PLAN_LIMITS[plan].label} scheduled for ${resetDate}.`);
       }
+    } catch {
+      setNotice("Something went wrong with the payment provider. You have not been charged. Please try again.");
     } finally {
       setBusy(null);
       lock.current = false;
@@ -128,7 +129,7 @@ export default function BillingPage() {
               </p>
             )}
           </div>
-          <button type="button" className="wb-btn wb-btn--secondary" onClick={() => alert("Demo: this opens the Stripe customer portal for plan, invoices and cancellation.")}>
+          <button type="button" className="wb-btn wb-btn--secondary" onClick={() => store.openBillingPortal().catch(() => setNotice("Could not open the billing portal. Try again in a moment."))}>
             Manage billing
           </button>
         </section>
