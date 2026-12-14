@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { Dialog } from "@/components/Dialog";
 import { useStore } from "@/lib/store";
 import { formatDate } from "@/lib/format";
 import { PLAN_LIMITS, type Plan } from "@/lib/types";
@@ -39,7 +40,8 @@ export default function BillingPage() {
   const store = useStore();
   const [busy, setBusy] = useState<Plan | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<{ plan: Plan; amount: number } | null>(null);
+  /** A pending plan change that the user has to confirm. `amount` is what an upgrade costs today; null for a downgrade (nothing is charged). */
+  const [confirm, setConfirm] = useState<{ plan: Plan; amount: number | null } | null>(null);
   const lock = useRef(false); // blocks double clicks before React re-renders
   const sub = store.subscription;
   const active = sub?.status === "active";
@@ -58,9 +60,10 @@ export default function BillingPage() {
       if (!current) {
         await store.choosePlan(plan); // Stripe Checkout: the page navigates away
       } else {
-        if (!confirmed && PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly) {
-          // An upgrade charges the saved card at once: show the exact amount first.
-          setConfirm({ plan, amount: await store.previewUpgrade(plan) });
+        if (!confirmed) {
+          // Every plan change is confirmed first. An upgrade charges the saved card at once, so the exact amount is shown.
+          const up = PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly;
+          setConfirm({ plan, amount: up ? await store.previewUpgrade(plan) : null });
           return;
         }
         const r = await store.changePlan(plan);
@@ -108,31 +111,38 @@ export default function BillingPage() {
         </p>
       )}
 
-      {confirm && current && (
-        <section className="wd-panel wb-confirm" role="alertdialog" aria-labelledby="wb-confirm-t" aria-describedby="wb-confirm-d">
-          <h2 id="wb-confirm-t">Upgrade to {PLAN_LIMITS[confirm.plan].label}?</h2>
-          <p id="wb-confirm-d">
-            You pay <b>${confirm.amount.toFixed(2)}</b> today. The unused time of your {PLAN_LIMITS[current].label} plan is credited, and your new billing period starts today. After that it is ${PLAN_LIMITS[confirm.plan].price} a month.
-          </p>
-          <div className="wb-confirm__btns">
-            <button
-              type="button"
-              className="wb-btn wb-btn--primary"
-              disabled={!!busy}
-              onClick={() => {
-                const plan = confirm.plan;
-                setConfirm(null);
-                choose(plan, true);
-              }}
-            >
-              Pay ${confirm.amount.toFixed(2)} and upgrade
-            </button>
-            <button type="button" className="wb-btn wb-btn--secondary" onClick={() => setConfirm(null)}>
-              Cancel
-            </button>
-          </div>
-        </section>
-      )}
+      <Dialog open={!!confirm} onClose={() => setConfirm(null)} title={confirm ? (confirm.amount === null ? `Switch to ${PLAN_LIMITS[confirm.plan].label}?` : `Upgrade to ${PLAN_LIMITS[confirm.plan].label}?`) : ""}>
+        {confirm && current && (
+          <>
+            {confirm.amount === null ? (
+              <p>
+                You keep {PLAN_LIMITS[current].label} until <b>{resetDate}</b>. Nothing is charged now. From then on you have {PLAN_LIMITS[confirm.plan].monthly} analyses a month for ${PLAN_LIMITS[confirm.plan].price} a month.
+              </p>
+            ) : (
+              <p>
+                You pay <b>${confirm.amount.toFixed(2)}</b> today. The unused time of your {PLAN_LIMITS[current].label} plan is credited, and your new billing period starts today. After that it is ${PLAN_LIMITS[confirm.plan].price} a month.
+              </p>
+            )}
+            <div className="wb-confirm__btns">
+              <button
+                type="button"
+                className="wb-btn wb-btn--primary"
+                disabled={!!busy}
+                onClick={() => {
+                  const plan = confirm.plan;
+                  setConfirm(null);
+                  choose(plan, true);
+                }}
+              >
+                {confirm.amount === null ? `Switch to ${PLAN_LIMITS[confirm.plan].label}` : `Pay $${confirm.amount.toFixed(2)} and upgrade`}
+              </button>
+              <button type="button" className="wb-btn wb-btn--secondary" onClick={() => setConfirm(null)}>
+                Cancel
+              </button>
+            </div>
+          </>
+        )}
+      </Dialog>
 
       {sub && active ? (
         <section className="wd-panel wb-status" aria-label="Your subscription">
