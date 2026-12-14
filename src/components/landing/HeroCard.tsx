@@ -30,7 +30,6 @@ const CANDLES = CLOSES.map((c, i) => {
 
 const LEVELS = [
   { id: "tp", label: "Take profit", name: "Take profit", value: "1.0912", y: 70, tone: "buy" },
-  { id: "be", label: "Break even", name: "Break even", value: "1.0870", y: 190, tone: "muted" },
   { id: "entry", label: "Entry", name: "Entry", value: "1.0842", y: 270, tone: "entry" },
   { id: "sl", label: "Stop loss", name: "Stop loss", value: "1.0815", y: 350, tone: "sell" },
 ] as const;
@@ -50,11 +49,6 @@ export function HeroCard() {
         aria-label="Example analysis: Buy EURUSD on the 1 hour chart with 72 percent confidence. Entry 1.0842, stop loss 1.0815, break even 1.0870, take profit 1.0912, risk-reward 1 to 2.59. Invalid if a candle closes below 1.0815."
       >
         <div className="wl-hc__bar" aria-hidden="true">
-          <span className="wl-hc__dots">
-            <i />
-            <i />
-            <i />
-          </span>
           <span>EURUSD · 1H</span>
         </div>
         <div className="wl-hc__stage" aria-hidden="true">
@@ -88,26 +82,9 @@ export function HeroCard() {
               BUY
             </span>
             <span className="wl-hc__conf">
-              <i>
-                <u />
-              </i>
               <b>72%</b> confidence
             </span>
-            <span className="wl-hc__rr">
-              Risk-reward <b>1 : 2.59</b>
-            </span>
           </div>
-          <dl className="wl-hc__tiles">
-            {[LEVELS[2], LEVELS[3], LEVELS[1], LEVELS[0]].map((l) => (
-              <div key={l.id} className={`wl-hc__tile wl-hc__tile--${l.tone}`}>
-                <dt>{l.name}</dt>
-                <dd>{l.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="wl-hc__inv">
-            <b>Invalid if</b> a candle closes below 1.0815.
-          </p>
         </div>
       </div>
     </div>
