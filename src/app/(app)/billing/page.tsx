@@ -60,6 +60,13 @@ export default function BillingPage() {
       if (!current) {
         await store.choosePlan(plan); // Stripe Checkout: the page navigates away
       } else {
+        if (plan === current) {
+          // Keep the current plan: cancels a scheduled switch. Nothing is charged, so no confirmation is needed.
+          const pending = sub?.pendingPlan;
+          await store.changePlan(plan);
+          setNotice(`Your switch${pending ? ` to ${PLAN_LIMITS[pending].label}` : ""} is cancelled. You stay on ${PLAN_LIMITS[plan].label}.`);
+          return;
+        }
         if (!confirmed) {
           // Every plan change is confirmed first. An upgrade charges the saved card at once, so the exact amount is shown.
           const up = PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly;
@@ -80,7 +87,10 @@ export default function BillingPage() {
   function action(plan: Plan): { label: string; disabled: boolean; secondary: boolean; note?: string } {
     const name = PLAN_LIMITS[plan].label;
     if (!current) return { label: `Subscribe to ${name}`, disabled: false, secondary: plan === "pro" };
-    if (current === plan) return { label: "Current plan", disabled: true, secondary: true };
+    if (current === plan) {
+      if (sub?.pendingPlan) return { label: `Keep ${name}`, disabled: false, secondary: false, note: `Cancels your switch to ${PLAN_LIMITS[sub.pendingPlan].label} on ${resetDate}.` };
+      return { label: "Current plan", disabled: true, secondary: true };
+    }
     if (PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly) return { label: `Upgrade to ${name}`, disabled: false, secondary: false, note: "Takes effect immediately. You pay the full price today and your billing period restarts today." };
     if (sub?.pendingPlan === plan) return { label: "Switch scheduled", disabled: true, secondary: true, note: `Takes effect on ${resetDate}.` };
     return { label: `Switch to ${name}`, disabled: false, secondary: true, note: "Takes effect at the end of your billing period." };
@@ -116,7 +126,7 @@ export default function BillingPage() {
           <>
             {confirm.amount === null ? (
               <p>
-                You keep {PLAN_LIMITS[current].label} until <b>{resetDate}</b>. Nothing is charged now. From then on you have {PLAN_LIMITS[confirm.plan].monthly} analyses a month for ${PLAN_LIMITS[confirm.plan].price} a month.
+                You keep {PLAN_LIMITS[current].label} until <b>{resetDate}</b>. Nothing is charged now. From then on you have {PLAN_LIMITS[confirm.plan].monthly} analyses a month for ${PLAN_LIMITS[confirm.plan].price} a month. You can change your mind until then.
               </p>
             ) : (
               <p>
