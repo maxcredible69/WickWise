@@ -6,8 +6,8 @@ import { PLAN_LIMITS, type Plan } from "@/lib/types";
 
 /**
  * Plan change for an active subscriber.
- * Upgrade: immediately. The new plan's full price is invoiced now, the unused time of the old plan is credited,
- * and a new billing period starts today (billing_cycle_anchor: now). With `preview: true` it only returns the amount due.
+ * Upgrade: immediately. The new plan's full price is invoiced and charged now, with no credit for the unused time of the old plan
+ * (proration_behavior: none), and a new billing period starts today (billing_cycle_anchor: now). With `preview: true` it only returns the amount due.
  * Downgrade: scheduled for the end of the paid period (a subscription schedule with a second phase).
  * Choosing the current plan again cancels a scheduled downgrade.
  */
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       const preview = await stripe.invoices.createPreview({
         customer: typeof sub.customer === "string" ? sub.customer : sub.customer.id,
         subscription: sub.id,
-        subscription_details: { items: [{ id: item.id, price: priceFor(target)! }], proration_behavior: "always_invoice", billing_cycle_anchor: { type: "now" } },
+        subscription_details: { items: [{ id: item.id, price: priceFor(target)! }], proration_behavior: "none", billing_cycle_anchor: { type: "now" } },
       });
       return NextResponse.json({ amount: Math.max(0, preview.amount_due) / 100 });
     } catch {
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       if (scheduleId) await stripe.subscriptionSchedules.release(scheduleId); // drop a pending downgrade first
       await stripe.subscriptions.update(sub.id, {
         items: [{ id: item.id, price: priceFor(target)! }],
-        proration_behavior: "always_invoice",
+        proration_behavior: "none",
         billing_cycle_anchor: { type: "now" },
       });
     } else if (target === current) {

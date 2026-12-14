@@ -81,7 +81,7 @@ export default function BillingPage() {
     const name = PLAN_LIMITS[plan].label;
     if (!current) return { label: `Subscribe to ${name}`, disabled: false, secondary: plan === "pro" };
     if (current === plan) return { label: "Current plan", disabled: true, secondary: true };
-    if (PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly) return { label: `Upgrade to ${name}`, disabled: false, secondary: false, note: "Takes effect immediately. You pay the full price today, minus credit for the unused time of your current plan. Your billing period restarts today." };
+    if (PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current].monthly) return { label: `Upgrade to ${name}`, disabled: false, secondary: false, note: "Takes effect immediately. You pay the full price today and your billing period restarts today." };
     if (sub?.pendingPlan === plan) return { label: "Switch scheduled", disabled: true, secondary: true, note: `Takes effect on ${resetDate}.` };
     return { label: `Switch to ${name}`, disabled: false, secondary: true, note: "Takes effect at the end of your billing period." };
   }
@@ -120,7 +120,7 @@ export default function BillingPage() {
               </p>
             ) : (
               <p>
-                You pay <b>${confirm.amount.toFixed(2)}</b> today. The unused time of your {PLAN_LIMITS[current].label} plan is credited, and your new billing period starts today. After that it is ${PLAN_LIMITS[confirm.plan].price} a month.
+                You pay <b>${confirm.amount.toFixed(2)}</b> today. Your new billing period starts today, then it is ${PLAN_LIMITS[confirm.plan].price} a month. There is no credit for the time left on your {PLAN_LIMITS[current].label} plan.
               </p>
             )}
             <div className="wb-confirm__btns">

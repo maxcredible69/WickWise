@@ -54,7 +54,7 @@ Server route, API key only on the server:
 
 ## 3. Stripe `[~]` (code written, needs the Stripe test setup and a first end-to-end test)
 - `src/lib/stripe.ts` (client, price map, `syncSubscription`), routes `api/stripe/{checkout,portal,change,webhook}`. The dev stand-in `/api/dev/plan` is removed.
-- Checkout starts a subscription, the webhook is the only writer of plan and status, the customer portal handles card, invoices and cancellation. Upgrade is immediate: the new plan's full price is invoiced at once minus the credit for the unused time, a new billing period starts today (the usage counter restarts with it), and a confirmation with the exact amount comes first. A downgrade is a subscription schedule that starts at period end (`pending_plan`), past_due follows the invoice.
+- Checkout starts a subscription, the webhook is the only writer of plan and status, the customer portal handles card, invoices and cancellation. Upgrade is immediate (decision 2026-12-14): the new plan's full price is charged at once, no credit for the unused time of the old plan, a new billing period starts today (the usage counter restarts with it), and a confirmation with the exact amount comes first. A downgrade is a subscription schedule that starts at period end (`pending_plan`), past_due follows the invoice.
 - Needs in `.env.local`: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_ULTRA`. Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 - Open: configure the portal in the Stripe dashboard (cancel at period end, no plan switching there), production keys and webhook, tax and invoices, test card flows (success, declined, 3DS, upgrade, downgrade, cancel).
 
