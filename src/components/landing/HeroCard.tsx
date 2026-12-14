@@ -37,17 +37,11 @@ const RUN = RUN_CLOSES.map((c, k) => {
   return { x: RUN_START + (k + 1) * 14, o, c, hi: Math.min(o, c) - (6 + ((k * 5) % 9)), lo: Math.max(o, c) + 5 + ((k * 3) % 6) };
 });
 
-/** Confetti: fixed pieces flying out from the win badge, no randomness so server and client agree. */
-const CONFETTI = Array.from({ length: 18 }, (_, i) => {
-  const a = ((i * 20 + (i % 3) * 7) * Math.PI) / 180;
-  const d = 70 + ((i * 37) % 70);
-  return {
-    x: Math.round(Math.cos(a) * d),
-    y: Math.round(Math.sin(a) * d * 0.8 - 24),
-    r: (i * 53) % 360,
-    c: ["var(--buy)", "var(--wd-blue)", "#ffffff", "var(--wd-link)"][i % 4],
-    w: 6 + (i % 3) * 2,
-  };
+/** Eight sparks flying out where the price reaches the take profit line. Fixed values, so server and client agree. */
+const SPARKS = Array.from({ length: 8 }, (_, i) => {
+  const a = (i * 45 * Math.PI) / 180;
+  const d = 36 + (i % 2) * 22;
+  return { x: Math.round(Math.cos(a) * d), y: Math.round(Math.sin(a) * d), c: i % 2 ? "#ffffff" : "var(--buy)" };
 });
 
 const LEVELS = [
@@ -103,13 +97,10 @@ export function HeroCard() {
             </span>
           ))}
           <div className="wl-hc__fx" aria-hidden="true">
-            {CONFETTI.map((c, i) => (
-              <i key={i} style={{ "--x": `${c.x}px`, "--y": `${c.y}px`, "--r": `${c.r}deg`, background: c.c, width: c.w, height: c.w * 1.6 } as CSSProperties} />
+            <u />
+            {SPARKS.map((c, i) => (
+              <i key={i} style={{ "--x": `${c.x}px`, "--y": `${c.y}px`, background: c.c } as CSSProperties} />
             ))}
-          </div>
-          <div className="wl-hc__win" aria-hidden="true">
-            <b>+$500</b>
-            <span>Take profit hit</span>
           </div>
         </div>
         <div className="wl-hc__panel" aria-hidden="true">
@@ -122,6 +113,12 @@ export function HeroCard() {
             </span>
             <span className="wl-hc__conf">
               <b>72%</b> confidence
+            </span>
+            <span className="wl-hc__pl">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+              <b />
             </span>
           </div>
         </div>
