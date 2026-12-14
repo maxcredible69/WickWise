@@ -21,7 +21,7 @@ type Stage = "hidden" | "go" | "done" | "instant";
 
 const PENDING: Analysis = {
   id: "pending", createdAt: new Date().toISOString(), imageUrl: null, context: "", pair: "", timeframe: "", verdict: "none", confidence: 0,
-  entry: null, stopLoss: null, tp1: null, tp2: null, zones: [], reasons: [], invalidation: "", mode: "standard", journalEntryId: null,
+  entry: null, stopLoss: null, takeProfit: null, breakEven: null, zones: [], reasons: [], invalidation: "", mode: "standard", journalEntryId: null,
 };
 
 function Skel({ n, w = "100%" }: { n: number; w?: string }) {
@@ -42,7 +42,7 @@ const ICON = {
   minus: "M6 12h12",
 };
 const KIND: Record<string, string> = { support: "Support", resistance: "Resistance", other: "Reference" };
-const COLOR: Record<string, string> = { tp: "var(--buy)", entry: "var(--wd-blue)", sl: "var(--sell)" };
+const COLOR: Record<string, string> = { tp: "var(--buy)", be: "var(--wd-subtle)", entry: "var(--wd-blue)", sl: "var(--sell)" };
 
 /** "Invalid if a candle closes..." becomes "A candle closes...": the title already says it. */
 function stripInvalidIf(text: string): string {
@@ -145,8 +145,8 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
   const icon = a.verdict === "buy" ? ICON.up : a.verdict === "sell" ? ICON.down : ICON.minus;
 
   const levels = [
-    { kind: "tp", name: "Take profit 2", short: "TP2", key: "tp2" as const, value: a.tp2 },
-    { kind: "tp", name: "Take profit 1", short: "TP1", key: "tp1" as const, value: a.tp1 },
+    { kind: "tp", name: "Take profit", short: "TP", key: "takeProfit" as const, value: a.takeProfit },
+    { kind: "be", name: "Break even", short: "BE", key: "breakEven" as const, value: a.breakEven },
     { kind: "entry", name: "Entry", short: "Entry", key: "entry" as const, value: a.entry },
     { kind: "sl", name: "Stop loss", short: "SL", key: "stopLoss" as const, value: a.stopLoss },
   ]
@@ -254,7 +254,12 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
                     </li>
                   ))}
                 </ul>
-                <p className="wz-sub wz-rv" style={d(T.levels[3])}>Risk-reward {formatRR(riskReward(a.entry, a.stopLoss, a.tp2 ?? a.tp1))}</p>
+                <p className="wz-sub wz-rv" style={d(T.levels[3])}>Risk-reward {formatRR(riskReward(a.entry, a.stopLoss, a.takeProfit))}</p>
+                {a.breakEven !== null && (
+                  <p className="wz-sub wz-rv" style={d(T.levels[3])}>
+                    Move your stop to the entry once price reaches the break even level.
+                  </p>
+                )}
               </>
             ) : (
               <p className="wz-sub wz-rv" style={d(T.levels[0])}>No clean setup on this chart. Wait for structure to form, then analyze again.</p>

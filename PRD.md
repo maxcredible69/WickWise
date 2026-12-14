@@ -26,7 +26,7 @@ Der User lädt einen Chart-Screenshot hoch und bekommt eine Ergebnis-Karte mit R
 
 1. **BUY / SELL / NO TRADE**, gross und fett oben. NO TRADE ist die dritte Option, damit die KI bei unklaren Charts nicht zu einer Richtung gezwungen wird.
 2. **Confidence** in Prozent.
-3. **Levels:** Entry, Stop Loss, TP1, TP2 und das resultierende Risk-Reward.
+3. **Levels:** Entry, Stop Loss, ein Take Profit, ein Break-even-Level (der Preis, ab dem der Stop auf den Einstieg gezogen werden kann) und das resultierende Risk-Reward. Ein Setup wird nur angezeigt, wenn das Risk-Reward mindestens 1 : 1.5 beträgt, sonst lautet das Ergebnis NO TRADE (Entscheidung vom 2026-12-14).
 4. **Wichtige Zonen:** Support, Resistance und weitere relevante Bereiche.
 5. **Begründung** in 3 bis 5 kurzen Punkten.
 6. **Ungültig, wenn …** mit der Bedingung, bei der das Setup nicht mehr gilt.

@@ -215,7 +215,7 @@ export default function HistoryPage() {
                               {formatPrice(a.pair, a.stopLoss)}
                             </span>
                             <span className="wh-r" data-label="Risk-reward">
-                              {formatRR(riskReward(a.entry, a.stopLoss, a.tp2 ?? a.tp1))}
+                              {formatRR(riskReward(a.entry, a.stopLoss, a.takeProfit))}
                             </span>
                             </span>
                             <span className="wh-j">

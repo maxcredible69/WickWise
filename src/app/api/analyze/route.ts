@@ -14,6 +14,8 @@ export const maxDuration = 120;
 
 // Only Claude Sonnet 5.5, on purpose: no env override and no fallback model (cost and quality are measured against this one model).
 const MODEL = "claude-sonnet-5-5";
+/** Minimum reward to risk of a shown setup (enforced here as well as in the prompt). */
+const MIN_RR = 1.5;
 const MAX_BYTES = 5 * 1024 * 1024; // the API accepts images up to 5 MB
 const TYPES: Record<string, string> = {
   "image/png": "png",
@@ -155,29 +157,31 @@ export async function POST(request: Request) {
     if (!out) return fail("ai_invalid", 502);
     if (!out.is_chart) return fail("not_a_chart", 422);
 
-    // Sanity check the levels. An incoherent setup becomes NO TRADE instead of a wrong call.
-    let { verdict, entry, stop_loss, tp1, tp2 } = out;
-    const finite = [entry, stop_loss, tp1, tp2].every(
-      (v) => typeof v === "number" && Number.isFinite(v),
-    );
-    const coherent =
-      finite &&
-      (verdict === "buy"
-        ? stop_loss! < entry! && entry! < tp1! && tp1! <= tp2!
-        : verdict === "sell"
-          ? stop_loss! > entry! && entry! > tp1! && tp1! >= tp2!
-          : false);
+    // Sanity check the levels. An incoherent or poor setup becomes NO TRADE instead of a wrong call.
+    let { verdict, entry, stop_loss, take_profit, break_even } = out;
+    const finite = [entry, stop_loss, take_profit].every((v) => typeof v === "number" && Number.isFinite(v));
+    const coherent = finite && (verdict === "buy" ? stop_loss! < entry! && entry! < take_profit! : verdict === "sell" ? stop_loss! > entry! && entry! > take_profit! : false);
     let reasons = out.reasons.slice(0, 5);
     let invalidation = out.invalidation;
     if (verdict !== "none" && !coherent) {
       verdict = "none";
-      reasons = [
-        "The levels did not form a clean setup, so no trade is shown.",
-      ];
+      reasons = ["The levels did not form a clean setup, so no trade is shown."];
       invalidation = "";
+    } else if (verdict !== "none") {
+      const rr = Math.abs(take_profit! - entry!) / Math.abs(entry! - stop_loss!);
+      if (!(rr >= MIN_RR)) {
+        verdict = "none";
+        reasons = [`The reward to risk of this setup was only 1 : ${rr.toFixed(2)}, below the minimum of 1 : ${MIN_RR}, so no trade is shown.`];
+        invalidation = "";
+      }
     }
     if (verdict === "none") {
-      entry = stop_loss = tp1 = tp2 = null;
+      entry = stop_loss = take_profit = break_even = null;
+    } else {
+      // Break even must sit strictly between entry and take profit, otherwise it is dropped (the trade stays).
+      const lo = Math.min(entry!, take_profit!);
+      const hi = Math.max(entry!, take_profit!);
+      if (!(typeof break_even === "number" && Number.isFinite(break_even) && break_even > lo && break_even < hi)) break_even = null;
     }
 
     const id = crypto.randomUUID();
@@ -202,8 +206,8 @@ export async function POST(request: Request) {
       confidence: Math.max(0, Math.min(100, Math.round(out.confidence))),
       entry,
       stop_loss,
-      tp1,
-      tp2,
+      take_profit,
+      break_even,
       zones: out.zones.slice(0, 4),
       reasons,
       invalidation,

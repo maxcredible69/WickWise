@@ -65,7 +65,7 @@ function Calculator() {
   const [risk, setRisk] = useState(String(store.settings.defaultRiskPct));
   const [entry, setEntry] = useState(fmtPrice(analysis?.pair ?? "", analysis?.entry));
   const [stop, setStop] = useState(fmtPrice(analysis?.pair ?? "", analysis?.stopLoss));
-  const [tp, setTp] = useState(fmtPrice(analysis?.pair ?? "", analysis?.tp1));
+  const [tp, setTp] = useState(fmtPrice(analysis?.pair ?? "", analysis?.takeProfit));
   const [pipValue, setPipValue] = useState("");
   const [pipTouched, setPipTouched] = useState(false);
   const [advanced, setAdvanced] = useState(false);
@@ -91,7 +91,7 @@ function Calculator() {
     if (analysis.verdict !== "none") setDirection(analysis.verdict);
     setEntry(fmtPrice(analysis.pair, analysis.entry));
     setStop(fmtPrice(analysis.pair, analysis.stopLoss));
-    setTp(fmtPrice(analysis.pair, analysis.tp1));
+    setTp(fmtPrice(analysis.pair, analysis.takeProfit));
   }, [analysis]);
 
   const inst = findInstrument(symbol)!;

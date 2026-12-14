@@ -11,8 +11,8 @@ const PLOT_RIGHT = 470;
 const y = (p: number) => TOP + ((P_MAX - p) / (P_MAX - P_MIN)) * (H - TOP - BOTTOM);
 
 const LEVELS = {
-  tp2: 1.0912,
-  tp1: 1.0887,
+  tp: 1.0912,
+  be: 1.0870,
   entry: 1.0842,
   sl: 1.0815,
 };
@@ -43,8 +43,8 @@ export function AuthChart() {
   const lastX = X0 + (CANDLES.length - 1) * STEP;
   const zoneX = lastX + 10;
   const rows: Array<[string, number, string]> = [
-    ["Take profit 2", LEVELS.tp2, "var(--buy)"],
-    ["Take profit 1", LEVELS.tp1, "var(--buy)"],
+    ["Take profit", LEVELS.tp, "var(--buy)"],
+    ["Break even", LEVELS.be, "var(--muted)"],
     ["Entry", LEVELS.entry, "var(--accent)"],
     ["Stop loss", LEVELS.sl, "var(--sell)"],
   ];
@@ -59,11 +59,11 @@ export function AuthChart() {
           EURUSD · H1 · <span className="ww-num">72%</span> confidence · Example
         </span>
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Example chart with entry, stop loss and two take profit levels">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Example chart with entry, stop loss, break even and take profit levels">
         {[0.25, 0.5, 0.75].map((f) => (
           <line key={f} x1="0" x2={PLOT_RIGHT} y1={TOP + f * (H - TOP - BOTTOM)} y2={TOP + f * (H - TOP - BOTTOM)} style={{ stroke: "var(--line)" }} strokeWidth="1" />
         ))}
-        <rect x={zoneX} y={y(LEVELS.tp2)} width={PLOT_RIGHT - zoneX} height={y(LEVELS.entry) - y(LEVELS.tp2)} style={{ fill: "var(--buy-soft)" }} />
+        <rect x={zoneX} y={y(LEVELS.tp)} width={PLOT_RIGHT - zoneX} height={y(LEVELS.entry) - y(LEVELS.tp)} style={{ fill: "var(--buy-soft)" }} />
         <rect x={zoneX} y={y(LEVELS.entry)} width={PLOT_RIGHT - zoneX} height={y(LEVELS.sl) - y(LEVELS.entry)} style={{ fill: "var(--sell-soft)" }} />
         {CANDLES.map((c, i) => {
           const x = X0 + i * STEP;

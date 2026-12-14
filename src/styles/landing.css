@@ -80,6 +80,8 @@
 .wl-hc__label--buy { color: var(--buy); }
 .wl-hc__label--sell { color: var(--sell); }
 .wl-hc__label--entry { color: var(--wd-ink); }
+.wl-hc__label--muted { color: var(--wd-body); }
+.wl-hc__line--muted { stroke: var(--wd-subtle); }
 .wl-hc__scan { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--wd-blue); box-shadow: 0 0 1.25rem 0.25rem rgba(58, 104, 247, 0.6); opacity: 0; animation: wl-hc-scan 700ms ease-in-out 800ms 1 both; }
 @keyframes wl-hc-scan { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
 .wl-hc__panel { padding: 1rem 1.125rem 1.125rem; border-top: 1px solid var(--wd-hair); }

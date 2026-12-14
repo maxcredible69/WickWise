@@ -45,6 +45,7 @@ Server route, API key only on the server:
 - Anthropic call (Sonnet) with prompt caching and a structured result (schema-validated): verdict, confidence, levels, zones, reasons, invalidation.
 - Saves the chart to Storage and the result to `analyses`, logs tokens in and out and the cost per analysis.
 - A failed call can be retried and does not count against the limits.
+- Decisions 2026-12-14: one take profit per analysis (no TP1/TP2), a break even level (price at which the stop can move to entry), and a minimum reward to risk of 1 : 1.5 enforced in the prompt and again in the route (below it the result is NO TRADE). A third "Standard" plan was considered and dropped.
 - Done in code: order is identity, suspended check, plan, monthly and daily limits, image checks (type, 5 MB), model call (always and only `claude-sonnet-5-5`: hardcoded, no env override, no fallback model; a refusal returns an error and is not counted), level sanity check (incoherent levels become NO TRADE), then save image and row. Non-charts and failures are not saved and not counted.
 - Not cached yet: the system prompt is shorter than the minimum cacheable size, so `cache_control` has no effect until it grows.
 - Open: record the cost of rejected calls (non-chart, declined), and a retry button in the UI.

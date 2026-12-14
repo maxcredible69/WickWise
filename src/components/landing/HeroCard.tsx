@@ -30,8 +30,8 @@ const CANDLES = CLOSES.map((c, i) => {
 const LEVELS = [
   { id: "entry", label: "Entry", name: "Entry", value: "1.0842", y: 270, tone: "entry" },
   { id: "sl", label: "SL", name: "Stop loss", value: "1.0815", y: 350, tone: "sell" },
-  { id: "tp1", label: "TP1", name: "Take profit 1", value: "1.0887", y: 140, tone: "buy" },
-  { id: "tp2", label: "TP2", name: "Take profit 2", value: "1.0912", y: 70, tone: "buy" },
+  { id: "be", label: "BE", name: "Break even", value: "1.0870", y: 190, tone: "muted" },
+  { id: "tp", label: "TP", name: "Take profit", value: "1.0912", y: 70, tone: "buy" },
 ] as const;
 const pct = (y: number) => `${(y / H) * 100}%`;
 
@@ -40,7 +40,7 @@ export function HeroCard() {
   return (
     <div className="wl-hc">
       <div className="wl-hc__glow" aria-hidden="true" />
-      <div className="wl-hc__card" role="img" aria-label="Example analysis: Buy EURUSD on the 1 hour chart with 72 percent confidence. Entry 1.0842, stop loss 1.0815, take profit 1 1.0887, take profit 2 1.0912, risk-reward to take profit 2 is 1 to 2.59. Invalid if a candle closes below 1.0815.">
+      <div className="wl-hc__card" role="img" aria-label="Example analysis: Buy EURUSD on the 1 hour chart with 72 percent confidence. Entry 1.0842, stop loss 1.0815, break even 1.0870, take profit 1.0912, risk-reward 1 to 2.59. Invalid if a candle closes below 1.0815.">
         <div className="wl-hc__bar" aria-hidden="true">
           <span className="wl-hc__dots">
             <i />
@@ -87,7 +87,7 @@ export function HeroCard() {
               <b>72%</b> confidence
             </span>
             <span className="wl-hc__rr">
-              Risk-reward to TP2 <b>1 : 2.59</b>
+              Risk-reward <b>1 : 2.59</b>
             </span>
           </div>
           <dl className="wl-hc__tiles">

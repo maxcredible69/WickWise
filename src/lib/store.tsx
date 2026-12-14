@@ -426,7 +426,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       journalFromAnalysis(analysisId) {
         const a = s.analyses.find((x) => x.id === analysisId);
-        if (!a || a.verdict === "none" || a.entry === null || a.stopLoss === null || a.tp1 === null) return null;
+        if (!a || a.verdict === "none" || a.entry === null || a.stopLoss === null || a.takeProfit === null) return null;
         const entry: JournalEntry = {
           id: crypto.randomUUID(),
           date: new Date().toISOString(),
@@ -434,7 +434,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           direction: a.verdict,
           entry: a.entry,
           stopLoss: a.stopLoss,
-          takeProfit: a.tp1,
+          takeProfit: a.takeProfit,
           result: "open",
           pnl: null,
           notes: `From analysis on ${a.timeframe}.`,

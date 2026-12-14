@@ -60,15 +60,16 @@ export interface Analysis {
   confidence: number;
   entry: number | null;
   stopLoss: number | null;
-  tp1: number | null;
-  tp2: number | null;
+  takeProfit: number | null;
+  /** Price at which the stop can be moved to the entry (break even). Between entry and take profit. */
+  breakEven: number | null;
   zones: Zone[];
   reasons: string[];
   invalidation: string;
   mode: "standard" | "deep";
   journalEntryId: string | null;
   /** Level positions as fractions (0 top, 1 bottom) of the chart image height. Drawn as lines over the image when present. */
-  overlay?: Partial<Record<"tp2" | "tp1" | "entry" | "stopLoss", number>>;
+  overlay?: Partial<Record<"takeProfit" | "breakEven" | "entry" | "stopLoss", number>>;
 }
 
 export interface JournalEntry {

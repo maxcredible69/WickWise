@@ -11,8 +11,8 @@ export interface AnalysisRow {
   confidence: number;
   entry: number | null;
   stop_loss: number | null;
-  tp1: number | null;
-  tp2: number | null;
+  take_profit: number | null;
+  break_even: number | null;
   zones: Zone[];
   reasons: string[];
   invalidation: string;
@@ -33,8 +33,8 @@ export function rowToAnalysis(r: AnalysisRow, imageUrl: string | null, journalEn
     confidence: r.confidence,
     entry: num(r.entry),
     stopLoss: num(r.stop_loss),
-    tp1: num(r.tp1),
-    tp2: num(r.tp2),
+    takeProfit: num(r.take_profit),
+    breakEven: num(r.break_even),
     zones: r.zones ?? [],
     reasons: r.reasons ?? [],
     invalidation: r.invalidation,

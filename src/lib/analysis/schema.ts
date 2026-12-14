@@ -9,8 +9,8 @@ export const AnalysisOutput = z.object({
   confidence: z.number().describe("Integer from 0 to 100. How clean the setup is, not a probability of profit. Use a low value with verdict none."),
   entry: z.number().nullable().describe("Entry price. null when verdict is none."),
   stop_loss: z.number().nullable().describe("Stop loss price. null when verdict is none."),
-  tp1: z.number().nullable().describe("First take profit price. null when verdict is none."),
-  tp2: z.number().nullable().describe("Second take profit price. null when verdict is none."),
+  take_profit: z.number().nullable().describe("The single take profit price. null when verdict is none."),
+  break_even: z.number().nullable().describe("Price at which the trader can move the stop loss to the entry price (break even). Strictly between entry and take profit. null when verdict is none."),
   zones: z
     .array(z.object({ kind: z.enum(["support", "resistance", "other"]), label: z.string(), from: z.number(), to: z.number() }))
     .describe("Key zones visible on the chart, from the lower to the higher price. At most 4."),

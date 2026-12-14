@@ -22,13 +22,13 @@ export { ErrorLine as AuthError };
 /** Example result shown beside the form. Illustrative values only, labelled as such. */
 function ExampleResult() {
   const levels: Array<[string, string, string]> = [
-    ["Take profit 2", "1.0912", "var(--wa-buy)"],
-    ["Take profit 1", "1.0887", "var(--wa-buy)"],
+    ["Take profit", "1.0912", "var(--wa-buy)"],
+    ["Break even", "1.0870", "var(--wa-body)"],
     ["Entry", "1.0842", "var(--wa-blue)"],
     ["Stop loss", "1.0815", "var(--wa-sell)"],
   ];
   return (
-    <div className="wa-result" role="img" aria-label="Example result: Buy EURUSD H1, 72 percent confidence, with entry, stop loss and two take profits">
+    <div className="wa-result" role="img" aria-label="Example result: Buy EURUSD H1, 72 percent confidence, with entry, stop loss, break even and take profit">
       <div className="wa-result__top" aria-hidden="true">
         <div className="wa-result__meta">
           <span>EURUSD · H1</span>
