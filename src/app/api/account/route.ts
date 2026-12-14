@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getStripe } from "@/lib/stripe";
 
-/** Deletes the signed-in user's account with all data: chart files, then the auth user (rows cascade). */
+/** Deletes the signed-in user's account with all data: the Stripe customer (which cancels the subscription at once), chart files, then the auth user (rows cascade). */
 export async function DELETE() {
   const supabase = await createClient();
   const {
@@ -11,6 +12,19 @@ export async function DELETE() {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const admin = createAdminClient();
+
+  // Billing first: deleting the Stripe customer cancels the subscription right away, so nobody keeps paying for a deleted account.
+  // If Stripe fails we stop here and the user can try again.
+  const stripe = getStripe();
+  const { data: sub } = await admin.from("subscriptions").select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
+  if (stripe && sub?.stripe_customer_id) {
+    try {
+      await stripe.customers.del(sub.stripe_customer_id);
+    } catch (e) {
+      if ((e as { code?: string }).code !== "resource_missing") return NextResponse.json({ error: "billing_failed" }, { status: 502 });
+    }
+  }
+
   // Remove every chart file under {user_id}/ first.
   const { data: files } = await admin.storage.from("charts").list(user.id, { limit: 1000 });
   if (files?.length) await admin.storage.from("charts").remove(files.map((f) => `${user.id}/${f.name}`));

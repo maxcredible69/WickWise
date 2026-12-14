@@ -305,7 +305,7 @@ export default function ProfilePage() {
           onConfirm={async () => {
             try {
               await store.deleteAccount();
-              router.push("/");
+              window.location.assign("/"); // a full page load: no race with the sign-in guard that fires once the session is gone
             } catch {
               toast("Could not delete the account. Try again.", "error");
             }
