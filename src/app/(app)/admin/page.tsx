@@ -1,21 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Activity, Cpu, DollarSign, Percent, Users } from "lucide-react";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { PLAN_LIMITS } from "@/lib/types";
 import type { AdminAuditEntry, AdminRow, AdminSummary } from "@/lib/admin-types";
 import { Dialog } from "@/components/Dialog";
-import { SelectField, TextField } from "@/components/Field";
 import { useToast } from "@/components/Toast";
 import { useStore } from "@/lib/store";
-import { Badge, Card, CardContent, CardHeader, EmptyState, PageHeader, StatCard } from "@/components/ui";
+import "../../../styles/admin.css";
 
 const STATUS = {
-  active: { label: "Active", variant: "buy" },
-  past_due: { label: "Past due", variant: "warn" },
-  canceled: { label: "Canceled", variant: "secondary" },
-  none: { label: "No plan", variant: "outline" },
+  active: { label: "Active", cls: "ok" },
+  past_due: { label: "Past due", cls: "warn" },
+  canceled: { label: "Canceled", cls: "off" },
+  none: { label: "No plan", cls: "off" },
 } as const;
 
 const ACTIONS: Record<string, string> = {
@@ -49,7 +47,7 @@ export default function AdminPage() {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Search is applied after a short pause, so each keystroke does not hit the server.
+  // The search runs after a short pause, so not every keystroke hits the server.
   useEffect(() => {
     const t = window.setTimeout(() => {
       setQuery(q);
@@ -75,14 +73,13 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    if (!store.user?.isAdmin) return;
-    load();
+    if (store.user?.isAdmin) load();
   }, [load, store.user?.isAdmin]);
   useEffect(() => {
     if (store.user?.isAdmin && !error) loadAudit();
   }, [loadAudit, store.user?.isAdmin, error]);
 
-  async function confirmSuspend() {
+  async function confirmChange() {
     if (!target || busy) return;
     setBusy(true);
     try {
@@ -105,9 +102,14 @@ export default function AdminPage() {
 
   if (!store.user?.isAdmin || error === "no_access") {
     return (
-      <Card>
-        <EmptyState title="No access" description="The admin area is only available to operator accounts." />
-      </Card>
+      <div className="wd-dash">
+        <header className="wd-head">
+          <div>
+            <h1>No access</h1>
+            <p>The admin area is only available to operator accounts.</p>
+          </div>
+        </header>
+      </div>
     );
   }
 
@@ -115,33 +117,51 @@ export default function AdminPage() {
   const margin = s && s.mrr > 0 ? ((s.mrr - s.aiCostThisMonth) / s.mrr) * 100 : null;
 
   return (
-    <>
-      <PageHeader title="Admin" description="Users, usage and AI cost for the current month. Every change is written to the audit log." />
+    <div className="wd-dash">
+      <header className="wd-head">
+        <div>
+          <h1>Admin</h1>
+          <p>This month at a glance. Every change is written to the audit log.</p>
+        </div>
+      </header>
 
       {error === "failed" && (
-        <Card>
-          <EmptyState title="Could not load the data" description="Try again in a moment." />
-        </Card>
+        <p className="wm-error" role="alert">
+          Could not load the data. Try again in a moment.
+        </p>
       )}
 
-      <div className="ui-grid-4">
-        <StatCard label="Monthly revenue" icon={<DollarSign />} value={s ? formatMoney(s.mrr) : "–"} note={s ? `${s.paying} paying users, list prices` : "Loading"} />
-        <StatCard label="AI cost" icon={<Cpu />} value={s ? formatMoney(s.aiCostThisMonth) : "–"} note={s ? `${s.analysesThisMonth} analyses this month` : undefined} />
-        <StatCard label="Gross margin" icon={<Percent />} value={margin === null ? "–" : `${margin.toFixed(1)}%`} note="Revenue minus AI cost" />
-        <StatCard label="Cost per analysis" icon={<Activity />} value={s && s.analysesThisMonth ? formatMoney(s.aiCostThisMonth / s.analysesThisMonth) : "–"} note="Tokens in and out" />
-        <StatCard
-          label="Users"
-          icon={<Users />}
-          value={s ? s.users : "–"}
-          note={s ? `Standard ${s.byPlan.standard} · Pro ${s.byPlan.pro} · Ultra ${s.byPlan.ultra}${s.suspended ? ` · ${s.suspended} suspended` : ""}` : undefined}
-        />
-      </div>
+      <section className="wd-panel" aria-label="Overview">
+        <dl className="wd-stats wm-stats">
+          <div>
+            <dt>Monthly revenue</dt>
+            <dd className="wd-stats__value">{s ? formatMoney(s.mrr) : "–"}</dd>
+            <dd className="wd-stats__note">{s ? `${s.paying} paying, list prices` : " "}</dd>
+          </div>
+          <div>
+            <dt>AI cost</dt>
+            <dd className="wd-stats__value">{s ? formatMoney(s.aiCostThisMonth) : "–"}</dd>
+            <dd className="wd-stats__note">{s ? `${s.analysesThisMonth} analyses${s.analysesThisMonth ? `, ${formatMoney(s.aiCostThisMonth / s.analysesThisMonth)} each` : ""}` : " "}</dd>
+          </div>
+          <div>
+            <dt>Margin</dt>
+            <dd className="wd-stats__value">{margin === null ? "–" : `${margin.toFixed(0)}%`}</dd>
+            <dd className="wd-stats__note">Revenue minus AI cost</dd>
+          </div>
+          <div>
+            <dt>Users</dt>
+            <dd className="wd-stats__value">{s ? s.users : "–"}</dd>
+            <dd className="wd-stats__note">{s ? `${s.byPlan.standard} Standard · ${s.byPlan.pro} Pro · ${s.byPlan.ultra} Ultra` : " "}</dd>
+          </div>
+        </dl>
+      </section>
 
-      <Card>
-        <CardContent className="ui-form-grid">
-          <TextField label="Search" placeholder="Name or email…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <SelectField
-            label="Plan"
+      <section className="wd-panel" aria-label="Users">
+        <div className="wm-bar">
+          <input className="wm-input wm-search" type="search" placeholder="Search name or email" aria-label="Search users" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select
+            className="wm-input"
+            aria-label="Filter by plan"
             value={plan}
             onChange={(e) => {
               setPlan(e.target.value);
@@ -153,9 +173,10 @@ export default function AdminPage() {
             <option value="pro">Pro</option>
             <option value="ultra">Ultra</option>
             <option value="none">No plan</option>
-          </SelectField>
-          <SelectField
-            label="Sort by"
+          </select>
+          <select
+            className="wm-input"
+            aria-label="Sort users"
             value={sort}
             onChange={(e) => {
               setSort(e.target.value);
@@ -163,136 +184,100 @@ export default function AdminPage() {
             }}
           >
             <option value="created">Newest first</option>
-            <option value="cost">AI cost this month</option>
-            <option value="analyses">Analyses this month</option>
+            <option value="cost">Most AI cost</option>
+            <option value="analyses">Most analyses</option>
             <option value="name">Name</option>
-          </SelectField>
-        </CardContent>
-        <CardContent flush>
-          <div className="ui-table-wrap" style={{ borderTop: "1px solid var(--ui-border)" }}>
-            <table className="ui-table">
-              <thead>
-                <tr>
-                  <th>User</th>
-                  <th>Plan</th>
-                  <th>Status</th>
-                  <th>Signed up</th>
-                  <th>Last seen</th>
-                  <th className="is-num">Analyses</th>
-                  <th className="is-num">AI cost</th>
-                  <th>
-                    <span className="ui-sr">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {(data?.rows ?? []).map((u) => {
-                  const limit = u.plan ? PLAN_LIMITS[u.plan].monthly : 0;
-                  const near = limit > 0 && u.analysesThisMonth / limit >= 0.9;
-                  return (
-                    <tr key={u.id}>
-                      <td>
-                        <p className="ui-medium">{u.name || "–"}</p>
-                        <p className="ui-xs ui-muted">{u.email}</p>
-                      </td>
-                      <td>{u.plan ? PLAN_LIMITS[u.plan].label : "–"}</td>
-                      <td>
-                        <span style={{ display: "inline-flex", gap: 6 }}>
-                          <Badge variant={STATUS[u.status].variant}>{STATUS[u.status].label}</Badge>
-                          {u.suspended && <Badge variant="sell">Suspended</Badge>}
-                          {u.isAdmin && <Badge variant="outline">Admin</Badge>}
-                        </span>
-                      </td>
-                      <td className="ui-num ui-muted">{formatDate(u.createdAt)}</td>
-                      <td className="ui-num ui-muted">{u.lastSignInAt ? formatDate(u.lastSignInAt) : "–"}</td>
-                      <td className="is-num">
-                        {u.analysesThisMonth}
-                        {limit ? <span className="ui-muted"> / {limit}</span> : ""}
-                        {near && (
-                          <>
-                            {" "}
-                            <Badge variant="warn">Near limit</Badge>
-                          </>
-                        )}
-                      </td>
-                      <td className="is-num">{formatMoney(u.aiCostThisMonth)}</td>
-                      <td className="is-num">
-                        {u.isAdmin || u.id === store.user?.id ? null : (
-                          <button type="button" className="ui-btn ui-btn--outline ui-btn--sm" onClick={() => setTarget(u)}>
-                            {u.suspended ? "Reactivate" : "Suspend"}
-                            <span className="ui-sr"> {u.email}</span>
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-                {data && data.rows.length === 0 && (
-                  <tr>
-                    <td colSpan={8}>
-                      <EmptyState title="No users found" description="Change the search or the plan filter." />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-        {data && data.pages > 1 && (
-          <CardContent>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <p className="ui-muted">
-                Page {data.page} of {data.pages} · {data.total} users
-              </p>
-              <span style={{ display: "inline-flex", gap: 8 }}>
-                <button type="button" className="ui-btn ui-btn--outline ui-btn--sm" disabled={data.page <= 1} onClick={() => setPage((p) => p - 1)}>
-                  Previous
-                </button>
-                <button type="button" className="ui-btn ui-btn--outline ui-btn--sm" disabled={data.page >= data.pages} onClick={() => setPage((p) => p + 1)}>
-                  Next
-                </button>
-              </span>
-            </div>
-          </CardContent>
-        )}
-      </Card>
+          </select>
+        </div>
 
-      <Card>
-        <CardHeader title="Audit log" description="The latest admin actions. The log cannot be edited or deleted." />
-        <CardContent flush>
-          <div className="ui-table-wrap" style={{ borderTop: "1px solid var(--ui-border)" }}>
-            <table className="ui-table">
-              <thead>
-                <tr>
-                  <th>When</th>
-                  <th>Admin</th>
-                  <th>Action</th>
-                  <th>User</th>
-                  <th>Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                {audit.map((a) => (
-                  <tr key={a.id}>
-                    <td className="ui-num ui-muted">{new Date(a.createdAt).toLocaleString()}</td>
-                    <td>{a.adminEmail}</td>
-                    <td>{ACTIONS[a.action] ?? a.action}</td>
-                    <td>{a.targetEmail ?? "–"}</td>
-                    <td className="ui-muted">{typeof a.detail.reason === "string" ? a.detail.reason : ""}</td>
-                  </tr>
-                ))}
-                {audit.length === 0 && (
-                  <tr>
-                    <td colSpan={5}>
-                      <EmptyState title="Nothing yet" description="Suspending or reactivating a user shows up here." />
+        <div className="wd-scroll">
+          <table className="wd-table wm-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Plan</th>
+                <th>Status</th>
+                <th className="wm-num">Analyses</th>
+                <th className="wm-num">AI cost</th>
+                <th>
+                  <span className="wm-sr">Action</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {(data?.rows ?? []).map((u) => {
+                const limit = u.plan ? PLAN_LIMITS[u.plan].monthly : 0;
+                const st = STATUS[u.status];
+                return (
+                  <tr key={u.id}>
+                    <td>
+                      <b className="wm-name">{u.name || u.email}</b>
+                      {u.name && <span className="wm-mail">{u.email}</span>}
+                    </td>
+                    <td>{u.plan ? PLAN_LIMITS[u.plan].label : "–"}</td>
+                    <td>
+                      <span className={`wm-st wm-st--${u.suspended ? "bad" : st.cls}`}>{u.suspended ? "Suspended" : st.label}</span>
+                      {u.isAdmin && <span className="wm-tag">Admin</span>}
+                    </td>
+                    <td className="wm-num">
+                      {u.analysesThisMonth}
+                      {limit ? <span className="wm-mail"> / {limit}</span> : ""}
+                    </td>
+                    <td className="wm-num">{formatMoney(u.aiCostThisMonth)}</td>
+                    <td className="wm-act">
+                      {u.isAdmin || u.id === store.user?.id ? null : (
+                        <button type="button" className="wm-btn" onClick={() => setTarget(u)}>
+                          {u.suspended ? "Reactivate" : "Suspend"}
+                          <span className="wm-sr"> {u.email}</span>
+                        </button>
+                      )}
                     </td>
                   </tr>
-                )}
-              </tbody>
-            </table>
+                );
+              })}
+            </tbody>
+          </table>
+          {data && data.rows.length === 0 && <p className="wm-empty">No users found.</p>}
+        </div>
+
+        {data && data.pages > 1 && (
+          <div className="wm-pager">
+            <span>
+              Page {data.page} of {data.pages} · {data.total} users
+            </span>
+            <span className="wm-pager__btns">
+              <button type="button" className="wm-btn" disabled={data.page <= 1} onClick={() => setPage((p) => p - 1)}>
+                Previous
+              </button>
+              <button type="button" className="wm-btn" disabled={data.page >= data.pages} onClick={() => setPage((p) => p + 1)}>
+                Next
+              </button>
+            </span>
           </div>
-        </CardContent>
-      </Card>
+        )}
+      </section>
+
+      <section className="wd-panel" aria-label="Audit log">
+        <h2>Audit log</h2>
+        <p className="wm-sub">The latest admin actions. The log cannot be edited or deleted.</p>
+        {audit.length === 0 ? (
+          <p className="wm-empty">Nothing yet.</p>
+        ) : (
+          <ul className="wm-log">
+            {audit.slice(0, 10).map((a) => (
+              <li key={a.id}>
+                <span className="wm-mail">{new Date(a.createdAt).toLocaleString()}</span>
+                <span>
+                  <b>{ACTIONS[a.action] ?? a.action}</b>
+                  {a.targetEmail ? ` ${a.targetEmail}` : ""}
+                  {typeof a.detail.reason === "string" && a.detail.reason ? <span className="wm-mail"> · {a.detail.reason}</span> : null}
+                </span>
+                <span className="wm-mail">{a.adminEmail}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <Dialog open={!!target} onClose={() => (busy ? undefined : setTarget(null))} title={target ? `${target.suspended ? "Reactivate" : "Suspend"} this user?` : ""}>
         {target && (
@@ -301,18 +286,21 @@ export default function AdminPage() {
               <b>{target.email}</b>
               {target.suspended ? " can run analyses again." : " can no longer run analyses. Their data and subscription stay as they are, and nothing is refunded."}
             </p>
-            <TextField label="Note for the audit log (optional)" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button type="button" className="ui-btn" disabled={busy} onClick={confirmSuspend}>
+            <label className="wm-field">
+              <span>Note for the audit log (optional)</span>
+              <input className="wm-input" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+            </label>
+            <div className="wm-dialog-btns">
+              <button type="button" className="wm-btn wm-btn--primary" disabled={busy} onClick={confirmChange}>
                 {target.suspended ? "Reactivate" : "Suspend"}
               </button>
-              <button type="button" className="ui-btn ui-btn--outline" disabled={busy} onClick={() => setTarget(null)}>
+              <button type="button" className="wm-btn" disabled={busy} onClick={() => setTarget(null)}>
                 Cancel
               </button>
             </div>
           </>
         )}
       </Dialog>
-    </>
+    </div>
   );
 }
