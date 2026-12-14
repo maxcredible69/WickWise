@@ -276,7 +276,6 @@ export default function LandingPage() {
         <section className="wl-sec wl-wrap">
           <div className="wl-final">
             <h2>Your next trade deserves a second look.</h2>
-            <p className="wl-final__sub">From ${PLAN_CONFIG[0].price} a month. Cancel any time.</p>
             <Link href="/signup" className="wl-btn wl-btn--white wl-btn--lg">
               Get started
             </Link>
