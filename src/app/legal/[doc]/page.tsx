@@ -17,7 +17,7 @@ const DOCS: Record<string, LegalDoc> = {
   imprint: {
     title: "Imprint",
     body: [
-      { h: "Operator", p: ["Wickwise, Maxim Dragisic, Rafz, Switzerland."] },
+      { h: "Operator", p: ["Wickwise, Zurich, Switzerland."] },
       { h: "Contact", p: ["info@wickwise.ch"] },
     ],
   },
