@@ -58,7 +58,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
       <article className="ww-prose" style={{ padding: "var(--space-8) 0" }}>
         <h1 className="headline">{d.title}</h1>
         {d.meta && <p className="caption ww-subtle">{d.meta}</p>}
-        {doc !== "imprint" && <p className="caption ww-subtle">Draft. Final text pending legal review.</p>}
+        {(doc === "terms" || doc === "privacy") && <p className="caption ww-subtle">Draft. Final text pending legal review.</p>}
         {d.intro && <Paras items={d.intro} />}
         {d.body.map((s) => (
           <section key={s.h} style={{ marginTop: "var(--space-5)" }}>
