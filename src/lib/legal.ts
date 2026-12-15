@@ -1,4 +1,4 @@
-// Legal texts (draft). Text in [TO CONFIRM: ...] is an open decision and must be resolved before launch.
+// Legal texts (draft, not yet reviewed by a lawyer). Facts to confirm before launch: operator name and address (imprint), hosting provider (Netlify or Vercel), Supabase region, the US and EU/CH availability rule (terms, section 3) and the VAT statement (terms, section 8).
 export type LegalSection = { h: string; p?: string[]; list?: string[]; after?: string[]; groups?: { t: string; list: string[] }[] };
 export type LegalDoc = { title: string; meta?: string; intro?: string[]; body: LegalSection[] };
 

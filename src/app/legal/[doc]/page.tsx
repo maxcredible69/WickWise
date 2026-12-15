@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "@/components/PublicShell";
 import { PRIVACY, TERMS, type LegalDoc } from "@/lib/legal";
 
-// Draft copy. Text marked [TO CONFIRM: ...] is an open decision; final texts need review before launch.
+// Draft copy; the open facts to confirm are listed at the top of src/lib/legal.ts. Final texts need review before launch.
 const DOCS: Record<string, LegalDoc> = {
   terms: TERMS,
   privacy: PRIVACY,
