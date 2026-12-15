@@ -6,7 +6,7 @@ Status: `[x]` done, `[~]` in progress, `[ ]` not started. Spec lives in `PRD.md`
 ## 0. Frontend with mock data `[x]`
 Landing, auth pages, dashboard, analyze (loading and reveal), history, journal (table, drawer, edit page), calculator, billing, settings, profile, admin, dark and light theme, format preferences. Everything runs on the localStorage mock store (`src/lib/store.tsx`, `mock-analysis.ts`, `seed.ts`). The domain types in `src/lib/types.ts` mirror the planned tables.
 
-## 1. Supabase foundation `[~]` (now)
+## 1. Supabase foundation `[x]` (done, live)
 Goal: real accounts and real data, with Row-Level-Security, replacing localStorage slice by slice.
 
 ### 1a. Set up (user does this, see "Your steps" in the chat message that created this file)
@@ -38,7 +38,7 @@ Open decision: `language` stays English only, the mock `overlay` field is droppe
 4. [~] Subscription and usage read from `subscriptions` and `usage_counts`. Plan changes go through the Stripe routes (see phase 3).
 Keep the `useStore()` shape where it helps, so pages change little. Remove the mock store only when the last slice is moved. Add a seed script for dev data.
 
-## 2. Analysis route `[~]` (code written in `src/app/api/analyze/route.ts`; needs `ANTHROPIC_API_KEY` and a first test)
+## 2. Analysis route `[x]` (live and tested on Netlify, `src/app/api/analyze/route.ts`)
 Server route, API key only on the server:
 - Checks subscription status, monthly limit (Pro 100, Ultra 200) and a cooldown of one analysis per minute before every call (decision 2026-12-13: no daily cap, the monthly limit bounds the cost).
 - Rejects non-chart images before counting against the limits.
@@ -52,7 +52,7 @@ Server route, API key only on the server:
 - Test with about ten real charts, review quality and real cost per analysis (`select avg(cost_usd) from analyses`), then check the prices (29 and 49 USD) against it.
 - Ultra "deeper analysis" mode (optimized prompt) is built here; until then the Ultra advantage is only in the pricing text.
 
-## 3. Stripe `[~]` (code written, needs the Stripe test setup and a first end-to-end test)
+## 3. Stripe `[x]` (test mode, tested live on Netlify: checkout, upgrade with full price and no credit, scheduled downgrade with Keep button, portal, webhook, delete account cancels the subscription)
 - `src/lib/stripe.ts` (client, price map, `syncSubscription`), routes `api/stripe/{checkout,portal,change,webhook}`. The dev stand-in `/api/dev/plan` is removed.
 - Checkout starts a subscription, the webhook is the only writer of plan and status, the customer portal handles card, invoices and cancellation. Upgrade is immediate (decision 2026-12-14): the new plan's full price is charged at once, no credit for the unused time of the old plan, a new billing period starts today (the usage counter restarts with it), and a confirmation with the exact amount comes first. A downgrade is a subscription schedule that starts at period end (`pending_plan`), past_due follows the invoice.
 - Needs in `.env.local`: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_ULTRA`. Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
@@ -79,6 +79,10 @@ Security, in layers (a request has to pass all of them):
 - Rate limiting, error and empty states, analysis failure and retry UX, onboarding after purchase.
 - Vercel deploy, production Supabase project (separate from dev), production Stripe, domain, monitoring.
 - Favicon: `src/app/icon.png` and `apple-icon.png` are the tile logo again (candle-i wordmark was tried and dropped on 2026-12-14); `favicon.ico` still missing.
+
+## Where things are (2026-12-15)
+- Live test site: https://wickwise-test.netlify.app (Netlify, deploys from GitHub `main`). Supabase and Stripe are still the dev project and test mode.
+- Next: legal texts, own domain plus mail provider (Supabase email templates are in `supabase/email-templates/`, they can only be used with custom SMTP), separate production Supabase and Stripe, rotate all keys that were pasted into chats, `favicon.ico`, Admin TOTP, rate limiting.
 
 ## Notes
 - Landing page is final (glass layout, always dark). Do not redesign it without being asked.
