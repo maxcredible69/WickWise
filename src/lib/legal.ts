@@ -68,7 +68,7 @@ export const TERMS: LegalDoc = {
         "Ultra: USD 49 per month, 200 analyses per billing month",
       ],
       after: [
-        "Only successful analyses count toward your quota. Unused analyses do not carry over to the next billing month. Prices are in US dollars. [TO CONFIRM: whether prices include or exclude value added tax.]",
+        "Only successful analyses count toward your quota. Unused analyses do not carry over to the next billing month. Prices are in US dollars. No value added tax is charged.",
         "By subscribing, you agree to pay the applicable fees displayed at the time of purchase, to automatic monthly renewal of your subscription unless you cancel before the renewal date, and to charges being processed securely via Stripe.",
         "You may cancel at any time in the billing section of your account or by contacting us at info@wickwise.ch. Cancellation takes effect at the end of the current billing period, and you keep access until then.",
         "An upgrade takes effect immediately. The full price of the new plan is charged at once, the unused time of your previous plan is not credited, and a new billing period starts on the day of the upgrade (your analysis count restarts with it). We show you the exact amount before you confirm. A downgrade takes effect at the end of the current billing period.",
@@ -162,7 +162,7 @@ export const PRIVACY: LegalDoc = {
   intro: [
     "At Wickwise (\"we,\" \"us,\" or \"our\"), accessible at wickwise.ch, we take your privacy seriously. This Privacy Policy explains how we collect, use, share, and protect your information when you use our website, application, and services (collectively, the \"Service\").",
     "By accessing or using Wickwise, you agree to the practices described in this Privacy Policy. If you do not agree, please do not use the Service.",
-    "Wickwise is operated by Maxim Dragisic, a sole proprietorship based in Switzerland, and is subject to the Swiss Federal Act on Data Protection (FADP/DSG) and, where applicable, the EU General Data Protection Regulation (GDPR). [TO CONFIRM: EU representative, if one is appointed.]",
+    "Wickwise is operated by Maxim Dragisic, a sole proprietorship based in Switzerland, and is subject to the Swiss Federal Act on Data Protection (FADP/DSG) and, where applicable, the EU General Data Protection Regulation (GDPR).",
   ],
   body: [
     {
@@ -213,8 +213,8 @@ export const PRIVACY: LegalDoc = {
       h: "6. Sharing Your Information",
       p: ["We do not sell your personal data.", "We share your information only with the following service providers, who process it on our behalf, and only when necessary:"],
       list: [
-        "Supabase: database and authentication [TO CONFIRM: region, e.g. EU]",
-        "Netlify: hosting and delivery of the website [TO CONFIRM: hosting provider at launch]",
+        "Supabase: database and authentication (EU region)",
+        "Netlify: hosting and delivery of the website",
         "Stripe: payments and subscription billing",
         "Anthropic: AI analysis of your screenshots",
       ],
@@ -230,7 +230,7 @@ export const PRIVACY: LegalDoc = {
         "Your account data (name, email) is retained for as long as your account is active.",
         "Chart images and analyses are retained for as long as your account is active, or until you delete your account.",
         "Billing records are retained for ten years, as required by Swiss accounting law.",
-        "Server logs are retained for up to [TO CONFIRM: number of days, e.g. 30] days.",
+        "Server logs are kept only for a limited time and are used for security and error analysis.",
       ],
       after: ["If you delete your account, your personal data will be permanently deleted within 30 days, except where we are required by law to retain it longer."],
     },
