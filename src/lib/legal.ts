@@ -48,7 +48,7 @@ export const TERMS: LegalDoc = {
     {
       h: "6. Account Registration",
       p: [
-        "You may register using your email address and a password.",
+        "You may register using your email address and a password, or by signing in with your Google account. If you sign in with Google, we receive your email address and, if you have set one, your name from Google, and we create your Wickwise account from them. Signing in with Google for the first time creates an account and means you accept these Terms and our Privacy Policy.",
         "You are responsible for maintaining the confidentiality of your credentials and for all activity conducted under your account. One account is for one person; you may not share it. You must notify us immediately at info@wickwise.ch if you suspect any unauthorized access.",
       ],
     },
@@ -162,7 +162,7 @@ export const PRIVACY: LegalDoc = {
     {
       h: "1. Information We Collect",
       groups: [
-        { t: "Account information", list: ["Email address", "Name (optional)", "A securely hashed version of your password"] },
+        { t: "Account information", list: ["Email address", "Name (optional)", "A securely hashed version of your password (only if you register with a password)", "If you sign in with Google: your email address and name from your Google account. We do not receive your Google password and do not access any other Google data."] },
         { t: "Content you provide", list: ["Chart screenshots you upload to receive AI-powered analysis, and the resulting analyses", "Journal entries (trades, results, profit and loss, notes)", "Your settings (for example account size, default risk, currency, time zone)"] },
         { t: "Subscription and payment information", list: ["Plan, status and billing period", "Payments are processed via Stripe. We do not store your card details."] },
         {
@@ -211,6 +211,8 @@ export const PRIVACY: LegalDoc = {
         "Netlify: hosting and delivery of the website",
         "Stripe: payments and subscription billing",
         "Anthropic: AI analysis of your screenshots",
+        "Google: optional sign-in with your Google account",
+        "Cloudflare: bot protection (Turnstile) on sign-up and login",
       ],
       after: ["We may also disclose information to comply with legal obligations or lawful requests from authorities. All service providers are required to handle your data in accordance with applicable data protection laws."],
     },

@@ -64,7 +64,7 @@ export default function SignupPage() {
               <label>
                 <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} aria-describedby="wa-terms-note" />
                 <span>
-                  I accept the <Link href="/legal/terms">terms</Link> and have read the <Link href="/legal/risk">risk disclosure</Link>.
+                  I accept the <Link href="/legal/terms">terms</Link> and the <Link href="/legal/privacy">privacy policy</Link>, and have read the <Link href="/legal/risk">risk disclosure</Link>.
                 </span>
               </label>
               {!accepted && (

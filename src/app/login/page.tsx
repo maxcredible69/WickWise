@@ -72,6 +72,9 @@ export default function LoginPage() {
           </form>
           <Or />
           <GoogleBtn label="Continue with Google" onClick={google} disabled={busy} />
+          <p className="wa-hint">
+            By continuing with Google you accept the <Link href="/legal/terms">terms</Link> and the <Link href="/legal/privacy">privacy policy</Link>.
+          </p>
         </>
       }
     />
