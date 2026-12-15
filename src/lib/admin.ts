@@ -35,6 +35,23 @@ export async function getAdmin(): Promise<AdminContext | null> {
   return { userId: user.id, email: user.email };
 }
 
+/**
+ * Rate limit per admin (database counter, holds across serverless instances): reads 120 per minute, changes 20 per minute.
+ * Fails closed: if the counter cannot be reached the request is refused.
+ * Returns a 429 response when over the limit, otherwise null.
+ */
+export async function adminRateLimit(admin: AdminContext, kind: "read" | "write"): Promise<NextResponse | null> {
+  const max = kind === "write" ? 20 : 120;
+  const { data, error } = await createAdminClient().rpc("hit_rate_limit", { p_key: `admin:${kind}:${admin.userId}`, p_window_seconds: 60, p_max: max });
+  if (error || data !== true) {
+    return new NextResponse(JSON.stringify({ error: error ? "failed" : "rate_limited" }), {
+      status: error ? 503 : 429,
+      headers: { ...NO_STORE, "content-type": "application/json", "Retry-After": "30" },
+    });
+  }
+  return null;
+}
+
 /** CSRF defence for changes: the request must come from this site itself. */
 export function sameOrigin(request: Request): boolean {
   const site = request.headers.get("sec-fetch-site");

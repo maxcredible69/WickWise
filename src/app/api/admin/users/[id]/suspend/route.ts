@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { adminJson, adminNotFound, getAdmin, sameOrigin, writeAudit } from "@/lib/admin";
+import { adminJson, adminNotFound, adminRateLimit, getAdmin, sameOrigin, writeAudit } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const admin = await getAdmin();
   if (!admin) return adminNotFound();
   if (!sameOrigin(request)) return adminJson({ error: "bad_origin" }, 403);
+  const limited = await adminRateLimit(admin, "write");
+  if (limited) return limited;
 
   const { id } = await params;
   if (!UUID.test(id)) return adminJson({ error: "bad_request" }, 400);
@@ -43,5 +45,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { error } = await db.from("profiles").update({ suspended: body.suspended }).eq("id", id);
   if (error) return adminJson({ error: "failed" }, 500);
+
+  // A suspended user's open session must stop working too: the ban blocks token refresh and new sign-ins at Supabase,
+  // and the middleware refuses pages and API calls for a suspended profile right away (the access token itself lives up to an hour).
+  const { error: banError } = await db.auth.admin.updateUserById(id, { ban_duration: body.suspended ? "876000h" : "none" });
+  if (banError) {
+    await db.from("profiles").update({ suspended: !body.suspended }).eq("id", id); // keep both in step: undo
+    return adminJson({ error: "failed" }, 500);
+  }
   return adminJson({ ok: true, suspended: body.suspended });
 }

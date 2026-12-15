@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { adminJson, adminNotFound, getAdmin } from "@/lib/admin";
+import { adminJson, adminNotFound, adminRateLimit, getAdmin } from "@/lib/admin";
 import type { AdminRow, AdminSummary } from "@/lib/admin-types";
 import { PLAN_LIMITS, type Plan } from "@/lib/types";
 
@@ -28,7 +28,10 @@ interface Raw {
 
 /** Users with usage and AI cost, plus the totals for the overview. Admin only; everything else gets a 404. */
 export async function GET(request: Request) {
-  if (!(await getAdmin())) return adminNotFound();
+  const admin = await getAdmin();
+  if (!admin) return adminNotFound();
+  const limited = await adminRateLimit(admin, "read");
+  if (limited) return limited;
 
   const url = new URL(request.url);
   const q = (url.searchParams.get("q") ?? "").trim().slice(0, 100).toLowerCase();
