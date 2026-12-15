@@ -2,12 +2,33 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { PanelLeft } from "lucide-react";
 import "../../styles/shell.css";
 import { Wordmark } from "@/components/labels";
 import { AppSidebar } from "@/components/AppSidebar";
 import { useStore } from "@/lib/store";
-import { ToastProvider } from "@/components/Toast";
+import { ToastProvider, useToast } from "@/components/Toast";
+
+/** Turns a failed save in the store into a toast, and shows a banner when the account data could not be loaded. */
+function StoreNotices() {
+  const store = useStore();
+  const toast = useToast();
+  useEffect(() => {
+    if (store.syncError) {
+      toast(store.syncError, "error");
+      store.clearSyncError();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store.syncError]);
+  if (!store.loadFailed) return null;
+  return (
+    <p className="wd-loadfail" role="alert">
+      Some of your data could not be loaded. What you see may be incomplete.{" "}
+      <button type="button" onClick={() => window.location.reload()}>
+        Reload
+      </button>
+    </p>
+  );
+}
 
 // Client-side guard on top of the middleware: login required, plan not required (the paywall sits on analysis).
 // The middleware (src/middleware.ts) already redirects signed-out visitors before the page loads.
@@ -38,11 +59,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <div className="wd-main">
           <div className="wd-mobilebar">
             <button type="button" onClick={() => setOpen(true)} aria-label="Open sidebar">
-              <PanelLeft size={20} />
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M9 4v16" />
+              </svg>
             </button>
             <Wordmark height={28} />
           </div>
-          <main className="wd-page">{children}</main>
+          <main className="wd-page">
+            <StoreNotices />
+            {children}
+          </main>
         </div>
       </div>
       </ToastProvider>

@@ -276,7 +276,7 @@ export function AnalysisResult({ analysis, imageUrl, reveal = false, onRevealed 
           {a.imageUrl ? (
             <Chart a={a} />
           ) : (
-            <div className="wz-empty">Image not stored for this demo analysis.</div>
+            <div className="wz-empty">The chart image is not available.</div>
           )}
         </section>
       </div>

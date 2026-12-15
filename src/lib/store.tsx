@@ -1,21 +1,19 @@
 "use client";
 
-// Data layer. Accounts and sessions are real (Supabase Auth, profiles table). Everything else still lives in
-// localStorage until its slice moves to Supabase (see PLAN.md): settings, journal, analyses, subscription, usage, admin.
-// Keep the signatures when swapping a slice.
+// Data layer. Everything comes from Supabase: Auth and the profile (name, settings), journal_entries, analyses with signed
+// chart URLs, subscriptions and usage. Nothing is kept in localStorage. The analysis itself goes through /api/analyze.
 
 import { takeCaptchaToken } from "@/lib/captcha";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Analysis, JournalEntry, Plan, Settings, Subscription, Usage, User } from "./types";
 import { PLAN_LIMITS } from "./types";
-import { notInFuture, seedAnalyses, seedJournal, seedSettings, seedSubscription, seedUsage, seedUser } from "./seed";
+import { defaultSettings } from "./defaults";
 import { rowToAnalysis, type AnalysisRow } from "./analysis/map";
 import { setFormatPrefs } from "./format";
 import { createClient } from "./supabase/client";
 import type { User as AuthUser } from "@supabase/supabase-js";
 
-const STORAGE_KEY = "wickwise:v3";
-/** How long the (fake) analysis runs. The analyze page times its step animation against this. */
+/** The thinking phase on screen lasts at least this long, whatever the outcome, so the screen behaves the same every time. */
 export const ANALYSIS_MS = 7500;
 
 interface State {
@@ -27,20 +25,6 @@ interface State {
   usage: Usage;
   analyses: Analysis[];
   journal: JournalEntry[];
-}
-
-/** Demo starts without a plan: the user can explore everything, the paywall shows on the first analysis. */
-function demoState(withPlan = false): State {
-  return {
-    user: seedUser(),
-    session: false,
-    emailVerified: true,
-    subscription: withPlan ? seedSubscription() : null,
-    settings: seedSettings(),
-    usage: withPlan ? seedUsage() : { month: 0, today: 0 },
-    analyses: withPlan ? seedAnalyses() : [],
-    journal: seedJournal(),
-  };
 }
 
 const isUuid = (v: string | null | undefined): v is string => !!v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -71,7 +55,7 @@ const fromRow = (r: JournalRow): JournalEntry => ({
   notes: r.notes,
   analysisId: r.analysis_id,
 });
-/** Camel-case patch to database columns. `analysis_id` only when it is a real uuid (mock analyses have no database row yet). */
+/** Camel-case patch to database columns. `analysis_id` only when it is a real uuid (an id that is not a uuid has no database row). */
 const toRow = (e: Partial<JournalEntry>) => {
   const row: Record<string, unknown> = {};
   if (e.date !== undefined) row.date = e.date;
@@ -87,13 +71,17 @@ const toRow = (e: Partial<JournalEntry>) => {
   return row;
 };
 
-const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export type AnalyzeError = "no_subscription" | "monthly_limit" | "rate_limited" | "not_a_chart" | "file_type" | "file_size" | "ai_unavailable" | "ai_declined" | "suspended" | "email_not_confirmed";
 
 export interface Store extends State {
   ready: boolean;
+  /** True when the account data (profile, journal, analyses, plan) could not be loaded. The app still opens, with a notice. */
+  loadFailed: boolean;
+  /** A save that did not go through (trade, settings). Shown once as a toast, then cleared with clearSyncError. */
+  syncError: string | null;
+  clearSyncError(): void;
   limit: number;
   canAnalyze: { ok: true } | { ok: false; reason: AnalyzeError };
   /** Throws an Error with a user-facing message when the credentials are wrong. */
@@ -105,7 +93,8 @@ export interface Store extends State {
   signInWithGoogle(): Promise<void>;
   logout(): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
-  choosePlan(plan: Plan, returnTo?: string): Promise<void>;
+  /** Starts Stripe Checkout. After a successful payment the browser lands on `successTo` (default: returnTo); on cancel it returns to `returnTo`. */
+  choosePlan(plan: Plan, returnTo?: string, successTo?: string): Promise<void>;
   /** Active subscription: upgrade now (prorated, period unchanged) or schedule a downgrade for the period end. */
   changePlan(plan: Plan): Promise<"upgraded" | "scheduled">;
   /** What an upgrade costs today (full price of the new plan minus the credit for the unused time), in dollars. */
@@ -127,7 +116,6 @@ export interface Store extends State {
 const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State | null>(null);
   const supabase = useMemo(() => createClient(), []);
   // undefined = still checking, null = signed out
   const [authUser, setAuthUser] = useState<AuthUser | null | undefined>(undefined);
@@ -145,34 +133,44 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [liveUsage, setLiveUsage] = useState<Usage>({ month: 0, today: 0 });
   const [liveAnalyses, setLiveAnalyses] = useState<Analysis[]>([]);
   const [accountReady, setAccountReady] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const authId = authUser?.id;
   /** Subscription, usage this period and the analyses with signed chart URLs. */
   const loadAccount = useCallback(async () => {
-    const { data: sub } = await supabase.from("subscriptions").select("plan,status,period_start,period_end,pending_plan").maybeSingle();
-    const subscription: Subscription | null =
-      sub && sub.plan && sub.status !== "none"
-        ? { plan: sub.plan, status: sub.status, periodStart: sub.period_start ?? new Date().toISOString(), periodEnd: sub.period_end ?? new Date().toISOString(), pendingPlan: sub.pending_plan ?? undefined }
-        : null;
-    setLiveSub(subscription);
+    try {
+      const { data: sub, error: subError } = await supabase.from("subscriptions").select("plan,status,period_start,period_end,pending_plan").maybeSingle();
+      if (subError) throw subError;
+      const subscription: Subscription | null =
+        sub && sub.plan && sub.status !== "none"
+          ? { plan: sub.plan, status: sub.status, periodStart: sub.period_start ?? new Date().toISOString(), periodEnd: sub.period_end ?? new Date().toISOString(), pendingPlan: sub.pending_plan ?? undefined }
+          : null;
+      setLiveSub(subscription);
 
-    const periodStart = subscription?.periodStart ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
-    const [{ data: counts }, { data: rows }] = await Promise.all([
-      supabase.rpc("usage_counts", { period_start: periodStart }),
-      supabase.from("analyses").select("*").order("created_at", { ascending: false }),
-    ]);
-    const c = Array.isArray(counts) ? counts[0] : counts;
-    setLiveUsage({ month: c?.month ?? 0, today: c?.today ?? 0 });
+      const periodStart = subscription?.periodStart ?? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+      const [{ data: counts, error: countError }, { data: rows, error: rowsError }] = await Promise.all([
+        supabase.rpc("usage_counts", { period_start: periodStart }),
+        supabase.from("analyses").select("*").order("created_at", { ascending: false }),
+      ]);
+      if (countError || rowsError) throw countError ?? rowsError;
+      const c = Array.isArray(counts) ? counts[0] : counts;
+      setLiveUsage({ month: c?.month ?? 0, today: c?.today ?? 0 });
 
-    const list = (rows ?? []) as AnalysisRow[];
-    const paths = list.map((r) => r.image_path).filter((p): p is string => !!p);
-    const urls = new Map<string, string>();
-    if (paths.length) {
-      const { data: signed } = await supabase.storage.from("charts").createSignedUrls(paths, 3600);
-      signed?.forEach((x) => x.path && x.signedUrl && urls.set(x.path, x.signedUrl));
+      const list = (rows ?? []) as AnalysisRow[];
+      const paths = list.map((r) => r.image_path).filter((p): p is string => !!p);
+      const urls = new Map<string, string>();
+      if (paths.length) {
+        const { data: signed } = await supabase.storage.from("charts").createSignedUrls(paths, 3600);
+        signed?.forEach((x) => x.path && x.signedUrl && urls.set(x.path, x.signedUrl));
+      }
+      setLiveAnalyses(list.map((r) => rowToAnalysis(r, r.image_path ? (urls.get(r.image_path) ?? null) : null, null)));
+    } catch (err) {
+      console.error("Loading the account failed", err);
+      setLoadFailed(true);
+    } finally {
+      setAccountReady(true); // the app opens either way; loadFailed shows the notice
     }
-    setLiveAnalyses(list.map((r) => rowToAnalysis(r, r.image_path ? (urls.get(r.image_path) ?? null) : null, null)));
-    setAccountReady(true);
   }, [supabase]);
   useEffect(() => {
     if (!authId) {
@@ -180,6 +178,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLiveUsage({ month: 0, today: 0 });
       setLiveAnalyses([]);
       setAccountReady(false);
+      setLoadFailed(false);
       return;
     }
     loadAccount();
@@ -208,8 +207,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [authId, supabase, loadAccount]);
 
   const loadJournal = useCallback(async () => {
-    const { data } = await supabase.from("journal_entries").select("*").order("date", { ascending: false });
-    setJournal(((data ?? []) as JournalRow[]).map(fromRow));
+    const { data, error } = await supabase.from("journal_entries").select("*").order("date", { ascending: false });
+    if (error) {
+      console.error("Loading the journal failed", error.message);
+      setLoadFailed(true);
+    } else {
+      setJournal(((data ?? []) as JournalRow[]).map(fromRow));
+    }
     setJournalReady(true);
   }, [supabase]);
   useEffect(() => {
@@ -232,9 +236,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .select("name,is_admin,settings")
       .eq("id", authId)
       .single()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (cancelled) return;
-        let settings: Settings = { ...seedSettings(), ...((data?.settings as Partial<Settings>) ?? {}) };
+        if (error) {
+          console.error("Loading the profile failed", error.message);
+          setLoadFailed(true);
+        }
+        let settings: Settings = { ...defaultSettings(), ...((data?.settings as Partial<Settings>) ?? {}) };
         // First sign-in: the database default time zone is UTC; take the browser's instead.
         if (!(data?.settings as { initialized?: boolean } | undefined)?.initialized) {
           settings = { ...settings, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC" };
@@ -251,53 +259,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ? { id: authUser.id, name: profile?.name ?? "", email: authUser.email ?? "", isAdmin: profile?.isAdmin ?? false, createdAt: authUser.created_at, pendingEmail: authUser.new_email || undefined }
     : null;
 
-  useEffect(() => {
-    let loaded: State | null = null;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) loaded = JSON.parse(raw) as State;
-    } catch {
-      loaded = null;
-    }
-    // One-time: accounts created before sample data existed get it added, so the dashboard has something to show.
-    try {
-      if (loaded && !localStorage.getItem("wickwise:sample-data-v1")) {
-        localStorage.setItem("wickwise:sample-data-v1", "1");
-        if (loaded.journal.length < 5) loaded = { ...loaded, journal: [...loaded.journal, ...seedJournal().filter((e) => !loaded!.journal.some((x) => x.id === e.id))] };
-        if (loaded.analyses.length < 3) loaded = { ...loaded, analyses: [...loaded.analyses, ...seedAnalyses().filter((a) => !loaded!.analyses.some((x) => x.id === a.id))] };
-      }
-    } catch {
-      /* ignore */
-    }
-    // Old demo data may contain times later than now: move them into the past.
-    if (loaded) loaded = { ...loaded, analyses: loaded.analyses.map((a, i) => ({ ...a, createdAt: notInFuture(a.createdAt, i) })) };
-    // Older saved states lack newer settings: fill in defaults.
-    if (loaded) loaded = { ...loaded, settings: { ...seedSettings(), ...loaded.settings } };
-    setState(loaded ?? demoState());
-  }, []);
 
-  useEffect(() => {
-    if (!state) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Quota exceeded (large chart images). Drop images from older analyses and retry once.
-      try {
-        const slim = { ...state, analyses: state.analyses.map((a, i) => (i < 3 ? a : { ...a, imageUrl: null })) };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
-      } catch {
-        /* give up silently; state stays in memory */
-      }
-    }
-  }, [state]);
-
-  const update = useCallback((fn: (s: State) => State) => setState((s) => (s ? fn(s) : s)), []);
-
-  const base = state ?? demoState();
-  // Settings come from the profile once signed in (database); the local copy is only the fallback before that.
+  // Settings come from the profile once signed in; the defaults are only the fallback until it has loaded.
   // Analyses carry the id of their journal entry (derived from the journal rows).
   const analysesView = liveAnalyses.map((a) => ({ ...a, journalEntryId: journal.find((j) => j.analysisId === a.id)?.id ?? null }));
-  const s: State = { ...base, settings: profile?.settings ?? base.settings, subscription: liveSub, usage: liveUsage, analyses: analysesView };
+  const s: State = {
+    user,
+    session: !!authUser,
+    emailVerified: !!authUser?.email_confirmed_at,
+    settings: profile?.settings ?? defaultSettings(),
+    subscription: liveSub,
+    usage: liveUsage,
+    analyses: analysesView,
+    journal,
+  };
   // Display preferences reach the formatters before any child renders.
   setFormatPrefs(s.settings);
   const limit = s.subscription ? PLAN_LIMITS[s.subscription.plan].monthly : 0;
@@ -312,11 +287,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const store = useMemo<Store>(
     () => ({
       ...s,
-      user,
-      journal,
-      session: !!authUser,
-      emailVerified: !!authUser?.email_confirmed_at,
-      ready: state !== null && authUser !== undefined && (authUser === null || (profile !== null && journalReady && accountReady)),
+      loadFailed,
+      syncError,
+      clearSyncError: () => setSyncError(null),
+      ready: authUser !== undefined && (authUser === null || (profile !== null && journalReady && accountReady)),
       limit,
       canAnalyze,
 
@@ -356,8 +330,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       // Stripe Checkout: the browser leaves for the hosted page and comes back with ?checkout=success.
-      async choosePlan(plan, returnTo = "/billing") {
-        const res = await fetch("/api/stripe/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan, returnTo }) });
+      async choosePlan(plan, returnTo = "/billing", successTo) {
+        const res = await fetch("/api/stripe/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan, returnTo, successTo }) });
         const data = (await res.json().catch(() => ({}))) as { url?: string };
         if (!res.ok || !data.url) throw new Error("Could not start the checkout.");
         window.location.href = data.url;
@@ -424,6 +398,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .then(({ error }) => {
             if (error) {
               console.error("Saving the trade failed", error.message);
+              setSyncError("Could not save the trade. Your journal was reloaded.");
               loadJournal();
             }
           });
@@ -439,6 +414,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .then(({ error }) => {
             if (error) {
               console.error("Updating the trade failed", error.message);
+              setSyncError("Could not update the trade. Your journal was reloaded.");
               loadJournal();
             }
           });
@@ -453,6 +429,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .then(({ error }) => {
             if (error) {
               console.error("Deleting the trade failed", error.message);
+              setSyncError("Could not delete the trade. Your journal was reloaded.");
               loadJournal();
             }
           });
@@ -481,6 +458,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .then(({ error }) => {
             if (error) {
               console.error("Saving the trade failed", error.message);
+              setSyncError("Could not save the trade. Your journal was reloaded.");
               loadJournal();
             }
           });
@@ -496,7 +474,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .update({ settings: { ...next, initialized: true } })
           .eq("id", authUser.id)
           .then(({ error }) => {
-            if (error) console.error("Saving settings failed", error.message);
+            if (error) {
+              console.error("Saving settings failed", error.message);
+              setSyncError("Could not save your settings. Try again.");
+            }
           });
       },
 
@@ -526,18 +507,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       async deleteAccount() {
         const res = await fetch("/api/account", { method: "DELETE" });
         if (!res.ok) throw new Error("Could not delete the account. Try again.");
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch {
-          /* ignore */
-        }
         await supabase.auth.signOut();
         setJournal([]);
-        setState({ ...demoState(), user: null, session: false, subscription: null, analyses: [], journal: [] });
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state, authUser, profile, journal, journalReady, liveSub, liveUsage, liveAnalyses, accountReady],
+    [authUser, profile, journal, journalReady, liveSub, liveUsage, liveAnalyses, accountReady, loadFailed, syncError],
   );
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;

@@ -92,6 +92,6 @@
 .wb-confirm__btns { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
 
 /* Confirmation dialog content */
-.ui-dialog__body p { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--wd-body); }
-.ui-dialog__body p b { color: var(--wd-ink); }
-.ui-dialog__body .wb-confirm__btns { margin-top: 1.25rem; }
+.wd-dialog__body p { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--wd-body); }
+.wd-dialog__body p b { color: var(--wd-ink); }
+.wd-dialog__body .wb-confirm__btns { margin-top: 1.25rem; }

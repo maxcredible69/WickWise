@@ -1,4 +1,4 @@
-// Domain types. They mirror the future Supabase tables so the mock store can be swapped out later.
+// Domain types. They mirror the Supabase tables.
 
 export type Plan = "standard" | "pro" | "ultra";
 export type Direction = "buy" | "sell";

@@ -12,7 +12,7 @@ export interface PlanConfig {
   recommended?: boolean;
 }
 
-// What Ultra really adds is a "Deep analysis" mode; the extra depth itself is not built in the mock yet.
+// Ultra is more analyses per month and a more detailed read; there is no separate analysis mode.
 export const PLAN_CONFIG: PlanConfig[] = [
   {
     plan: "standard",

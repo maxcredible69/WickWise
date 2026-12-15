@@ -1,55 +1,50 @@
 "use client";
 
-import { Check, Loader2 } from "lucide-react";
 import type { Plan } from "@/lib/types";
-import { PLAN_CONFIG } from "@/lib/plans";
-import { Badge, Card, CardContent, CardFooter } from "./ui";
+import { PLAN_CONFIG, perAnalysis } from "@/lib/plans";
+import { PLAN_LIMITS } from "@/lib/types";
+import "../styles/billing.css";
 
-const PLANS = PLAN_CONFIG.map((p) => ({ ...p, featured: !!p.recommended }));
+const CHECK = "M5 12.5l4.5 4.5L19 7.5";
 
+/** The three plans as on the billing page (same markup and styles), for the paywall on /analyze. */
 export function PlanCards({ onChoose, busy, current }: { onChoose: (plan: Plan) => void; busy?: Plan | null; current?: Plan | null }) {
   return (
-    <div className="ui-plans">
-      {PLANS.map((p) => (
-        <Card key={p.plan} featured={p.featured}>
-          <CardContent className="ui-stack" >
-            <div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 24 }}>
-                <h3 className="ui-h2">{p.name}</h3>
-                {p.featured && <Badge>Recommended</Badge>}
-              </div>
-              <p className="ui-muted" style={{ marginTop: 4 }}>
-                {p.lead}
-              </p>
-              <p className="ui-plan__price" style={{ marginTop: 20 }}>
-                <strong className="ui-num">${p.price}</strong>
-                <span className="ui-muted">per month</span>
-              </p>
+    <div className="wb-plans">
+      {PLAN_CONFIG.map((p) => {
+        const isBusy = busy === p.plan;
+        return (
+          <section key={p.plan} className={`wd-panel wb-plan ${p.recommended ? "is-rec" : ""}`} aria-labelledby={`pc-${p.plan}-name`}>
+            <div className="wb-plan__top">
+              <h2 id={`pc-${p.plan}-name`}>{PLAN_LIMITS[p.plan].label}</h2>
+              {p.recommended && <span className="wb-pill wb-pill--rec">Recommended</span>}
             </div>
-            <div className="ui-separator" />
-            {p.head && <p className="ui-muted" style={{ fontWeight: 600 }}>{p.head}</p>}
-            <ul className="ui-plan__list">
+            <p className="wb-plan__lead">{p.lead}</p>
+            <p className="wb-price">
+              <strong className="ww-num">${PLAN_LIMITS[p.plan].price}</strong> <span>per month</span>
+            </p>
+            {p.recommended && <p className="wb-per">${perAnalysis(p.plan)} per analysis</p>}
+            <hr />
+            {p.head && <p className="wb-head">{p.head}</p>}
+            <ul className="wb-list">
               {p.features.map((f) => (
                 <li key={f}>
-                  <Check />
-                  <span>{f}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={CHECK} />
+                  </svg>
+                  {f}
                 </li>
               ))}
             </ul>
-          </CardContent>
-          <CardFooter>
-            <button
-              type="button"
-              className={`ui-btn ui-btn--lg ui-btn--block ${p.featured ? "" : "ui-btn--outline"}`}
-              onClick={() => onChoose(p.plan)}
-              disabled={!!busy || current === p.plan}
-            >
-              {busy === p.plan && <Loader2 className="ui-spin" />}
-              {current === p.plan ? "Current plan" : busy === p.plan ? "Opening checkout" : `Choose ${p.name}`}
-            </button>
-          </CardFooter>
-        </Card>
-      ))}
+            <div className="wb-plan__cta">
+              <button type="button" className={`wb-btn ${p.recommended ? "wb-btn--primary" : "wb-btn--secondary"}`} onClick={() => onChoose(p.plan)} disabled={!!busy || current === p.plan} aria-busy={isBusy}>
+                {isBusy && <span className="wb-spin" aria-hidden="true" />}
+                {current === p.plan ? "Current plan" : isBusy ? "Opening checkout" : `Choose ${PLAN_LIMITS[p.plan].label}`}
+              </button>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
