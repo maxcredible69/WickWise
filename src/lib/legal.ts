@@ -76,12 +76,10 @@ export const TERMS: LegalDoc = {
       ],
     },
     {
-      h: "9. Refunds and Right of Withdrawal",
+      h: "9. Refunds",
       p: [
-        "Payments are generally non-refundable, and we do not refund partial billing periods, because you keep access until the end of the period you paid for. If we terminate your account without cause, we refund the prepaid fee for the remaining period.",
-        "Users in the EU: If you are a consumer, you have the right to withdraw from your subscription within 14 days without giving a reason, by sending a clear statement to info@wickwise.ch. If you asked us at checkout to start the service immediately and withdraw within the 14 days, you pay a proportionate amount for the service already provided. Once the service has been fully provided, the right of withdrawal ends if you gave your express consent and confirmed that you lose it.",
-        "Users in Switzerland: There is no statutory right of withdrawal.",
-        "Mandatory consumer protection rights under Swiss or EU law are not excluded by this section.",
+        "All purchases are final. Payments are non-refundable, and we do not refund partial billing periods, because you keep access until the end of the period you paid for. If we terminate your account without cause, we refund the prepaid fee for the remaining period.",
+        "Mandatory consumer protection rights under applicable law are not excluded by this section.",
       ],
     },
     {
@@ -143,11 +141,7 @@ export const TERMS: LegalDoc = {
     },
     {
       h: "19. Checkout Acknowledgment",
-      p: ["By completing a purchase on Wickwise, you confirm that you have read, understood, and agreed to these Terms and Conditions and our Privacy Policy. You will be required to actively acknowledge this during checkout, in particular:"],
-      list: [
-        "\"I agree to the Terms and Conditions and the Privacy Policy.\"",
-        "\"I want Wickwise to start immediately. I understand that I will pay a proportionate amount if I withdraw within 14 days, and that I lose my right of withdrawal once the service has been fully provided.\" (shown to users in the EU)",
-      ],
+      p: ["By creating an account and completing a purchase on Wickwise, you confirm that you have read, understood, and agreed to these Terms and Conditions and our Privacy Policy."],
     },
     {
       h: "20. Contact Information",
