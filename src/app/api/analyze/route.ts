@@ -16,6 +16,8 @@ export const maxDuration = 120;
 const MODEL = "claude-sonnet-5-5";
 /** Minimum reward to risk of a shown setup (enforced here as well as in the prompt). */
 const MIN_RR = 1.5;
+/** Failed calls on our side are not counted against the quota, but a user can cause only this many per hour. */
+const MAX_ERRORS_PER_HOUR = 10;
 const MAX_BYTES = 4 * 1024 * 1024; // Vercel functions accept request bodies up to about 4.5 MB
 const TYPES: Record<string, string> = {
   "image/png": "png",
@@ -25,9 +27,6 @@ const TYPES: Record<string, string> = {
 
 const fail = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
-/** Users with an analysis in flight on this server (best effort; the one-minute check above is the shared rule). */
-const RUNNING = new Set<string>();
-
 /**
  * One chart analysis. Order matters: identity, plan, limits, image checks, model call, only then save and count.
  * Anything that fails before the result is saved never counts against the limits.
@@ -38,6 +37,7 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return fail("unauthorized", 401);
+  if (!user.email_confirmed_at) return fail("email_not_confirmed", 403);
 
   const admin = createAdminClient();
 
@@ -54,47 +54,44 @@ export async function POST(request: Request) {
     return fail("no_subscription", 402);
   const plan = sub.plan as Plan;
 
-  // Limits: monthly per billing period, plus one analysis per minute (checked against the last saved analysis,
-  // and against a request of the same user that is still running on this server).
+  // Parse and validate the image first: this costs nothing and is not counted.
+  const form = await request.formData().catch(() => null);
+  const file = form?.get("image");
+  if (!(file instanceof File)) return fail("bad_request", 400);
+  const ext = TYPES[file.type];
+  if (!ext) return fail("file_type", 415);
+  if (file.size > MAX_BYTES) return fail("file_size", 413);
+  const context = String(form?.get("context") ?? "").slice(0, 500);
+  if (!process.env.ANTHROPIC_API_KEY) return fail("not_configured", 503);
+
+  // Atomic reservation (see supabase/migrations/20261215000001_analysis_attempts.sql): monthly limit, cooldown,
+  // one request at a time and a cap on failed calls, all decided in the database under a per-user lock.
   const periodStart =
     sub.period_start ??
     new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
-  const [{ count: month }, { data: last }] = await Promise.all([
-    admin
-      .from("analyses")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", periodStart),
-    admin
-      .from("analyses")
-      .select("created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ]);
-  if ((month ?? 0) >= PLAN_LIMITS[plan].monthly)
-    return fail("monthly_limit", 429);
-  if (
-    last &&
-    Date.now() - new Date(last.created_at).getTime() <
-      ANALYSIS_COOLDOWN_SECONDS * 1000
-  )
-    return fail("rate_limited", 429);
-  if (RUNNING.has(user.id)) return fail("rate_limited", 429);
-  RUNNING.add(user.id);
-  try {
-    // Image
-    const form = await request.formData().catch(() => null);
-    const file = form?.get("image");
-    if (!(file instanceof File)) return fail("bad_request", 400);
-    const ext = TYPES[file.type];
-    if (!ext) return fail("file_type", 415);
-    if (file.size > MAX_BYTES) return fail("file_size", 413);
-    const context = String(form?.get("context") ?? "").slice(0, 500);
-    const buffer = Buffer.from(await file.arrayBuffer());
+  const { data: reserved, error: reserveError } = await admin
+    .rpc("reserve_analysis", {
+      p_user: user.id,
+      p_period_start: periodStart,
+      p_monthly: PLAN_LIMITS[plan].monthly,
+      p_cooldown_seconds: ANALYSIS_COOLDOWN_SECONDS,
+      p_max_errors_per_hour: MAX_ERRORS_PER_HOUR,
+    })
+    .single<{ status: string; attempt_id: string | null }>();
+  if (reserveError || !reserved) {
+    console.error("reserve failed", reserveError?.message);
+    return fail("ai_unavailable", 503);
+  }
+  if (reserved.status === "monthly_limit") return fail("monthly_limit", 429);
+  if (reserved.status !== "ok" || !reserved.attempt_id) return fail("rate_limited", 429);
 
-    if (!process.env.ANTHROPIC_API_KEY) return fail("not_configured", 503);
+  // The attempt is closed in the finally block: counted for ok and not_chart, not counted for failures on our side.
+  const attemptId = reserved.attempt_id;
+  let outcome: "ok" | "not_chart" | "error" = "error";
+  let analysisId: string | null = null;
+  let tokens: { input_tokens: number; output_tokens: number; cost_usd: number } | null = null;
+  try {
+    const buffer = Buffer.from(await file.arrayBuffer());
 
     // Model call
     const client = new Anthropic();
@@ -150,12 +147,16 @@ export async function POST(request: Request) {
       return fail("ai_unavailable", 502);
     }
 
+    tokens = { input_tokens: response.usage.input_tokens, output_tokens: response.usage.output_tokens, cost_usd: costUsd(response.usage) };
     if (response.model !== MODEL)
       console.error(`Unexpected model ${response.model}, expected ${MODEL}`);
     if (response.stop_reason === "refusal") return fail("ai_declined", 502);
     const out = response.parsed_output;
     if (!out) return fail("ai_invalid", 502);
-    if (!out.is_chart) return fail("not_a_chart", 422);
+    if (!out.is_chart) {
+      outcome = "not_chart";
+      return fail("not_a_chart", 422);
+    }
 
     // Sanity check the levels. An incoherent or poor setup becomes NO TRADE instead of a wrong call.
     let { verdict, entry, stop_loss, take_profit, break_even } = out;
@@ -217,6 +218,7 @@ export async function POST(request: Request) {
       output_tokens: usage.output_tokens,
       cost_usd: costUsd(usage),
     };
+    analysisId = id;
     const ins = await admin.from("analyses").insert(row).select("*").single();
     if (ins.error || !ins.data) {
       console.error("analysis insert failed", ins.error?.message);
@@ -224,6 +226,7 @@ export async function POST(request: Request) {
       return fail("save_failed", 500);
     }
 
+    outcome = "ok";
     const signed = await admin.storage
       .from("charts")
       .createSignedUrl(path, 3600);
@@ -235,6 +238,10 @@ export async function POST(request: Request) {
       ),
     });
   } finally {
-    RUNNING.delete(user.id);
+    const { error: closeError } = await admin
+      .from("analysis_attempts")
+      .update({ outcome, analysis_id: outcome === "ok" ? analysisId : null, ...(tokens ?? {}) })
+      .eq("id", attemptId);
+    if (closeError) console.error("closing attempt failed", closeError.message);
   }
 }

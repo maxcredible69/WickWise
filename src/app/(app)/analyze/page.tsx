@@ -15,11 +15,12 @@ const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "file_size" | "read", { title: string; text: string }> = {
   monthly_limit: { title: "Monthly limit reached", text: "You used all analyses for this billing period. Upgrade or wait for the reset." },
   rate_limited: { title: "One moment", text: "You can run one analysis per minute. Try again in a few seconds." },
-  not_a_chart: { title: "Not a chart", text: "This doesn't look like a chart. Upload a screenshot of a price chart." },
+  not_a_chart: { title: "Not a chart", text: "This doesn't look like a chart. Upload a screenshot of a price chart. This attempt counted as an analysis." },
   file_type: { title: "Unsupported file", text: "Upload a PNG, JPG or WebP image." },
   file_size: { title: "File too large", text: "The image is larger than 4 MB. Crop it or export a smaller screenshot." },
   ai_unavailable: { title: "The analysis did not run", text: "Something went wrong on our side. Nothing was counted. Try again in a moment." },
   ai_declined: { title: "This chart could not be analyzed", text: "The analysis was declined for this image. Nothing was counted. Try another screenshot." },
+  email_not_confirmed: { title: "Confirm your email", text: "Confirm your email address first. Check your inbox for the link." },
   suspended: { title: "Account suspended", text: "Your account cannot run analyses right now. Contact support." },
   read: { title: "Could not read the image", text: "Try another file." },
 };

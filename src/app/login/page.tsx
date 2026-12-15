@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthError, AuthShell, EmailField, GoogleBtn, Or, PasswordField } from "@/components/AuthShell";
 import { useStore } from "@/lib/store";
+import { Turnstile } from "@/components/Turnstile";
 
 export default function LoginPage() {
   const store = useStore();
@@ -63,6 +64,7 @@ export default function LoginPage() {
               error={errors.password}
               aside={<Link href="/forgot-password">Forgot password?</Link>}
             />
+            <Turnstile />
             {errors.form && <AuthError id="login-form-error">{errors.form}</AuthError>}
             <button type="submit" className="wa-btn wa-btn--primary" disabled={busy}>
               Log in

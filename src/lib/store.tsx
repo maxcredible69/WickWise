@@ -4,6 +4,7 @@
 // localStorage until its slice moves to Supabase (see PLAN.md): settings, journal, analyses, subscription, usage, admin.
 // Keep the signatures when swapping a slice.
 
+import { takeCaptchaToken } from "@/lib/captcha";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Analysis, JournalEntry, Plan, Settings, Subscription, Usage, User } from "./types";
 import { PLAN_LIMITS } from "./types";
@@ -89,7 +90,7 @@ const toRow = (e: Partial<JournalEntry>) => {
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export type AnalyzeError = "no_subscription" | "monthly_limit" | "rate_limited" | "not_a_chart" | "file_type" | "file_size" | "ai_unavailable" | "ai_declined" | "suspended";
+export type AnalyzeError = "no_subscription" | "monthly_limit" | "rate_limited" | "not_a_chart" | "file_type" | "file_size" | "ai_unavailable" | "ai_declined" | "suspended" | "email_not_confirmed";
 
 export interface Store extends State {
   ready: boolean;
@@ -320,7 +321,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       canAnalyze,
 
       async login(email, password) {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: takeCaptchaToken() } });
         if (error) throw new Error(error.message.toLowerCase().includes("confirm") ? "Confirm your email first. Check your inbox for the link." : "Email or password is wrong.");
       },
 
@@ -328,7 +329,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { name }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+          options: { data: { name }, emailRedirectTo: `${window.location.origin}/auth/callback`, captchaToken: takeCaptchaToken() },
         });
         if (error) throw new Error(error.message.toLowerCase().includes("already") ? "An account with this email already exists. Log in instead." : error.message);
         // With email confirmation on, no session exists until the link is clicked.
@@ -336,7 +337,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
 
       async resendConfirmation(email) {
-        const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${window.location.origin}/auth/callback` } });
+        const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${window.location.origin}/auth/callback`, captchaToken: takeCaptchaToken() } });
         if (error) throw new Error("Could not send the email. Try again in a minute.");
       },
 
@@ -351,7 +352,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       async requestPasswordReset(email) {
         // Always resolves, so the screen does not reveal whether an account exists.
-        await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password` });
+        await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`, captchaToken: takeCaptchaToken() });
       },
 
       // Stripe Checkout: the browser leaves for the hosted page and comes back with ?checkout=success.
@@ -402,7 +403,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await sleep(Math.max(0, ANALYSIS_MS - (Date.now() - started)));
         if (!res.ok) {
           const body = (await res.json().catch(() => ({}))) as { error?: string };
-          const known: AnalyzeError[] = ["no_subscription", "monthly_limit", "rate_limited", "not_a_chart", "file_type", "file_size", "ai_declined", "suspended"];
+          const known: AnalyzeError[] = ["no_subscription", "monthly_limit", "rate_limited", "not_a_chart", "file_type", "file_size", "ai_declined", "suspended", "email_not_confirmed"];
+          // A rejected non-chart still counts as an analysis (the model call costs money), so the meter moves too.
+          if (body.error === "not_a_chart") setLiveUsage((u) => ({ month: u.month + 1, today: u.today + 1 }));
           throw new Error(known.includes(body.error as AnalyzeError) ? (body.error as string) : "ai_unavailable");
         }
         const { analysis } = (await res.json()) as { analysis: Analysis };

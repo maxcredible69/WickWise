@@ -68,7 +68,7 @@ export const TERMS: LegalDoc = {
         "Ultra: USD 49 per month, 200 analyses per billing month",
       ],
       after: [
-        "Only successful analyses count toward your quota. Unused analyses do not carry over to the next billing month. Prices are in US dollars. No value added tax is charged.",
+        "Successful analyses and uploads that turn out not to be a chart count toward your quota; analyses that fail on our side do not. Unused analyses do not carry over to the next billing month. Prices are in US dollars. No value added tax is charged.",
         "By subscribing, you agree to pay the applicable fees displayed at the time of purchase, to automatic monthly renewal of your subscription unless you cancel before the renewal date, and to charges being processed securely via Stripe.",
         "You may cancel at any time in the billing section of your account or by contacting us at info@wickwise.ch. Cancellation takes effect at the end of the current billing period, and you keep access until then.",
         "An upgrade takes effect immediately. The full price of the new plan is charged at once, the unused time of your previous plan is not credited, and a new billing period starts on the day of the upgrade (your analysis count restarts with it). We show you the exact amount before you confirm. A downgrade takes effect at the end of the current billing period.",

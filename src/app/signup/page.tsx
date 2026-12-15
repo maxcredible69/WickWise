@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthError, AuthShell, EmailField, GoogleBtn, Or, PasswordField } from "@/components/AuthShell";
 import { useStore } from "@/lib/store";
+import { Turnstile } from "@/components/Turnstile";
 
 export default function SignupPage() {
   const store = useStore();
@@ -72,6 +73,7 @@ export default function SignupPage() {
                 </p>
               )}
             </div>
+            <Turnstile />
             {errors.form && <AuthError id="signup-form-error">{errors.form}</AuthError>}
             <button type="submit" className="wa-btn wa-btn--primary" disabled={locked}>
               Create account

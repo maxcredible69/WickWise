@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { AuthCenter, EmailField } from "@/components/AuthShell";
 import { useStore } from "@/lib/store";
+import { Turnstile } from "@/components/Turnstile";
 
 export default function ForgotPasswordPage() {
   const store = useStore();
@@ -40,6 +41,7 @@ export default function ForgotPasswordPage() {
           {!sent && (
             <form onSubmit={submit} noValidate>
               <EmailField value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+              <Turnstile />
               <button type="submit" className="wa-btn wa-btn--primary" disabled={busy}>
                 Send reset link
               </button>
