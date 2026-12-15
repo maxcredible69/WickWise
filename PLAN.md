@@ -27,7 +27,7 @@ Open decision: `language` stays English only, the mock `overlay` field is droppe
 
 ### 1c. Auth `[~]` (code written: store uses Supabase Auth, middleware guard, /auth/callback, /reset-password, DELETE /api/account; waiting for the first real signup test)
 - `@supabase/supabase-js` + `@supabase/ssr`: browser client, server client, middleware refreshing the session.
-- Replace login, signup, logout, forgot and reset password, email verification, change email and password with Supabase Auth. Google sign-in later (needs a Google Cloud OAuth client).
+- Replace login, signup, logout, forgot and reset password, email verification, change email and password with Supabase Auth. Google sign-in and Turnstile captcha are done and tested locally (2026-12-15); see the launch checklist for the live-domain steps.
 - Middleware guard for `(app)/` instead of the client guard. Admin check from `profiles.is_admin`.
 - Delete account: server route with the service role, removes all data and charts.
 
@@ -79,6 +79,12 @@ Security, in layers (a request has to pass all of them):
 - Remaining pages on the new look: admin, forgot-password polish, paywall cards.
 - Rate limiting, error and empty states, analysis failure and retry UX, onboarding after purchase.
 - Vercel deploy, production Supabase project (separate from dev), production Stripe, domain, monitoring.
+- Auth providers on the live domain (Google sign-in and Turnstile are set up and tested on localhost and wickwise-test.netlify.app, 2026-12-15):
+  - Supabase > Authentication > URL Configuration: set the Site URL to the live domain, add `https://<live>/**` to the Redirect URLs.
+  - Cloudflare Turnstile widget: add the live hostname. Production Netlify/Vercel needs `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; the secret key stays in Supabase (Attack Protection).
+  - Google Cloud (project Wickwise) > Clients: add the live origin under Authorized JavaScript origins. The redirect URI stays the Supabase callback; if the production Supabase project is separate, add its callback URL too and enter the client ID and secret in that project.
+  - Google consent screen: set homepage, privacy and terms links to the live domain, add and verify the domain (Search Console), then publish the app (Testing > In production). Only openid, email and profile are requested.
+  - Optional later: Supabase custom domain (e.g. auth.<live>) so Google shows it instead of the supabase.co host (paid add-on).
 - Favicon: `src/app/icon.png` and `apple-icon.png` are the tile logo again (candle-i wordmark was tried and dropped on 2026-12-14); `favicon.ico` still missing.
 
 ## Where things are (2026-12-15)
