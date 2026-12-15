@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { useStore, type AnalyzeError } from "@/lib/store";
-import { fileToThumbnail } from "@/lib/mock-analysis";
+import { fileToThumbnail } from "@/lib/image";
 import { PlanCards } from "@/components/PlanCards";
 import { AnalysisResult } from "@/components/AnalysisResult";
 import "../../../styles/analyze.css";
@@ -12,7 +12,7 @@ import { type Analysis, type Plan } from "@/lib/types";
 const MAX_BYTES = 4 * 1024 * 1024;
 const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 
-const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "file_size" | "read", { title: string; text: string }> = {
+const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "file_size" | "read" | "checkout", { title: string; text: string }> = {
   monthly_limit: { title: "Monthly limit reached", text: "You used all analyses for this billing period. Upgrade or wait for the reset." },
   rate_limited: { title: "One moment", text: "You can run one analysis per minute. Try again in a few seconds." },
   not_a_chart: { title: "Not a chart", text: "This doesn't look like a chart. Upload a screenshot of a price chart. This attempt counted as an analysis." },
@@ -23,7 +23,11 @@ const ERRORS: Record<Exclude<AnalyzeError, "no_subscription"> | "file_type" | "f
   email_not_confirmed: { title: "Confirm your email", text: "Confirm your email address first. Check your inbox for the link." },
   suspended: { title: "Account suspended", text: "Your account cannot run analyses right now. Contact support." },
   read: { title: "Could not read the image", text: "Try another file." },
+  checkout: { title: "Checkout did not start", text: "We could not open the checkout. Nothing was charged. Try again." },
 };
+
+/** Failures where the same chart can simply be sent again (nothing was counted, or the cooldown passes). */
+const RETRYABLE: (keyof typeof ERRORS)[] = ["ai_unavailable", "rate_limited"];
 
 type Phase = "idle" | "running" | "reveal" | "paywall";
 
@@ -114,7 +118,7 @@ export default function AnalyzePage() {
       await store.choosePlan(plan, "/analyze"); // Stripe Checkout: the page navigates away and never returns here
     } catch {
       setCheckout(null);
-      setError("read");
+      setError("checkout");
     }
   }
 
@@ -234,6 +238,11 @@ export default function AnalyzePage() {
                 <path d="M12 7.5v5M12 16h.01" />
               </svg>
               <span>{ERRORS[error].text}</span>
+              {RETRYABLE.includes(error) && preview && (
+                <button type="button" className="wz-alert__retry" onClick={run}>
+                  Try again
+                </button>
+              )}
             </div>
           )}
 

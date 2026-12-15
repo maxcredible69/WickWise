@@ -31,6 +31,8 @@
 .wz-note { margin: 0; font-size: 14px; color: var(--wd-body); }
 .wz-alert { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--sell-soft); color: var(--sell); font-size: 15px; line-height: 22px; font-weight: 600; }
 .wz-alert svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wz-alert span { flex: 1; }
+.wz-alert__retry { flex: none; margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .wz-demo { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--wd-body); }
 
 /* Loading */

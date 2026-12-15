@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const stripe = getStripe();
-  const body = (await request.json().catch(() => ({}))) as { plan?: Plan; returnTo?: string };
+  const body = (await request.json().catch(() => ({}))) as { plan?: Plan; returnTo?: string; successTo?: string };
   const plan = body.plan;
   if (!stripe || !plan || !(plan in PLAN_LIMITS) || !priceFor(plan)) return NextResponse.json({ error: "not_configured" }, { status: 503 });
 
@@ -29,7 +29,9 @@ export async function POST(request: Request) {
   }
 
   // Only same-site paths, so the redirect cannot be abused.
-  const returnTo = body.returnTo && /^\/[a-z0-9/_-]*$/i.test(body.returnTo) ? body.returnTo : "/billing";
+  const samePath = (v?: string) => (v && /^\/[a-z0-9/_-]*$/i.test(v) ? v : null);
+  const returnTo = samePath(body.returnTo) ?? "/billing";
+  const successTo = samePath(body.successTo) ?? returnTo;
   const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
 
   const session = await stripe.checkout.sessions.create({
@@ -38,7 +40,7 @@ export async function POST(request: Request) {
     client_reference_id: user.id,
     line_items: [{ price: priceFor(plan)!, quantity: 1 }],
     subscription_data: { metadata: { user_id: user.id } },
-    success_url: `${origin}${returnTo}?checkout=success`,
+    success_url: `${origin}${successTo}?checkout=success`,
     cancel_url: `${origin}${returnTo}?checkout=cancel`,
     allow_promotion_codes: true,
   });

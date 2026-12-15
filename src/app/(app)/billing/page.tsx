@@ -58,7 +58,7 @@ export default function BillingPage() {
     setNotice(null);
     try {
       if (!current) {
-        await store.choosePlan(plan); // Stripe Checkout: the page navigates away
+        await store.choosePlan(plan, "/billing", "/welcome"); // Stripe Checkout: the page navigates away; a new subscriber lands on the welcome page
       } else {
         if (plan === current) {
           // Keep the current plan: cancels a scheduled switch. Nothing is charged, so no confirmation is needed.

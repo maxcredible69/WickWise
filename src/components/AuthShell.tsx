@@ -72,6 +72,21 @@ function Footer() {
   );
 }
 
+/** Header and footer of the sign-in pages around free content, no panel: for pages that are plain text (404). */
+export function AuthPlain({ children }: { children: ReactNode }) {
+  return (
+    <div className="wa">
+      <header className="wa__header">
+        <Link href="/" className="wa__brand" aria-label="Wickwise home">
+          <Wordmark height={36} />
+        </Link>
+      </header>
+      <main className="wa__main wa__plain">{children}</main>
+      <Footer />
+    </div>
+  );
+}
+
 /** Just the panel, centred on the page: for the short follow-up screens (reset password, confirm email). */
 export function AuthCenter({ panel, below }: { panel: ReactNode; below?: ReactNode }) {
   return (
