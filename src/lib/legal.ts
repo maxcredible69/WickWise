@@ -7,7 +7,7 @@ export const TERMS: LegalDoc = {
   meta: "Effective date: December 15, 2026. Last updated: December 15, 2026.",
   intro: [
     "Please read these Terms and Conditions (\"Terms\") carefully before using Wickwise, accessible at wickwise.ch. By accessing or using the Service, you confirm that you have read, understood, and agree to be bound by these Terms. If you do not agree, you must not use the Service.",
-    "Wickwise (\"we,\" \"us,\" or \"our\") is operated by Maxim Dragisic, a sole proprietorship based in Rafz, Switzerland (see section 20 for contact details). These Terms are governed by Swiss law.",
+    "Wickwise (\"we,\" \"us,\" or \"our\") is operated from Zurich, Switzerland (see section 20 for contact details). These Terms are governed by Swiss law.",
   ],
   body: [
     {
@@ -156,7 +156,7 @@ export const PRIVACY: LegalDoc = {
   intro: [
     "At Wickwise (\"we,\" \"us,\" or \"our\"), accessible at wickwise.ch, we take your privacy seriously. This Privacy Policy explains how we collect, use, share, and protect your information when you use our website, application, and services (collectively, the \"Service\").",
     "By accessing or using Wickwise, you agree to the practices described in this Privacy Policy. If you do not agree, please do not use the Service.",
-    "Wickwise is operated by Maxim Dragisic, a sole proprietorship based in Switzerland, and is subject to the Swiss Federal Act on Data Protection (FADP/DSG) and, where applicable, the EU General Data Protection Regulation (GDPR).",
+    "Wickwise is operated from Zurich, Switzerland, and is subject to the Swiss Federal Act on Data Protection (FADP/DSG) and, where applicable, the EU General Data Protection Regulation (GDPR).",
   ],
   body: [
     {
