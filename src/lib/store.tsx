@@ -343,7 +343,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (!current) return "upgraded";
         const up = PLAN_LIMITS[plan].monthly > PLAN_LIMITS[current.plan].monthly;
         const res = await fetch("/api/stripe/change", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan }) });
-        if (!res.ok) throw new Error("Could not change the plan.");
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(
+            data.error === "payment_failed"
+              ? "The payment did not go through, so your plan was not changed. Update your card under Manage billing and try again."
+              : "Could not change the plan.",
+          );
+        }
         await loadAccount();
         return up ? "upgraded" : "scheduled";
       },

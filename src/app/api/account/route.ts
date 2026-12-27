@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { userGuard } from "@/lib/guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 
 /** Deletes the signed-in user's account with all data: the Stripe customer (which cancels the subscription at once), chart files, then the auth user (rows cascade). */
-export async function DELETE() {
+export async function DELETE(request: Request) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const refused = await userGuard(request, user.id, "delete", 5);
+  if (refused) return refused;
 
   const admin = createAdminClient();
 
@@ -25,9 +28,15 @@ export async function DELETE() {
     }
   }
 
-  // Remove every chart file under {user_id}/ first.
-  const { data: files } = await admin.storage.from("charts").list(user.id, { limit: 1000 });
-  if (files?.length) await admin.storage.from("charts").remove(files.map((f) => `${user.id}/${f.name}`));
+  // Remove every chart file under {user_id}/ first, page by page. If storage fails we stop, so no files are orphaned
+  // behind a deleted account, and the user can try again.
+  for (let round = 0; round < 100; round++) {
+    const { data: files, error: listError } = await admin.storage.from("charts").list(user.id, { limit: 1000 });
+    if (listError) return NextResponse.json({ error: "delete_failed" }, { status: 500 });
+    if (!files?.length) break;
+    const { error: removeError } = await admin.storage.from("charts").remove(files.map((f) => `${user.id}/${f.name}`));
+    if (removeError) return NextResponse.json({ error: "delete_failed" }, { status: 500 });
+  }
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) return NextResponse.json({ error: "delete_failed" }, { status: 500 });

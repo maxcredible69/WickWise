@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { userGuard } from "@/lib/guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 
@@ -10,6 +11,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const refused = await userGuard(request, user.id, "portal", 10);
+  if (refused) return refused;
 
   const stripe = getStripe();
   if (!stripe) return NextResponse.json({ error: "not_configured" }, { status: 503 });

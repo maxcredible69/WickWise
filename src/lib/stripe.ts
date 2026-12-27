@@ -3,10 +3,16 @@ import Stripe from "stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Plan } from "@/lib/types";
 
+/**
+ * API version the code is written against (item.current_period_*, invoice.parent). Pinned so an SDK update cannot change
+ * the shape silently; create the webhook endpoint in the Stripe dashboard with the same version.
+ */
+export const STRIPE_API_VERSION = "2026-11-18.endive";
+
 /** Stripe client (server only). The key lives in STRIPE_SECRET_KEY. */
 export function getStripe(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY;
-  return key ? new Stripe(key) : null;
+  return key ? new Stripe(key, { apiVersion: STRIPE_API_VERSION }) : null;
 }
 
 const PRICE_ENV: Record<Plan, string | undefined> = {
@@ -39,9 +45,19 @@ function mapStatus(s: Stripe.Subscription.Status): Status {
 /**
  * Writes the state of a Stripe subscription into `subscriptions`. The webhook is the only writer of
  * plan and status; the browser never decides what a user has paid for.
+ *
+ * Stripe does not deliver events in order, so the subscription is always re-read from Stripe (never trusted from the
+ * event payload), and a late event about an older subscription never overwrites a newer active one.
  */
-export async function syncSubscription(stripe: Stripe, sub: Stripe.Subscription, userIdHint?: string | null) {
+export async function syncSubscription(stripe: Stripe, subOrId: Stripe.Subscription | string, userIdHint?: string | null) {
   const admin = createAdminClient();
+  let sub: Stripe.Subscription;
+  try {
+    sub = await stripe.subscriptions.retrieve(typeof subOrId === "string" ? subOrId : subOrId.id);
+  } catch (e) {
+    if ((e as { code?: string }).code === "resource_missing") return; // e.g. the customer was deleted with the account
+    throw e;
+  }
   const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
 
   let userId = userIdHint ?? sub.metadata?.user_id ?? null;
@@ -50,6 +66,19 @@ export async function syncSubscription(stripe: Stripe, sub: Stripe.Subscription,
     userId = data?.user_id ?? null;
   }
   if (!userId) return;
+
+  const { data: current } = await admin.from("subscriptions").select("status,stripe_subscription_id").eq("user_id", userId).maybeSingle();
+  if (current?.stripe_subscription_id && current.stripe_subscription_id !== sub.id) {
+    if (current.status === "active" || current.status === "past_due") {
+      // The user already has another live subscription. A second active one is a duplicate checkout (two tabs):
+      // cancel it at once so nobody pays twice. Anything else about an old subscription is stale: ignore it.
+      if (sub.status === "active" || sub.status === "trialing") {
+        await stripe.subscriptions.cancel(sub.id, { invoice_now: false, prorate: false });
+        console.error("duplicate subscription canceled", sub.id);
+      }
+      return;
+    }
+  }
 
   const item = sub.items.data[0];
   const plan = planForPrice(item?.price.id);

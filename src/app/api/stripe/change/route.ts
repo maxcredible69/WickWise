@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { userGuard } from "@/lib/guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe, priceFor, syncSubscription } from "@/lib/stripe";
 import { PLAN_LIMITS, type Plan } from "@/lib/types";
@@ -17,6 +18,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const refused = await userGuard(request, user.id, "change", 20);
+  if (refused) return refused;
 
   const stripe = getStripe();
   const body = (await request.json().catch(() => ({}))) as { plan?: Plan; preview?: boolean };
@@ -49,12 +52,36 @@ export async function POST(request: Request) {
 
   try {
     if (up) {
-      if (scheduleId) await stripe.subscriptionSchedules.release(scheduleId); // drop a pending downgrade first
-      await stripe.subscriptions.update(sub.id, {
-        items: [{ id: item.id, price: priceFor(target)! }],
-        proration_behavior: "none",
-        billing_cycle_anchor: { type: "now" },
-      });
+      // A subscription controlled by a schedule cannot change its items, so a pending downgrade is released first.
+      // If the payment then fails, the downgrade is put back below, so a failed upgrade changes nothing.
+      const pendingPhase = scheduleId ? (await stripe.subscriptionSchedules.retrieve(scheduleId)).phases : null;
+      if (scheduleId) await stripe.subscriptionSchedules.release(scheduleId);
+      try {
+        await stripe.subscriptions.update(sub.id, {
+          items: [{ id: item.id, price: priceFor(target)! }],
+          proration_behavior: "none",
+          billing_cycle_anchor: { type: "now" },
+          // Declined card or 3DS needed: Stripe rejects the update instead of switching the plan with an unpaid invoice.
+          payment_behavior: "error_if_incomplete",
+        });
+      } catch (e) {
+        if (pendingPhase && pendingPhase.length > 1) {
+          const restored = await stripe.subscriptionSchedules.create({ from_subscription: sub.id });
+          await stripe.subscriptionSchedules
+            .update(restored.id, {
+              end_behavior: "release",
+              phases: [
+                { items: [{ price: priceFor(current)!, quantity: 1 }], start_date: restored.phases[0].start_date, end_date: restored.phases[0].end_date },
+                { items: pendingPhase[1].items.map((i) => ({ price: typeof i.price === "string" ? i.price : i.price.id, quantity: 1 })) },
+              ],
+            })
+            .catch(() => {});
+        }
+        const code = (e as { code?: string }).code;
+        const declined = code === "card_declined" || code === "subscription_payment_intent_requires_action" || (e as { type?: string }).type === "StripeCardError";
+        await syncSubscription(stripe, sub.id, user.id).catch(() => {});
+        return NextResponse.json({ error: declined ? "payment_failed" : "failed" }, { status: declined ? 402 : 502 });
+      }
     } else if (target === current) {
       if (scheduleId) await stripe.subscriptionSchedules.release(scheduleId);
     } else {
@@ -73,6 +100,6 @@ export async function POST(request: Request) {
   }
 
   // Reflect the change right away; the webhook will write the same state again.
-  await syncSubscription(stripe, await stripe.subscriptions.retrieve(sub.id), user.id);
+  await syncSubscription(stripe, sub.id, user.id);
   return NextResponse.json({ ok: true, result: up ? "upgraded" : "scheduled" });
 }

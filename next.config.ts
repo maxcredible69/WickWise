@@ -1,5 +1,32 @@
 import type { NextConfig } from "next";
 
+/**
+ * Content-Security-Policy. Everything is served from this site except Supabase (API, realtime, signed chart URLs)
+ * and Cloudflare Turnstile. Stripe Checkout, the portal and Google sign-in are full-page redirects and need no entry.
+ * 'unsafe-inline' for scripts is needed by the theme script in <head> and Next's inline bootstrap.
+ */
+const supabase = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin;
+  } catch {
+    return "";
+  }
+})();
+const isDev = process.env.NODE_ENV !== "production";
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabase}`.trim(),
+  "font-src 'self'",
+  `connect-src 'self' ${supabase} ${supabase.replace(/^https:/, "wss:")}`.trim(),
+  "frame-src https://challenges.cloudflare.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
@@ -9,6 +36,7 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
+          { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

@@ -76,8 +76,9 @@ export default function BillingPage() {
         const r = await store.changePlan(plan);
         setNotice(r === "upgraded" ? `Upgraded to ${PLAN_LIMITS[plan].label}.` : `Switch to ${PLAN_LIMITS[plan].label} scheduled for ${resetDate}.`);
       }
-    } catch {
-      setNotice("Something went wrong with the payment provider. You have not been charged. Please try again.");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      setNotice(msg.startsWith("The payment did not go through") ? msg : "Something went wrong with the payment provider. You have not been charged. Please try again.");
     } finally {
       setBusy(null);
       lock.current = false;

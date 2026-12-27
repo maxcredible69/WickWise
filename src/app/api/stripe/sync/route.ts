@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { userGuard } from "@/lib/guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe, syncSubscription } from "@/lib/stripe";
 
@@ -8,12 +9,14 @@ import { getStripe, syncSubscription } from "@/lib/stripe";
  * Used right after Checkout so the plan shows up even when the webhook is late or not reachable (local development).
  * It only reads from Stripe for the user's own customer; the result is the same state the webhook would write.
  */
-export async function POST() {
+export async function POST(request: Request) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const refused = await userGuard(request, user.id, "sync", 20);
+  if (refused) return refused;
 
   const stripe = getStripe();
   if (!stripe) return NextResponse.json({ error: "not_configured" }, { status: 503 });

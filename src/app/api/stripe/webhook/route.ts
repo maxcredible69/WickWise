@@ -10,7 +10,8 @@ export async function POST(request: Request) {
   const stripe = getStripe();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const signature = request.headers.get("stripe-signature");
-  if (!stripe || !secret || !signature) return NextResponse.json({ error: "not_configured" }, { status: 503 });
+  if (!stripe || !secret) return NextResponse.json({ error: "not_configured" }, { status: 503 });
+  if (!signature) return NextResponse.json({ error: "bad_signature" }, { status: 400 });
 
   let event: Stripe.Event;
   try {
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
         const subId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
-        if (subId) await syncSubscription(stripe, await stripe.subscriptions.retrieve(subId), session.client_reference_id);
+        if (subId) await syncSubscription(stripe, subId, session.client_reference_id);
         break;
       }
       case "customer.subscription.created":
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
         const invoice = event.data.object as Stripe.Invoice;
         const subRef = invoice.parent?.subscription_details?.subscription;
         const subId = typeof subRef === "string" ? subRef : subRef?.id;
-        if (subId) await syncSubscription(stripe, await stripe.subscriptions.retrieve(subId));
+        if (subId) await syncSubscription(stripe, subId);
         break;
       }
     }

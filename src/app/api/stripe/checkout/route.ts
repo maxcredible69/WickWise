@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { userGuard } from "@/lib/guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe, priceFor } from "@/lib/stripe";
 import { PLAN_LIMITS, type Plan } from "@/lib/types";
@@ -11,6 +12,9 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!user.email_confirmed_at) return NextResponse.json({ error: "email_not_confirmed" }, { status: 403 });
+  const refused = await userGuard(request, user.id, "checkout", 10);
+  if (refused) return refused;
 
   const stripe = getStripe();
   const body = (await request.json().catch(() => ({}))) as { plan?: Plan; returnTo?: string; successTo?: string };
@@ -43,6 +47,8 @@ export async function POST(request: Request) {
     success_url: `${origin}${successTo}?checkout=success`,
     cancel_url: `${origin}${returnTo}?checkout=cancel`,
     allow_promotion_codes: true,
+    // An abandoned session expires after 30 minutes instead of 24 hours, which narrows the double-checkout window.
+    expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
   });
   if (!session.url) return NextResponse.json({ error: "failed" }, { status: 500 });
   return NextResponse.json({ url: session.url });

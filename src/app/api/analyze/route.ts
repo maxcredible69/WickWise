@@ -18,12 +18,21 @@ const MODEL = "claude-sonnet-5-5";
 const MIN_RR = 1.5;
 /** Failed calls on our side are not counted against the quota, but a user can cause only this many per hour. */
 const MAX_ERRORS_PER_HOUR = 10;
-const MAX_BYTES = 4 * 1024 * 1024; // Vercel functions accept request bodies up to about 4.5 MB
-const TYPES: Record<string, string> = {
+const MAX_BYTES = 4 * 1024 * 1024; // keeps requests well under the host's body limit (Netlify about 6 MB, Vercel about 4.5 MB)
+type ImageType = "image/png" | "image/jpeg" | "image/webp";
+const TYPES: Record<string, string | undefined> = {
   "image/png": "png",
   "image/jpeg": "jpg",
   "image/webp": "webp",
 };
+
+/** The real image type from the file's first bytes. The browser's claimed type is not trusted. */
+function sniffImage(b: Buffer): ImageType | null {
+  if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length >= 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
 
 const fail = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
@@ -58,9 +67,12 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const file = form?.get("image");
   if (!(file instanceof File)) return fail("bad_request", 400);
-  const ext = TYPES[file.type];
-  if (!ext) return fail("file_type", 415);
+  if (!TYPES[file.type]) return fail("file_type", 415);
   if (file.size > MAX_BYTES) return fail("file_size", 413);
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const mediaType = sniffImage(buffer);
+  if (!mediaType) return fail("file_type", 415);
+  const ext = TYPES[mediaType];
   const context = String(form?.get("context") ?? "").slice(0, 500);
   if (!process.env.ANTHROPIC_API_KEY) return fail("not_configured", 503);
 
@@ -91,8 +103,6 @@ export async function POST(request: Request) {
   let analysisId: string | null = null;
   let tokens: { input_tokens: number; output_tokens: number; cost_usd: number } | null = null;
   try {
-    const buffer = Buffer.from(await file.arrayBuffer());
-
     // Model call
     const client = new Anthropic();
     let response;
@@ -115,8 +125,7 @@ export async function POST(request: Request) {
                 type: "image",
                 source: {
                   type: "base64",
-                  media_type: file.type as
-                    "image/png" | "image/jpeg" | "image/webp",
+                  media_type: mediaType,
                   data: buffer.toString("base64"),
                 },
               },
@@ -189,7 +198,7 @@ export async function POST(request: Request) {
     const path = `${user.id}/${id}.${ext}`;
     const up = await admin.storage
       .from("charts")
-      .upload(path, buffer, { contentType: file.type });
+      .upload(path, buffer, { contentType: mediaType });
     if (up.error) {
       console.error("chart upload failed", up.error.message);
       return fail("save_failed", 500);
